@@ -166,11 +166,13 @@ void main() {
       await tapRow(tester, 'support-way-report');
       await tapRow(tester, 'support-way-code');
 
+      // PhysiqueOS seam: B5 — the source, issues and contributing links are
+      // the fork's; the translation link stays upstream's (plan AD-12).
       expect(opened, [
-        'https://github.com/simonoppowa/OpenNutriTracker',
+        'https://github.com/praneeth-hari/PhysiqueOS',
         'https://hosted.weblate.org/engage/opennutritracker/',
-        'https://github.com/simonoppowa/OpenNutriTracker/issues/new/choose',
-        'https://github.com/simonoppowa/OpenNutriTracker/blob/main/CONTRIBUTING.md',
+        'https://github.com/praneeth-hari/PhysiqueOS/issues/new/choose',
+        'https://github.com/praneeth-hari/PhysiqueOS/blob/main/CONTRIBUTING.md',
       ]);
     });
 

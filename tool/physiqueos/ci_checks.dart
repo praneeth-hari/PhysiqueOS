@@ -115,6 +115,8 @@ class RepoFiles {
     for (final path in [
       'pubspec.yaml',
       'android/fastlane/Appfile',
+      '.github/ISSUE_TEMPLATE/bug_report.yml',
+      'test/features/settings/presentation/support/support_screen_test.dart',
       'docs/physiqueos/SEAMS.md',
       'docs/physiqueos/HIVE_TYPE_IDS.md',
     ]) {
