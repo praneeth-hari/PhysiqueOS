@@ -1,0 +1,111 @@
+// PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
+import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart';
+import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
+import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
+import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
+import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
+import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
+
+class _UpstreamDeleteAll extends Fake implements DeleteAllUserDataUsecase {}
+
+class _UpstreamDeleteProfile extends Fake implements DeleteProfileUsecase {}
+
+class _UpstreamSpFood extends Fake implements SpFoodDataSource {}
+
+class _Water extends Fake implements WaterIntakeDataSource {}
+
+class _Fasting extends Fake implements FastingDataSource {}
+
+/// Upstream's registrations of the replaced types, as `initLocator` has them
+/// before seam S1: lazy singletons, none resolved yet.
+GetIt _upstreamLocator() => GetIt.asNewInstance()
+  ..registerLazySingleton<DeleteAllUserDataUsecase>(_UpstreamDeleteAll.new)
+  ..registerLazySingleton<DeleteProfileUsecase>(_UpstreamDeleteProfile.new)
+  ..registerLazySingleton<SpFoodDataSource>(_UpstreamSpFood.new)
+  ..registerLazySingleton<WaterIntakeDataSource>(_Water.new)
+  ..registerLazySingleton<FastingDataSource>(_Fasting.new);
+
+void main() {
+  test('without Supabase: catalog replaces the backend data source', () async {
+    final locator = _upstreamLocator();
+
+    await registerPhysiqueOS(locator, supabaseConfigured: false);
+
+    expect(locator<SpFoodDataSource>(), isA<OfflineCatalogFoodDataSource>());
+    expect(locator.allowReassignment, isFalse);
+  });
+
+  test('with a configured backend: upstream data source is kept', () async {
+    final locator = _upstreamLocator();
+
+    await registerPhysiqueOS(locator, supabaseConfigured: true);
+
+    expect(locator<SpFoodDataSource>(), isA<_UpstreamSpFood>());
+  });
+
+  test(
+    'registers the store and the water/fasting backup contributors',
+    () async {
+      final locator = _upstreamLocator();
+
+      await registerPhysiqueOS(locator, supabaseConfigured: false);
+
+      expect(locator.isRegistered<PhysiqueStore>(), isTrue);
+      expect(locator<BackupContributors>().all.map((c) => c.runtimeType), [
+        WaterIntakeBackupContributor,
+        FastingBackupContributor,
+      ]);
+      // Both deletion usecases are replaced; resolving them would need the
+      // whole upstream graph, so check the registration was swapped instead.
+      expect(
+        locator.checkLazySingletonInstanceExists<DeleteAllUserDataUsecase>(),
+        isFalse,
+      );
+    },
+  );
+
+  test('fails startup if a replaced type was resolved before S1', () async {
+    final locator = _upstreamLocator();
+    locator<DeleteProfileUsecase>();
+
+    await expectLater(
+      registerPhysiqueOS(locator, supabaseConfigured: false),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('DeleteProfileUsecase was resolved before S1'),
+        ),
+      ),
+    );
+  });
+
+  test(
+    'fails startup if upstream no longer registers a replaced type',
+    () async {
+      final locator = GetIt.asNewInstance()
+        ..registerLazySingleton<DeleteAllUserDataUsecase>(
+          _UpstreamDeleteAll.new,
+        )
+        ..registerLazySingleton<SpFoodDataSource>(_UpstreamSpFood.new);
+
+      await expectLater(
+        registerPhysiqueOS(locator, supabaseConfigured: false),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('DeleteProfileUsecase is not registered upstream'),
+          ),
+        ),
+      );
+    },
+  );
+}

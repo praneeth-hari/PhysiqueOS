@@ -25,6 +25,8 @@ import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/features/settings/domain/export_import_failure.dart';
 import 'package:opennutritracker/features/settings/domain/goal_settings_backup.dart';
 import 'package:opennutritracker/features/settings/domain/tracked_day_boundary_record.dart';
+// PhysiqueOS seam: S6
+import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 
 /// The two export shapes available from Settings → Export / Import App Data.
 /// JSON is the canonical backup-and-restore format the app re-imports from;
@@ -41,6 +43,8 @@ class ExportDataUsecase {
   final CustomActivityTemplateRepository _customActivityTemplateRepository;
   final ConfigRepository _configRepository;
   final FavouriteMealRepository _favouriteMealRepository;
+  // PhysiqueOS seam: S6
+  final List<BackupContributor> _backupContributors;
 
   ExportDataUsecase(
     this._userActivityRepository,
@@ -51,8 +55,10 @@ class ExportDataUsecase {
     this._weightLogRepository,
     this._customActivityTemplateRepository,
     this._configRepository,
-    this._favouriteMealRepository,
-  );
+    this._favouriteMealRepository, {
+    // PhysiqueOS seam: S6
+    List<BackupContributor> backupContributors = const [],
+  }) : _backupContributors = backupContributors;
 
   /// Exports user activity, intake, tracked day, recipe, weight-log, Custom
   /// activity template and favourites data, plus the profile's goal
@@ -321,6 +327,13 @@ class ExportDataUsecase {
             goalSettingsBytes,
           ),
         );
+
+        // PhysiqueOS seam: S6 — water, fasting and PhysiqueOS data.
+        for (final contributor in _backupContributors) {
+          for (final file in await contributor.exportFiles()) {
+            archive.addFile(file);
+          }
+        }
       }
     });
 
