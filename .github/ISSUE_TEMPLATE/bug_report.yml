@@ -1,5 +1,6 @@
 name: Bug report
-description: Report a problem or unexpected behaviour in OpenNutriTracker
+# PhysiqueOS seam: B5 — branded for the fork; warns that issues are public.
+description: Report a problem or unexpected behaviour in PhysiqueOS
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -7,6 +8,9 @@ body:
     attributes:
       value: |
         Thanks for taking the time to report a bug. Please fill out the sections below so we can reproduce and fix the issue faster.
+
+        > **GitHub issues are public.** Anyone can read what you post here, and edits and deleted comments may still be visible in the history.
+        > Do **not** include personal health information (weight, measurements, food diary, goals, medical details), personal identifiers (name, email address, phone number, location) or unredacted logs, screenshots or backup files. Describe the problem in general terms, or redact the details first.
 
   - type: textarea
     id: description
@@ -132,7 +136,7 @@ body:
     id: logs
     attributes:
       label: Logs or stack trace
-      description: Paste any relevant crash logs, Sentry event IDs, or console output (please redact personal data).
+      description: Paste any relevant crash logs, Sentry event IDs, or console output. Issues are public, so remove personal data and identifiers first; do not paste unredacted logs.
       render: markdown
 
   - type: textarea
@@ -149,5 +153,7 @@ body:
       options:
         - label: I have searched existing issues and this is not a duplicate
           required: true
-        - label: I am reporting a bug in OpenNutriTracker, not a third-party food database entry error
+        - label: I am reporting a bug in PhysiqueOS, not a third-party food database entry error
+          required: true
+        - label: I understand this issue is public, and I have removed personal health information, personal identifiers and unredacted logs
           required: true
