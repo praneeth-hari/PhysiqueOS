@@ -144,6 +144,8 @@ flutter:
     # in unsplash_attribution.dart). Shipping them means Try Demo never
     # contacts Unsplash's CDN, at seed time or at render time.
     - assets/demo/meals/
+    # PhysiqueOS seam: B7 — bundled offline food catalog (plan AD-6).
+    - assets/physiqueos/catalog/indian_food_catalog.json
 
   fonts:
     - family: CustomIcons
