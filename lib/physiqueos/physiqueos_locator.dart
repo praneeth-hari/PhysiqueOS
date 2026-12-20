@@ -9,12 +9,14 @@ import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/widget/calorie_widget_writer.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
+import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/tip_jar_cubit.dart';
 import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
 import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 
 /// The single PhysiqueOS DI entry point, called once from `initLocator` at
@@ -61,6 +63,8 @@ Future<void> registerPhysiqueOS(
       locator<PhysiqueStore>(),
     ),
   );
+  // The tip jar is off: no store, and no Play Billing (seam B3a).
+  await replaceLazySingleton<TipStore>(locator, NoopTipStore.new);
   if (!supabaseConfigured) {
     await replaceLazySingleton<SpFoodDataSource>(
       locator,
