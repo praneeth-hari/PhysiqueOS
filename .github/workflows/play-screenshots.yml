@@ -67,6 +67,8 @@ concurrency:
 
 jobs:
   screenshots:
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
+    if: github.repository == 'simonoppowa/OpenNutriTracker'
     name: ${{ inputs.mode == 'publish' && 'Publish' || 'Validate' }} Play screenshots
     runs-on: ubuntu-latest
     timeout-minutes: 15
