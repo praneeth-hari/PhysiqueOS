@@ -1,0 +1,81 @@
+// PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
+
+import 'package:get_it/get_it.dart';
+import 'package:opennutritracker/core/data/repository/profile_repository.dart';
+import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart';
+import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
+import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
+import 'package:opennutritracker/core/utils/widget/calorie_widget_writer.dart';
+import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
+import 'package:opennutritracker/features/settings/presentation/bloc/tip_jar_cubit.dart';
+import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
+import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
+import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
+
+/// The single PhysiqueOS DI entry point, called once from `initLocator` at
+/// seam S1: after upstream's last registration and before its startup steps
+/// resolve anything (plan AD-3).
+///
+/// [supabaseConfigured] is the same answer seam S10 used, so the catalog
+/// replaces upstream's backend data source exactly when Supabase was skipped.
+Future<void> registerPhysiqueOS(
+  GetIt locator, {
+  required bool supabaseConfigured,
+}) async {
+  locator.registerLazySingleton<PhysiqueStore>(
+    () => PhysiqueStore(
+      locator<HiveDBProvider>(),
+      activeBoxSuffix: () => _activeBoxSuffix(locator),
+    ),
+  );
+  locator.registerLazySingleton<BackupContributors>(
+    () => BackupContributors([
+      WaterIntakeBackupContributor(locator()),
+      FastingBackupContributor(locator()),
+    ]),
+  );
+
+  // Same constructor arguments as upstream's registrations in locator.dart.
+  await replaceLazySingleton<DeleteAllUserDataUsecase>(
+    locator,
+    () => PhysiqueDeleteAllUserDataUsecase(
+      locator(),
+      locator<DailyReminderScheduler>(),
+      locator<AiCredentialStorage>(),
+      locator<PhysiqueStore>(),
+      calorieWidgetStore: locator<CalorieWidgetStore>(),
+      forgetTipRecord: () => locator<TipJarCubit>().forgetTip(),
+    ),
+  );
+  await replaceLazySingleton<DeleteProfileUsecase>(
+    locator,
+    () => PhysiqueDeleteProfileUsecase(
+      locator(),
+      locator(),
+      locator(),
+      locator<PhysiqueStore>(),
+    ),
+  );
+  if (!supabaseConfigured) {
+    await replaceLazySingleton<SpFoodDataSource>(
+      locator,
+      OfflineCatalogFoodDataSource.new,
+    );
+  }
+}
+
+String _activeBoxSuffix(GetIt locator) {
+  final profileId = locator<HiveDBProvider>().activeProfileId;
+  final profile = locator<ProfileRepository>().getProfile(profileId);
+  if (profile == null) {
+    // Never fall back to the default profile's box: that would mix two
+    // profiles' data.
+    throw StateError('PhysiqueOS: active profile $profileId not found');
+  }
+  return profile.boxSuffix;
+}

@@ -1,0 +1,42 @@
+# Hive type IDs
+
+Upstream OpenNutriTracker uses type IDs **0–23**. hive_ce allows IDs up to
+**223**. PhysiqueOS takes **200–223** and leaves everything below 200 to
+upstream, so upstream can keep adding types without a collision (plan AD-5).
+Enums are stored as `String` fields and need no IDs.
+
+`tool/physiqueos/ci_checks.dart` reads every `@HiveType(typeId: …)` in `lib/`
+and fails when:
+
+- two types share an ID;
+- a type under `lib/physiqueos/` uses an ID outside 200–223;
+- an upstream type (anywhere else in `lib/`) uses an ID of 200 or more;
+- a PhysiqueOS ID is not in the table below.
+
+An ID is never reused, even after its type is deleted: old boxes on users'
+phones may still hold records written with it. Add a row before declaring a
+type, and keep removed types in the table as `retired`.
+
+M0b declares no Hive types: the PhysiqueOS store keeps JSON strings
+(`Box<String>`), which need no adapter.
+
+| ID | Type | Status | Milestone |
+|---|---|---|---|
+| 200 | TargetProfile | reserved | M3 |
+| 201 | DayTargetProfile | reserved | M3 |
+| 202 | TargetSnapshot | reserved | M3 |
+| 203 | DietProfile | reserved | M5 |
+| 204 | DietOverride | reserved | M5 |
+| 205 | OffDietInfoCache | reserved | M5 |
+| 206 | MealTemplate | reserved | M6 |
+| 207 | TemplateItem | reserved | M6 |
+| 208 | DayTemplate | reserved | M6 |
+| 209 | Exercise | reserved | M7a |
+| 210 | Routine | reserved | M7a |
+| 211 | RoutineExercise | reserved | M7a |
+| 212 | WorkoutSession | reserved | M7a |
+| 213 | WorkoutSet | reserved | M7a |
+| 214 | PersonalRecord | reserved | M7a |
+| 215 | DailySteps | reserved | M7b |
+| 216 | DailyFitnessSummary | reserved | M7b |
+| 217–223 | — | unallocated | — |
