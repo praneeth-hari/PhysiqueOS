@@ -34,3 +34,20 @@ Local deviation from CI: JDK 21 locally, JDK 17 (Zulu) in CI.
 ## Why a draft pull request
 
 In `.github/workflows/default_workflow.yml`, a `pull_request` event whose diff touches no iOS-relevant path (`ios/**`, `pubspec.*`, `.github/**`) runs `linux-checks`, `android-build` and `android-integration-tests`, and skips `ios-build`, `ios-podfile-lock-guard` and the iOS integration jobs. `release-gate` and every packaging, deploy and release job run only on a push or manual dispatch on `main`, so none of them can run from this pull request.
+
+## CI result on GitHub
+
+Draft PR #1, run https://github.com/praneeth-hari/PhysiqueOS/actions/runs/50603662953 (20 Dec 2026): `changes`, `linux-checks`, `android-build` and `android-integration-tests` succeeded. `android-build` logged `✓ Built build/app/outputs/flutter-apk/app-full-debug.apk` (the job uploads no artifact). Every iOS job, `release-gate` and every packaging, deploy and release job was skipped. The PR was closed unmerged; this branch is kept as the M0a record.
+
+## Release ledger: temporary protection only
+
+Upstream's `release-gate` job (in `default_workflow.yml`) runs on any push to `main` and on manual dispatch on `main`. It reads the build number from `pubspec.yaml` and checks whether `deployed/<build>` and `v<version>` exist as tags on `origin`. A missing `deployed/<build>` means deploy to both stores; a missing `v<version>` means publish a GitHub release.
+
+A fresh fork has no tags, so for `2.7.0+69` the unmodified gate logic decides `deploy=true`, `publish=true` (verified by running it against the fork). With upstream's `deployed/69` and `v2.7.0` present (both lightweight tags on `5048a9b`) it decides `deploy=false`, `publish=false`: "Nothing to ship" (verified against upstream).
+
+Copying those two tags to the fork is **temporary release-ledger protection**. It covers only build 69 / version 2.7.0, the version `main` carries today. It does not survive:
+
+- any PhysiqueOS version or build-number bump;
+- an upstream sync that brings a new upstream version (for example `2.8.0+70`) into `main`.
+
+In either case the gate would again decide to package and deploy. **A permanent fork-specific deployment safeguard must be implemented before any version bump or release-related merge into `main`.** It goes in as a documented seam with a test, following the plan's small-change policy. Until then, do not use GitHub's "Sync fork" button and do not run the workflow manually on `main`.
