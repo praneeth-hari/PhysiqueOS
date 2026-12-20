@@ -34,12 +34,12 @@ a comma-separated list of repository paths in backticks.
 | S8 | planned | `lib/core/presentation/widgets/add_item_bottom_sheet.dart` | optional template and workout entries | M6 |
 | S9 | planned | `lib/main.dart` | theme wrapper | M2 |
 | S10 | active | `lib/core/utils/locator.dart` | `if (supabaseConfigured) { ... }` around upstream's `Supabase.initialize` and `SupabaseClient` registration, using `isSupabaseConfigured(Env.supabaseProjectUrl, Env.supabaseProjectAnonKey)` | M0b |
-| B1 | planned | `android/app/build.gradle` | application ID and signing | M1 |
+| B1 | active | `android/app/build.gradle` | `applicationId` → `com.praneethhari.physiqueos` (develop: `….develop` through upstream's suffix), so PhysiqueOS installs alongside OpenNutriTracker. `namespace`, the Kotlin package and the manifests' `package` stay upstream's (plan D1, R1). Release signing already reads `key.properties` | M1 |
 | B3a | active | `android/app/src/main/AndroidManifest.xml` | removes the Play `BILLING` permission the billing library merges in (`tools:node="remove"`); later, `ACTIVITY_RECOGNITION` (M7b) | M1 / M7b |
-| B4 | planned | `android/app/src/main/res/values/strings.xml` | app name and icons | M1 |
+| B4 | active | `android/app/src/main/res/values/strings.xml`, `android/app/src/develop/res/values/strings.xml` | app name: "PhysiqueOS", and "PhysiqueOS Develop" for the develop flavor. Launcher and splash icons follow once brand assets exist | M1 |
 | B5 | planned | `lib/core/utils/app_const.dart`, `lib/core/utils/url_const.dart` | visible brand constants | M1 |
 | B7 | active | `pubspec.yaml` | PhysiqueOS asset declarations (the offline catalog); later, new dependencies. Never `version:` | M0b+ |
-| C1 | active | `.github/workflows/default_workflow.yml`, `.github/workflows/play-screenshots.yml` | the PhysiqueOS checks step in `linux-checks`; the upstream-repository guard on every release and iOS job (see below) | M0b |
+| C1 | active | `.github/workflows/default_workflow.yml`, `.github/workflows/play-screenshots.yml`, `android/fastlane/Appfile` | the PhysiqueOS checks step in `linux-checks`; the upstream-repository guard on every release and iOS job (see below); fastlane's `package_name` (M1) | M0b / M1 |
 
 Seams without a marker comment (they are not hand-edited):
 

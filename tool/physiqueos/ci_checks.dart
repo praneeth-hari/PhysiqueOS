@@ -114,6 +114,7 @@ class RepoFiles {
     }
     for (final path in [
       'pubspec.yaml',
+      'android/fastlane/Appfile',
       'docs/physiqueos/SEAMS.md',
       'docs/physiqueos/HIVE_TYPE_IDS.md',
     ]) {
