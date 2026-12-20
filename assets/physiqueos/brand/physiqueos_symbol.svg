@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PhysiqueOS (GPL-3.0). The PhysiqueOS "P" symbol: the master for the
+     Android vector drawables (res/drawable/ic_physiqueos_symbol.xml). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 650" width="500" height="650">
+  <path fill="#C6FF00" d="M0,0 L370,0 L500,130 L500,340 L370,470 L155,470 L295,330 L360,330 L360,145 L145,145 Z"/>
+  <path fill="#C6FF00" d="M135,175 L135,515 L0,650 L0,310 Z"/>
+</svg>
