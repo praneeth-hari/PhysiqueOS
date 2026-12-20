@@ -187,4 +187,82 @@ void main() {
       );
     });
   });
+
+  group('the feature-request template', () {
+    final template = File(
+      '.github/ISSUE_TEMPLATE/feature_request.yml',
+    ).readAsStringSync();
+
+    test('is branded PhysiqueOS', () {
+      expect(template, contains('improvement for PhysiqueOS'));
+      expect(template, contains('make PhysiqueOS better'));
+      expect(template, contains('feature idea for PhysiqueOS'));
+      expect(template, isNot(contains('OpenNutriTracker')));
+    });
+
+    test('warns that feature requests are public and what to leave out', () {
+      expect(template, contains('GitHub feature requests are public'));
+      expect(template, contains('personal health information'));
+      expect(template, contains('personal identifiers'));
+      expect(template, contains('unredacted logs or screenshots'));
+      expect(template, contains('do not attach unredacted screenshots'));
+    });
+
+    test('requires a checkbox confirming the warning', () {
+      final box = RegExp(
+        r'- label: I understand this feature request is public[^\n]*\n\s+required: true',
+      );
+      expect(box.hasMatch(template), isTrue);
+    });
+
+    test('keeps its fields, options and existing checkboxes', () {
+      expect(template, startsWith('name: Feature request\n'));
+      expect(template, contains('title: "[Feature]: "'));
+      expect(template, contains('labels: ["enhancement"]'));
+      for (final id in [
+        'problem',
+        'solution',
+        'alternatives',
+        'area',
+        'platforms',
+        'mocks',
+        'additional',
+        'checklist',
+      ]) {
+        expect(template, contains('id: $id\n'), reason: id);
+      }
+      for (final option in [
+        'Onboarding',
+        'Home / dashboard',
+        'Food search / Open Food Facts',
+        'Food search / backend databases',
+        'Barcode scanner',
+        'Meal detail / logging',
+        'Custom meals',
+        'Recipes',
+        'Diary / calendar',
+        'Micronutrients',
+        'Activities',
+        'Water tracker',
+        'Fasting timer',
+        'Weight history',
+        'Profile / goals',
+        'Settings / theme / units',
+        'Export / import',
+        'Accessibility',
+        'Other',
+        'Android',
+        'iOS',
+        'Both',
+      ]) {
+        expect(template, contains('- $option\n'), reason: option);
+      }
+      expect(template, contains('- label: I have searched existing issues'));
+      expect(
+        RegExp(r'multiple: true').allMatches(template),
+        hasLength(2),
+        reason: 'area and platforms stay multi-select',
+      );
+    });
+  });
 }
