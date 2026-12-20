@@ -7,9 +7,11 @@ import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecas
 import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
 import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
+import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
 
@@ -23,6 +25,8 @@ class _Water extends Fake implements WaterIntakeDataSource {}
 
 class _Fasting extends Fake implements FastingDataSource {}
 
+class _UpstreamTipStore extends Fake implements TipStore {}
+
 /// Upstream's registrations of the replaced types, as `initLocator` has them
 /// before seam S1: lazy singletons, none resolved yet.
 GetIt _upstreamLocator() => GetIt.asNewInstance()
@@ -30,7 +34,8 @@ GetIt _upstreamLocator() => GetIt.asNewInstance()
   ..registerLazySingleton<DeleteProfileUsecase>(_UpstreamDeleteProfile.new)
   ..registerLazySingleton<SpFoodDataSource>(_UpstreamSpFood.new)
   ..registerLazySingleton<WaterIntakeDataSource>(_Water.new)
-  ..registerLazySingleton<FastingDataSource>(_Fasting.new);
+  ..registerLazySingleton<FastingDataSource>(_Fasting.new)
+  ..registerLazySingleton<TipStore>(_UpstreamTipStore.new);
 
 void main() {
   test('without Supabase: catalog replaces the backend data source', () async {
@@ -70,6 +75,30 @@ void main() {
       );
     },
   );
+
+  test('the tip jar store is switched off', () async {
+    final locator = _upstreamLocator();
+
+    await registerPhysiqueOS(locator, supabaseConfigured: false);
+
+    expect(locator<TipStore>(), isA<NoopTipStore>());
+  });
+
+  test('fails startup if the tip store was resolved before S1', () async {
+    final locator = _upstreamLocator();
+    locator<TipStore>();
+
+    await expectLater(
+      registerPhysiqueOS(locator, supabaseConfigured: false),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('TipStore was resolved before S1'),
+        ),
+      ),
+    );
+  });
 
   test('fails startup if a replaced type was resolved before S1', () async {
     final locator = _upstreamLocator();
