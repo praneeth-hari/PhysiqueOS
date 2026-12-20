@@ -145,6 +145,10 @@ import 'package:opennutritracker/features/settings/presentation/bloc/settings_bl
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/tip_jar_cubit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+// PhysiqueOS seam: S1, S6, S10
+import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
+import 'package:opennutritracker/physiqueos/core/config/supabase_config.dart';
+import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
 
 final locator = GetIt.instance;
 
@@ -211,16 +215,25 @@ Future<void> initLocator() async {
   );
 
   // Backend
-  await Supabase.initialize(
-    url: Env.supabaseProjectUrl,
-    publishableKey: Env.supabaseProjectAnonKey,
-    // In debug builds supabase_flutter attaches its own printer to the
-    // shared root log stream (hierarchical logging is off), duplicating
-    // every app log line in a second format. LoggerConfig already prints
-    // everything — including supabase records — once.
-    debug: false,
+  // PhysiqueOS seam: S10 — skip Supabase unless a real backend is configured.
+  final supabaseConfigured = isSupabaseConfigured(
+    Env.supabaseProjectUrl,
+    Env.supabaseProjectAnonKey,
   );
-  locator.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
+  if (supabaseConfigured) {
+    await Supabase.initialize(
+      url: Env.supabaseProjectUrl,
+      publishableKey: Env.supabaseProjectAnonKey,
+      // In debug builds supabase_flutter attaches its own printer to the
+      // shared root log stream (hierarchical logging is off), duplicating
+      // every app log line in a second format. LoggerConfig already prints
+      // everything — including supabase records — once.
+      debug: false,
+    );
+    locator.registerLazySingleton<SupabaseClient>(
+      () => Supabase.instance.client,
+    );
+  }
 
   // Notification service (#312)
   locator.registerLazySingleton<NotificationService>(
@@ -576,6 +589,8 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator(),
+      // PhysiqueOS seam: S6
+      backupContributors: locator<BackupContributors>().all,
     ),
   );
   locator.registerLazySingleton(
@@ -602,6 +617,8 @@ Future<void> initLocator() async {
             importedActivities: importedActivities,
             keyedByOffsetMinutes: keyedByOffsetMinutes,
           ),
+      // PhysiqueOS seam: S6
+      backupContributors: locator<BackupContributors>().all,
     ),
   );
   locator.registerLazySingleton(() => ImportMealsCsvUsecase(locator()));
@@ -734,6 +751,10 @@ Future<void> initLocator() async {
   // service that reports itself unavailable instead of failing startup.
   final healthService = await createHealthService();
   locator.registerLazySingleton<HealthService>(() => healthService);
+
+  // PhysiqueOS seam: S1 — after the last registration, before any startup
+  // step resolves one.
+  await registerPhysiqueOS(locator, supabaseConfigured: supabaseConfigured);
 
   await ensureConfigInitialized(locator());
   // Before any screen reads the intake log: brings Open Food Facts rows a

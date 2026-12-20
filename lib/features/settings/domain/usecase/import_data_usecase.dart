@@ -26,6 +26,8 @@ import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/features/settings/domain/export_import_failure.dart';
 import 'package:opennutritracker/features/settings/domain/goal_settings_backup.dart';
 import 'package:opennutritracker/features/settings/domain/tracked_day_boundary_record.dart';
+// PhysiqueOS seam: S6
+import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 
 /// Opens the system file picker for a single file of any type and resolves
 /// to the pick, or to null when the user dismissed the picker.
@@ -63,6 +65,9 @@ class ImportDataUsecase {
   /// Null only in tests that do not look at the rows' keys.
   final RestoreTrackedDays? _restoreTrackedDays;
 
+  // PhysiqueOS seam: S6
+  final List<BackupContributor> _backupContributors;
+
   ImportDataUsecase(
     this._userActivityRepository,
     this._intakeRepository,
@@ -74,8 +79,11 @@ class ImportDataUsecase {
     this._favouriteMealRepository, {
     PickImportFile pickFile = _pickAnyFile,
     RestoreTrackedDays? restoreTrackedDays,
+    // PhysiqueOS seam: S6
+    List<BackupContributor> backupContributors = const [],
   }) : _pickFile = pickFile,
-       _restoreTrackedDays = restoreTrackedDays;
+       _restoreTrackedDays = restoreTrackedDays,
+       _backupContributors = backupContributors;
 
   /// Imports user activity, intake, tracked day, and (optionally) recipe,
   /// weight log, Custom activity template, goal settings and favourites
@@ -173,6 +181,12 @@ class ImportDataUsecase {
       TrackedDayBoundaryRecord.fromJson,
     );
 
+    // PhysiqueOS seam: S6 — validated with the rest, before any write.
+    final contributorWrites = [
+      for (final contributor in _backupContributors)
+        await contributor.prepareImport(archive),
+    ];
+
     final imported = await withTrackedDayLockOnProfile(() async {
       await _writeEntriesAndRows(
         userActivityDBOs,
@@ -204,6 +218,10 @@ class ImportDataUsecase {
           mealKcalSharesPct: goalSettings.mealKcalSharesPct,
           dailyWaterGoalMl: goalSettings.dailyWaterGoalMl,
         );
+      }
+      // PhysiqueOS seam: S6
+      for (final write in contributorWrites) {
+        await write?.call();
       }
 
       final recipeDir = await UserImageStorage.ensureDirectory(
