@@ -9,7 +9,11 @@ The "P" mark: a chamfered bowl and a slanted stem, drawn on 45° angles.
 - Master: `assets/physiqueos/brand/physiqueos_symbol.svg` (500 × 650 units).
 - Android: `android/app/src/main/res/drawable/ic_physiqueos_symbol.xml`, the
   same paths on the 108dp adaptive-icon canvas (scale 0.076, centred, inside
-  the 66dp safe zone). If the master changes, update both; a test compares them.
+  the 66dp safe zone).
+- Flutter: `PhysiqueOSSymbolGeometry` in
+  `lib/physiqueos/core/brand/physiqueos_logo.dart`.
+
+If the master changes, update all three; tests compare them.
 
 ## Colours
 
@@ -33,6 +37,7 @@ The "P" mark: a chamfered bowl and a slanted stem, drawn on 45° angles.
 |---|---|
 | Android launcher icon (adaptive, themed) | done (M1, B4) |
 | Android 12+ splash icon | done (M1, B4): the lime "P" on an ink circle; the window keeps upstream's canvas colour so it blends into the Flutter splash |
-| Flutter splash, home app-bar logo, About dialog icon | still upstream's ONT artwork; not yet decided |
+| Flutter splash | done (M1, B4): the same lime "P" on an ink circle, with one gentle pulse |
+| Home app-bar logo, version banner, About dialog icon | done (M1, B4): the "P" in ink on light themes and lime on dark ones (`PhysiqueOSLogo`) |
 | App palette and fonts | the theme work (S9, M2) |
 | iOS | not in scope (plan D4) |
