@@ -180,6 +180,11 @@ jobs:
       - name: Generate code (env.g.dart, Hive adapters, JSON serializers)
         run: just build
 
+      # PhysiqueOS seam: C1 — after `just build`, so the generated-files check
+      # sees freshly regenerated output. docs/physiqueos/SEAMS.md lists them.
+      - name: PhysiqueOS checks (type IDs, seams, generated files, guards)
+        run: dart run --no-enable-asserts tool/physiqueos/ci_checks.dart
+
       - name: Static analysis
         run: flutter analyze
 
@@ -220,7 +225,8 @@ jobs:
     # Gated on `pod_deps`, NOT `ios`. The broad filter would boot a macOS runner
     # for an ios/Runner/*.swift-only PR just to discover the lockfile cannot
     # have moved. Same fail-open shape as ios-build.
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && !(needs.changes.result == 'success' && needs.changes.outputs.pod_deps == 'false') }}
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
+    if: ${{ github.repository == 'simonoppowa/OpenNutriTracker' && !cancelled() && github.event_name == 'pull_request' && !(needs.changes.result == 'success' && needs.changes.outputs.pod_deps == 'false') }}
     runs-on: macos-26
     permissions:
       contents: read
@@ -292,7 +298,8 @@ jobs:
     # 33547853809 (the empty 2.2.0) recreated with a new cause. The gate below
     # has no `if:` today so a skip is unreachable, but that invariant then
     # lives in a comment; this expression enforces it instead.
-    if: ${{ !cancelled() && !(needs.changes.result == 'success' && needs.changes.outputs.ios == 'false') }}
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
+    if: ${{ github.repository == 'simonoppowa/OpenNutriTracker' && !cancelled() && !(needs.changes.result == 'success' && needs.changes.outputs.ios == 'false') }}
     runs-on: macos-26
     permissions:
       contents: write
@@ -412,7 +419,8 @@ jobs:
     # is what makes PRs queue. android-integration-tests runs the identical
     # `flutter test integration_test/` on a free ubuntu emulator and remains
     # the per-PR signal. See #1020.
-    if: ${{ github.event_name != 'pull_request' }}
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
+    if: ${{ github.repository == 'simonoppowa/OpenNutriTracker' && github.event_name != 'pull_request' }}
     uses: ./.github/workflows/ios-integration-attempt.yml
 
   # Only when the first runner did not pass. An empty output counts as "did not
@@ -424,8 +432,10 @@ jobs:
     # is `passed != 'true'`, and a skipped job's outputs are the empty string —
     # `'' != 'true'` is TRUE — so without it, skipping the first attempt on a
     # pull request would fire the retry on every pull request instead.
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
     if: >-
-      ${{ !cancelled()
+      ${{ github.repository == 'simonoppowa/OpenNutriTracker'
+      && !cancelled()
       && github.event_name != 'pull_request'
       && needs.ios-integration-tests.outputs.passed != 'true' }}
     uses: ./.github/workflows/ios-integration-attempt.yml
@@ -441,7 +451,8 @@ jobs:
     # exempts this job from the skip its needs inherit, so on a pull request it
     # would RUN with both outputs empty, read that as "did not pass", and exit 1
     # — a red X on every PR for a suite that deliberately did not run.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
+    if: ${{ github.repository == 'simonoppowa/OpenNutriTracker' && !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -478,8 +489,10 @@ jobs:
     # alarm would file, or comment on, an issue titled "red on main" because
     # someone dispatched the suite on a feature branch, and the title-based
     # dedup would fold unrelated refs into one thread.
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
     if: >-
-      ${{ !cancelled()
+      ${{ github.repository == 'simonoppowa/OpenNutriTracker'
+      && !cancelled()
       && github.ref == 'refs/heads/main'
       && github.event_name != 'pull_request'
       && needs.ios-integration-tests-result.result == 'failure' }}
@@ -811,7 +824,9 @@ jobs:
     # No `!cancelled()` here, unlike the five below, and that is not an
     # oversight: this job has no `needs:`, so there is no upstream skip for
     # GitHub's implicit `success()` to inherit and nothing to escape.
+    # PhysiqueOS seam: C1 — upstream's repository only; never runs on the fork.
     if: |
+      github.repository == 'simonoppowa/OpenNutriTracker' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
