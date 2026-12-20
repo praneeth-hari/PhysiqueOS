@@ -35,7 +35,7 @@ a comma-separated list of repository paths in backticks.
 | S9 | planned | `lib/main.dart` | theme wrapper | M2 |
 | S10 | active | `lib/core/utils/locator.dart` | `if (supabaseConfigured) { ... }` around upstream's `Supabase.initialize` and `SupabaseClient` registration, using `isSupabaseConfigured(Env.supabaseProjectUrl, Env.supabaseProjectAnonKey)` | M0b |
 | B1 | planned | `android/app/build.gradle` | application ID and signing | M1 |
-| B3a | planned | `android/app/src/main/AndroidManifest.xml` | billing removal, activity recognition | M1 / M7b |
+| B3a | active | `android/app/src/main/AndroidManifest.xml` | removes the Play `BILLING` permission the billing library merges in (`tools:node="remove"`); later, `ACTIVITY_RECOGNITION` (M7b) | M1 / M7b |
 | B4 | planned | `android/app/src/main/res/values/strings.xml` | app name and icons | M1 |
 | B5 | planned | `lib/core/utils/app_const.dart`, `lib/core/utils/url_const.dart` | visible brand constants | M1 |
 | B7 | active | `pubspec.yaml` | PhysiqueOS asset declarations (the offline catalog); later, new dependencies. Never `version:` | M0b+ |
@@ -59,16 +59,17 @@ created yet. The helper checks with `if`/`throw` (never `assert`, so release
 builds check too) that the type is registered, is a lazy singleton, and has
 not been resolved; otherwise startup stops with a `StateError`.
 
-Replaced in M0b:
+Replaced so far:
 
 | Type | PhysiqueOS implementation | When |
 |---|---|---|
 | `SpFoodDataSource` | `OfflineCatalogFoodDataSource` | only when Supabase is not configured (S10) |
 | `DeleteAllUserDataUsecase` | `PhysiqueDeleteAllUserDataUsecase` (also clears the active profile's PhysiqueOS box) | always |
 | `DeleteProfileUsecase` | `PhysiqueDeleteProfileUsecase` (also deletes that profile's PhysiqueOS box) | always |
+| `TipStore` | `NoopTipStore` (store never available; Play Billing never started) | always (M1) |
 
-The remaining replacements in plan AD-3 land with the milestones that need
-them (tip store in M1, goal and tracked-day usecases in M3).
+The remaining replacements in plan AD-3 (the goal and tracked-day usecases)
+land in M3.
 
 ## S6: backup contributors
 
