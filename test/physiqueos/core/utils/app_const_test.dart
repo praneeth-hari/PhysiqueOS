@@ -126,4 +126,65 @@ void main() {
       );
     });
   });
+
+  group('the question template', () {
+    final template = File(
+      '.github/ISSUE_TEMPLATE/question.yml',
+    ).readAsStringSync();
+
+    test('is branded PhysiqueOS', () {
+      expect(template, contains('contributing to PhysiqueOS'));
+      expect(template, isNot(contains('OpenNutriTracker')));
+    });
+
+    test('warns that questions are public and what to leave out', () {
+      expect(template, contains('GitHub questions are public'));
+      expect(template, contains('personal health information'));
+      expect(template, contains('personal identifiers'));
+      expect(template, contains('unredacted logs'));
+    });
+
+    test('requires a checkbox confirming the warning', () {
+      final box = RegExp(
+        r'- label: I understand this question is public[^\n]*\n\s+required: true',
+      );
+      expect(box.hasMatch(template), isTrue);
+    });
+
+    test('keeps its fields, options and existing checkboxes', () {
+      expect(template, startsWith('name: Question\n'));
+      expect(template, contains('title: "[Question]: "'));
+      expect(template, contains('labels: ["question"]'));
+      for (final id in [
+        'question',
+        'context',
+        'topic',
+        'platform',
+        'checklist',
+      ]) {
+        expect(template, contains('id: $id\n'), reason: id);
+      }
+      for (final option in [
+        'Using the app',
+        'Food databases / search',
+        'Export / import',
+        'Privacy / data storage',
+        'Building from source',
+        'Contributing / development',
+        'Translations / localization',
+        'Releases / store builds',
+        'Both / not platform-specific',
+      ]) {
+        expect(template, contains('- $option\n'), reason: option);
+      }
+      expect(
+        template,
+        contains('- label: I have checked the README and existing issues'),
+      );
+      expect(
+        template,
+        contains('- label: This is a question, not a bug report'),
+      );
+    });
+  });
 }
