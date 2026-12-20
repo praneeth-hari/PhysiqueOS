@@ -64,17 +64,43 @@ void main() {
     );
   });
 
-  test('no app code uses the report-error email any more', () {
-    final users = Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))
-        .where(
-          (f) => f.readAsStringSync().contains('AppConst.reportErrorEmail'),
-        )
-        .map((f) => f.path)
-        .toList();
+  test('the report-error email is gone, and nothing refers to it', () {
+    final users = [
+      for (final root in ['lib', 'test/physiqueos', 'test/features'])
+        ...Directory(root)
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))
+            .where((f) => !f.path.endsWith('app_const_test.dart'))
+            .where((f) => f.readAsStringSync().contains('reportErrorEmail'))
+            .map((f) => f.path),
+    ];
     expect(users, isEmpty);
+    expect(
+      File('lib/core/utils/app_const.dart').readAsStringSync(),
+      isNot(contains('opennutritracker-dev@pm.me')),
+    );
+  });
+
+  group('the issue chooser', () {
+    final config = File('.github/ISSUE_TEMPLATE/config.yml').readAsStringSync();
+
+    test('keeps blank issues off and the Open Food Facts link', () {
+      expect(config, contains('blank_issues_enabled: false'));
+      expect(config, contains('name: Open Food Facts'));
+      expect(config, contains('url: https://world.openfoodfacts.org/'));
+    });
+
+    test('has no upstream privacy-policy or Discussions link', () {
+      expect(config, isNot(contains('iubenda')));
+      expect(config, isNot(contains('Privacy policy')));
+      expect(config, isNot(contains('Discussions')));
+      expect(config, isNot(contains('simonoppowa')));
+      expect(
+        RegExp(r'^\s*- name:', multiLine: true).allMatches(config),
+        hasLength(1),
+      );
+    });
   });
 
   group('the bug-report template', () {

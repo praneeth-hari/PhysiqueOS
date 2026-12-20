@@ -3,13 +3,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 class AppConst {
   // PhysiqueOS seam: B5 — the visible brand: the User-Agent name and the
-  // GPL source link (issues and contributing derive from it). The report-error
-  // email below is no longer used: errors go to the fork's issue tracker, and
-  // PhysiqueOS has no support address to put here (plan AD-12).
+  // GPL source link (issues and contributing derive from it). Errors are
+  // reported on the fork's issue tracker; PhysiqueOS has no support email, so
+  // upstream's report-error email constant is removed (plan AD-12).
   static const userAgentAppName = "PhysiqueOS";
   static const platformNameAndroid = "Android";
   static const platformNameIOS = "iOS";
-  static const reportErrorEmail = "opennutritracker-dev@pm.me";
   static const sourceCodeUrl = "https://github.com/praneeth-hari/PhysiqueOS";
 
   // Support page links (#1536). Every one opens outside the app.
