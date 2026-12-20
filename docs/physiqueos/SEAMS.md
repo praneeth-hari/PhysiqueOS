@@ -1,0 +1,132 @@
+# PhysiqueOS seams
+
+A seam is a marked change to an **upstream** OpenNutriTracker file. Each one is
+tagged in the file with a comment, `// PhysiqueOS seam: <ID>` in Dart or
+`# PhysiqueOS seam: <ID>` in YAML (one comment may list several IDs, for
+example `S1, S6, S10`). Everything else PhysiqueOS adds lives in its own files
+under `lib/physiqueos/`, `test/physiqueos/`, `tool/physiqueos/`,
+`assets/physiqueos/` and `docs/physiqueos/`, which upstream never touches.
+
+`tool/physiqueos/ci_checks.dart` (run in `linux-checks`) reads the table below
+and fails when:
+
+- a marker names an ID that is not listed, or that is still `planned`;
+- a marker sits in a file that is not listed for its ID;
+- an `active` seam has no marker in one of its listed files.
+
+When syncing with upstream (plan §9), walk this table: every `active` row is a
+place where an upstream change can conflict with PhysiqueOS.
+
+## Seam table
+
+Only the `ID`, `Status` and `Files` columns are read by the checker. `Files` is
+a comma-separated list of repository paths in backticks.
+
+| ID | Status | Files | Change | Milestone |
+|---|---|---|---|---|
+| S1 | active | `lib/core/utils/locator.dart` | `await registerPhysiqueOS(...)` after the last upstream registration (`HealthService`) and before `ensureConfigInitialized`; the import block's last lines | M0b |
+| S2 | planned | `lib/core/presentation/main_screen.dart` | shell tabs | M2 |
+| S3 | planned | `lib/features/home/home_page.dart` | Today cards slot | M2 |
+| S4 | planned | `lib/features/settings/settings_screen.dart` | guarded settings rows | M1 / M3 |
+| S5 | planned | `lib/features/settings/presentation/widgets/kcal_goal_info_screen.dart` | targets explanation | M3 |
+| S6 | active | `lib/features/settings/domain/usecase/export_data_usecase.dart`, `lib/features/settings/domain/usecase/import_data_usecase.dart`, `lib/core/utils/locator.dart` | optional `backupContributors` parameter; export adds their files inside the JSON branch; import validates them with the rest before any write and runs their writes inside upstream's import lock; the locator passes the registered contributors (water and fasting in M0b) | M0b |
+| S7 | planned | `lib/features/add_meal/presentation/add_meal_screen.dart` | diet badge and filter | M5 |
+| S8 | planned | `lib/core/presentation/widgets/add_item_bottom_sheet.dart` | optional template and workout entries | M6 |
+| S9 | planned | `lib/main.dart` | theme wrapper | M2 |
+| S10 | active | `lib/core/utils/locator.dart` | `if (supabaseConfigured) { ... }` around upstream's `Supabase.initialize` and `SupabaseClient` registration, using `isSupabaseConfigured(Env.supabaseProjectUrl, Env.supabaseProjectAnonKey)` | M0b |
+| B1 | planned | `android/app/build.gradle` | application ID and signing | M1 |
+| B3a | planned | `android/app/src/main/AndroidManifest.xml` | billing removal, activity recognition | M1 / M7b |
+| B4 | planned | `android/app/src/main/res/values/strings.xml` | app name and icons | M1 |
+| B5 | planned | `lib/core/utils/app_const.dart`, `lib/core/utils/url_const.dart` | visible brand constants | M1 |
+| B7 | active | `pubspec.yaml` | PhysiqueOS asset declarations (the offline catalog); later, new dependencies. Never `version:` | M0b+ |
+| C1 | active | `.github/workflows/default_workflow.yml`, `.github/workflows/play-screenshots.yml` | the PhysiqueOS checks step in `linux-checks`; the upstream-repository guard on every release and iOS job (see below) | M0b |
+
+Seams without a marker comment (they are not hand-edited):
+
+- **B3b** (Health Connect permissions) and **B6** (ARB files, written only by
+  the rebrand script) are applied by scripts or release decisions, not by
+  marked edits.
+- **G1** `lib/hive_registrar.g.dart` is regenerated only, never hand-edited.
+  The generated-files check enforces this.
+
+## S1: dependency registration
+
+`registerPhysiqueOS` (`lib/physiqueos/physiqueos_locator.dart`) is the only
+PhysiqueOS entry point into upstream's GetIt locator. It runs after every
+upstream registration and before the first startup step that resolves one, so
+`replaceLazySingleton` can swap an upstream lazy singleton that nothing has
+created yet. The helper checks with `if`/`throw` (never `assert`, so release
+builds check too) that the type is registered, is a lazy singleton, and has
+not been resolved; otherwise startup stops with a `StateError`.
+
+Replaced in M0b:
+
+| Type | PhysiqueOS implementation | When |
+|---|---|---|
+| `SpFoodDataSource` | `OfflineCatalogFoodDataSource` | only when Supabase is not configured (S10) |
+| `DeleteAllUserDataUsecase` | `PhysiqueDeleteAllUserDataUsecase` (also clears the active profile's PhysiqueOS box) | always |
+| `DeleteProfileUsecase` | `PhysiqueDeleteProfileUsecase` (also deletes that profile's PhysiqueOS box) | always |
+
+The remaining replacements in plan AD-3 land with the milestones that need
+them (tip store in M1, goal and tracked-day usecases in M3).
+
+## S6: backup contributors
+
+Upstream's JSON backup writer is private, so S6 adds one hook to each of
+`ExportDataUsecase` and `ImportDataUsecase`: an optional
+`backupContributors` list (default empty, so every existing caller and test
+compiles unchanged). A `BackupContributor`
+(`lib/physiqueos/core/backup/backup_contributor.dart`):
+
+- adds its files to the zip inside upstream's export lock (JSON exports only;
+  CSV exports are unchanged);
+- on import, reads and validates its files together with upstream's, before
+  anything is written, so a bad file aborts the whole import with upstream's
+  "unreadable or wrong format" error and changes nothing;
+- writes inside upstream's import lock, as an upsert by id, so importing the
+  same zip twice changes nothing and rows that exist only on the device stay.
+
+A zip without a contributor's files (one made by upstream, or by an older
+PhysiqueOS) still imports.
+
+Registered in M0b (`lib/physiqueos/core/backup/water_fasting_backup.dart`):
+
+| File in the zip | Data | Note |
+|---|---|---|
+| `user_water_intake.json` | water log entries | upstream's backup leaves them out |
+| `user_fasting_sessions.json` | fasting sessions | upstream's backup leaves them out |
+
+They sit at the zip root, named like upstream's own files, because they are
+upstream data and the change is meant to be offered upstream too (plan AD-14).
+PhysiqueOS's own data will go under `physiqueos/` in later milestones. Like
+upstream's backup, the zip is **not encrypted**.
+
+## S10: Supabase guard
+
+Upstream calls `Supabase.initialize` unconditionally. PhysiqueOS has no
+Supabase backend, so S10 skips the call and the `SupabaseClient` registration
+unless `.env` holds a real `https` project URL **and** a real anon key
+(`lib/physiqueos/core/config/supabase_config.dart`). The stub values CI writes
+and the `.env.example` placeholders count as not configured. A configured
+self-hosted backend restores upstream's path unchanged. The checker fails if
+any `lib/` file other than `sp_food_data_source.dart` references
+`SupabaseClient`, `Supabase.instance` or `Supabase.initialize` outside the S10
+block.
+
+## C1: release and iOS guard
+
+Upstream's workflows release to Google Play, TestFlight and GitHub Releases
+from `main`, and run iOS jobs on paid macOS runners. On the fork, every job
+below carries `github.repository == 'simonoppowa/OpenNutriTracker'` in its
+`if:`, so it is skipped:
+
+| Workflow | Jobs |
+|---|---|
+| `default_workflow.yml` | `release-gate` (every package, deploy and GitHub-release job needs its success, so they all skip), `ios-build`, `ios-podfile-lock-guard`, `ios-integration-tests`, `ios-integration-tests-retry`, `ios-integration-tests-result`, `ios-smoke-alarm` |
+| `play-screenshots.yml` | `screenshots` (writes the Play listing in `publish` mode) |
+
+This replaces the temporary protection recorded in M0a (the inherited
+`deployed/69` and `v2.7.0` tags), which only held until the next version bump.
+The checker fails if a guard is removed, or if a package, deploy or release
+job stops depending on `release-gate`. A PhysiqueOS release pipeline, when it
+comes, will be added as separate, PhysiqueOS-owned jobs.
