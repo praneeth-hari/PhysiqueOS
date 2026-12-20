@@ -117,6 +117,7 @@ class RepoFiles {
       'android/fastlane/Appfile',
       '.github/ISSUE_TEMPLATE/bug_report.yml',
       '.github/ISSUE_TEMPLATE/config.yml',
+      '.github/ISSUE_TEMPLATE/question.yml',
       'test/features/settings/presentation/support/support_screen_test.dart',
       'docs/physiqueos/SEAMS.md',
       'docs/physiqueos/HIVE_TYPE_IDS.md',
