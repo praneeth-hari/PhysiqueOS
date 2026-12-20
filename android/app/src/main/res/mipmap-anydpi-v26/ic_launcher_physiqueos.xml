@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). Launcher icon: the lime "P" on ink, with a themed
+     (monochrome) layer. minSdk is 26, so every device uses this adaptive icon. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/physiqueos_ink" />
+    <foreground android:drawable="@drawable/ic_physiqueos_symbol" />
+    <monochrome android:drawable="@drawable/ic_physiqueos_symbol" />
+</adaptive-icon>
