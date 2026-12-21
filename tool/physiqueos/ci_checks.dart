@@ -120,6 +120,7 @@ class RepoFiles {
       '.github/ISSUE_TEMPLATE/question.yml',
       '.github/ISSUE_TEMPLATE/feature_request.yml',
       'test/features/settings/presentation/support/support_screen_test.dart',
+      'test/unit_test/app_palette_on_accent_contrast_test.dart',
       'integration_test/app_boot_test.dart',
       'docs/physiqueos/SEAMS.md',
       'docs/physiqueos/HIVE_TYPE_IDS.md',
