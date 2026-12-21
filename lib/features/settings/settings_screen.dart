@@ -54,6 +54,8 @@ import 'package:opennutritracker/features/settings/presentation/widgets/settings
 import 'package:opennutritracker/features/settings/presentation/support/support_screen.dart';
 // PhysiqueOS seam: B4
 import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
+// PhysiqueOS seam: S4
+import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 
 /// What the settings route was opened *for*.
 ///
@@ -636,17 +638,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsGroup(
                 palette: palette,
                 tiles: [
-                  SettingsTile(
-                    identifier: 'settings-support',
-                    palette: palette,
-                    icon: Icons.favorite_rounded,
-                    title: S.of(context).settingsSupportLabel,
-                    subtitle: S.of(context).settingsSupportSubtitle,
-                    showChevron: true,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SupportScreen()),
+                  // PhysiqueOS seam: S4 — hidden in PhysiqueOS (M1).
+                  if (PhysiqueOSSettingsRows.showsSupport(locator))
+                    SettingsTile(
+                      identifier: 'settings-support',
+                      palette: palette,
+                      icon: Icons.favorite_rounded,
+                      title: S.of(context).settingsSupportLabel,
+                      subtitle: S.of(context).settingsSupportSubtitle,
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SupportScreen()),
+                      ),
                     ),
-                  ),
                   SettingsTile(
                     palette: palette,
                     icon: Icons.policy_rounded,

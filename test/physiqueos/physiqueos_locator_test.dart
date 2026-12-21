@@ -13,6 +13,7 @@ import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dar
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
+import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
 
 class _UpstreamDeleteAll extends Fake implements DeleteAllUserDataUsecase {}
@@ -82,6 +83,14 @@ void main() {
     await registerPhysiqueOS(locator, supabaseConfigured: false);
 
     expect(locator<TipStore>(), isA<NoopTipStore>());
+  });
+
+  test('Settings hides the Support row (seam S4)', () async {
+    final locator = _upstreamLocator();
+
+    await registerPhysiqueOS(locator, supabaseConfigured: false);
+
+    expect(PhysiqueOSSettingsRows.showsSupport(locator), isFalse);
   });
 
   test('fails startup if the tip store was resolved before S1', () async {
