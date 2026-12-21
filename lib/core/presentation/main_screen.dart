@@ -7,13 +7,9 @@ import 'package:opennutritracker/core/utils/health_rationale_service.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/meal_type_suggester.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
-import 'package:opennutritracker/features/diary/diary_page.dart';
-import 'package:opennutritracker/core/presentation/widgets/home_appbar.dart';
-import 'package:opennutritracker/features/home/home_page.dart';
-import 'package:opennutritracker/core/presentation/widgets/main_appbar.dart';
-import 'package:opennutritracker/features/profile/profile_page.dart';
-import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/shell/physiqueos_shell_tabs.dart';
+import 'package:opennutritracker/physiqueos/features/shell/shell_tab.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -31,6 +27,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   /// screen twice — but it would spend two channel round trips finding out.
   bool _checkingHealthRationale = false;
 
+  late List<ShellTab> _tabs;
   late List<Widget> _bodyPages;
   late List<PreferredSizeWidget> _appbarPages;
 
@@ -101,18 +98,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeDependencies() {
-    _bodyPages = [
-      const HomePage(),
-      const DiaryPage(),
-      const TrendsPage(),
-      const ProfilePage(),
-    ];
-    _appbarPages = [
-      const HomeAppbar(),
-      MainAppbar(title: S.of(context).diaryLabel, iconData: Icons.book),
-      MainAppbar(title: S.of(context).trendsLabel, iconData: Icons.insights),
-      MainAppbar(title: S.of(context).youLabel, iconData: Icons.account_circle),
-    ];
+    // PhysiqueOS seam: S2
+    _tabs = physiqueOSShellTabs(context);
+    _bodyPages = [for (final tab in _tabs) tab.page];
+    _appbarPages = [for (final tab in _tabs) tab.appBar(context)];
     super.didChangeDependencies();
   }
 
@@ -152,47 +141,20 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         notchMargin: 8,
         child: Row(
           children: [
-            _NavItem(
-              id: 'nav-home',
-              icon: Icons.home_outlined,
-              selectedIcon: Icons.home_rounded,
-              label: S.of(context).homeLabel,
-              index: 0,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
-            ),
-            _NavItem(
-              id: 'nav-diary',
-              icon: Icons.book_outlined,
-              selectedIcon: Icons.book_rounded,
-              label: S.of(context).diaryLabel,
-              index: 1,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
-            ),
-            const SizedBox(width: 64), // notch gap for the centre Add FAB
-            _NavItem(
-              id: 'nav-trends',
-              icon: Icons.insights_outlined,
-              selectedIcon: Icons.insights_rounded,
-              label: S.of(context).trendsLabel,
-              index: 2,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
-            ),
-            _NavItem(
-              id: 'nav-you',
-              icon: Icons.account_circle_outlined,
-              selectedIcon: Icons.account_circle_rounded,
-              label: S.of(context).youLabel,
-              index: 3,
-              selectedIndex: _selectedPageIndex,
-              palette: palette,
-              onTap: _setPage,
-            ),
+            for (var i = 0; i < _tabs.length; i++) ...[
+              if (i == shellTabsLeftOfFab(_tabs.length))
+                const SizedBox(width: 64), // notch gap for the centre Add FAB
+              _NavItem(
+                id: _tabs[i].id,
+                icon: _tabs[i].icon,
+                selectedIcon: _tabs[i].selectedIcon,
+                label: _tabs[i].label(context),
+                index: i,
+                selectedIndex: _selectedPageIndex,
+                palette: palette,
+                onTap: _setPage,
+              ),
+            ],
           ],
         ),
       ),
@@ -270,6 +232,9 @@ class _NavItem extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: Theme.of(
                     context,
                   ).textTheme.labelSmall?.copyWith(color: color),
