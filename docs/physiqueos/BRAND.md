@@ -39,5 +39,6 @@ If the master changes, update all three; tests compare them.
 | Android 12+ splash icon | done (M1, B4): the lime "P" on an ink circle; the window keeps upstream's canvas colour so it blends into the Flutter splash |
 | Flutter splash | done (M1, B4): the same lime "P" on an ink circle, with one gentle pulse |
 | Home app-bar logo, version banner, About dialog icon | done (M1, B4): the "P" in ink on light themes and lime on dark ones (`PhysiqueOSLogo`) |
+| App name in the app's text, every language | done (M1, B6): `tool/physiqueos/rebrand_arb.dart` |
 | App palette and fonts | the theme work (S9, M2) |
 | iOS | not in scope (plan D4) |
