@@ -97,6 +97,138 @@ abstract class PhysiqueStrings {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
+  /// No description provided for @recompositionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Body recomposition'**
+  String get recompositionName;
+
+  /// No description provided for @recompositionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose fat and gain muscle at a steady weight'**
+  String get recompositionShort;
+
+  /// No description provided for @recompositionWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this?'**
+  String get recompositionWhat;
+
+  /// No description provided for @recompositionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Body recomposition means losing fat and gaining muscle at the same time. Your weight may hardly change, while your body gets leaner and stronger.'**
+  String get recompositionIntro;
+
+  /// No description provided for @recompositionYourDay.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app sets for you'**
+  String get recompositionYourDay;
+
+  /// No description provided for @recompositionCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'{energy} a day: about what you burn, so your weight stays steady.'**
+  String recompositionCalories(String energy);
+
+  /// No description provided for @recompositionProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g of protein a day, or {perKg} g per kg of body weight.'**
+  String recompositionProtein(String perKg, String grams);
+
+  /// No description provided for @recompositionRest.
+  ///
+  /// In en, this message translates to:
+  /// **'{fat} g of fat and {carbs} g of carbs make up the rest.'**
+  String recompositionRest(String fat, String carbs);
+
+  /// No description provided for @recompositionChange.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change these in Settings > Goals > Targets.'**
+  String get recompositionChange;
+
+  /// No description provided for @recompositionOwnTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'You have set your own targets. They stay as they are.'**
+  String get recompositionOwnTargets;
+
+  /// No description provided for @recompositionProteinIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'For this goal, about {grams} g of protein a day is a good aim. Check it in Settings > Goals > Targets.'**
+  String recompositionProteinIdea(String grams);
+
+  /// No description provided for @recompositionHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get recompositionHow;
+
+  /// No description provided for @recompositionHowTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift weights or do bodyweight strength training 2 to 4 times a week, and slowly make it harder. Without this it does not work.'**
+  String get recompositionHowTrain;
+
+  /// No description provided for @recompositionHowEat.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat about as much as you burn. A big calorie cut makes it hard to build muscle. For a little faster fat loss, a cut of 100 to 200 kcal a day is enough.'**
+  String get recompositionHowEat;
+
+  /// No description provided for @recompositionHowProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat enough protein, 1.6 to 2.2 g per kg of body weight a day, spread over your meals.'**
+  String get recompositionHowProtein;
+
+  /// No description provided for @recompositionHowMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Be patient: it takes months, not weeks. The scale shows little, so follow your waist, photos and how much you lift.'**
+  String get recompositionHowMeasure;
+
+  /// No description provided for @recompositionWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who it suits'**
+  String get recompositionWho;
+
+  /// No description provided for @recompositionWhoGood.
+  ///
+  /// In en, this message translates to:
+  /// **'It works best if you are new to strength training, are coming back after a break, or have more fat to lose.'**
+  String get recompositionWhoGood;
+
+  /// No description provided for @recompositionWhoHard.
+  ///
+  /// In en, this message translates to:
+  /// **'It is slower if you are already lean and have trained for years. Then losing or gaining weight in turns is often easier.'**
+  String get recompositionWhoHard;
+
+  /// No description provided for @recompositionCareful.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a doctor first'**
+  String get recompositionCareful;
+
+  /// No description provided for @recompositionCarefulText.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have kidney disease, are pregnant or breastfeeding, are under 18, or have had an eating disorder, talk to a doctor or dietitian before you choose this goal.'**
+  String get recompositionCarefulText;
+
+  /// No description provided for @recompositionChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose this goal'**
+  String get recompositionChoose;
+
   /// No description provided for @settingsAppSounds.
   ///
   /// In en, this message translates to:

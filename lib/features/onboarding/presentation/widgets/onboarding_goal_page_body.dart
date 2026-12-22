@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/domain/entity/user_entity.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/goal_suggestion_entity.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_goal_selection_entity.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/recomposition/recomposition.dart';
+import 'package:opennutritracker/physiqueos/features/recomposition/recomposition_option.dart';
 
 class OnboardingGoalPageBody extends StatefulWidget {
   final Function(bool active, UserGoalSelectionEntity? selectedGoal)
@@ -15,6 +18,9 @@ class OnboardingGoalPageBody extends StatefulWidget {
   final double? weightKg;
   final double? targetWeightKg;
 
+  /// PhysiqueOS seam: S14. The answers so far, for the page about the goal.
+  final UserEntity? Function()? recompositionUser;
+
   const OnboardingGoalPageBody({
     super.key,
     required this.setButtonContent,
@@ -22,6 +28,7 @@ class OnboardingGoalPageBody extends StatefulWidget {
     this.heightCm,
     this.weightKg,
     this.targetWeightKg,
+    this.recompositionUser,
   });
 
   @override
@@ -81,6 +88,18 @@ class _OnboardingGoalPageBodyState extends State<OnboardingGoalPageBody> {
               _buildGoalRow(goal, suggestion),
               const SizedBox(height: Dimens.spacing8),
             ],
+            // PhysiqueOS seam: S14
+            if (Recomposition.instance case final recomposition?) ...[
+              RecompositionOnboardingChip(
+                selected: recomposition.pickedInOnboarding.value,
+                user: widget.recompositionUser?.call(),
+                onSelected: () {
+                  recomposition.pickedInOnboarding.value = true;
+                  _select(UserGoalSelectionEntity.maintainWeight);
+                },
+              ),
+              const SizedBox(height: Dimens.spacing8),
+            ],
             if (suggestion != null) ...[
               const SizedBox(height: Dimens.spacing8),
               _buildSuggestionCard(suggestion),
@@ -110,7 +129,12 @@ class _OnboardingGoalPageBodyState extends State<OnboardingGoalPageBody> {
               _label(goal),
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            selected: _selected == goal,
+            // PhysiqueOS seam: S14 (for upstream it is "maintain weight")
+            selected:
+                _selected == goal &&
+                !(goal == UserGoalSelectionEntity.maintainWeight &&
+                    (Recomposition.instance?.pickedInOnboarding.value ??
+                        false)),
             onSelected: (_) => _onSelected(goal),
           ),
         ),
@@ -179,7 +203,21 @@ class _OnboardingGoalPageBodyState extends State<OnboardingGoalPageBody> {
     );
   }
 
+  // PhysiqueOS seam: S14
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialGoal == null) {
+      Recomposition.instance?.pickedInOnboarding.value = false;
+    }
+  }
+
   void _onSelected(UserGoalSelectionEntity goal) {
+    Recomposition.instance?.pickedInOnboarding.value = false;
+    _select(goal);
+  }
+
+  void _select(UserGoalSelectionEntity goal) {
     setState(() => _selected = goal);
     widget.setButtonContent(true, goal);
   }

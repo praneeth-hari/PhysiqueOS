@@ -79,23 +79,14 @@ abstract final class TargetCalculator {
         fat: fat,
         protein: protein,
       ),
-      BodyWeightMacros(:final proteinPerKg, fat: final fatTarget) => () {
-        final protein = proteinPerKg * user.weightKG;
-        final fat = switch (fatTarget) {
-          FatPerKg(:final gramsPerKg) => gramsPerKg * user.weightKG,
-          FatPercent(:final fraction) =>
-            kcal * fraction / MacroCalc.fatKcalPerGram,
-        };
-        final carbsKcal =
-            kcal -
-            protein * MacroCalc.proteinKcalPerGram -
-            fat * MacroCalc.fatKcalPerGram;
-        macrosExceedKcal = carbsKcal < 0;
-        return (
-          carbs: max(0.0, carbsKcal) / MacroCalc.carbsKcalPerGram,
-          fat: fat,
-          protein: protein,
+      final BodyWeightMacros target => () {
+        final macros = bodyWeightMacros(
+          target,
+          kcal: kcal,
+          weightKg: user.weightKG,
         );
+        macrosExceedKcal = macros.exceedKcal;
+        return (carbs: macros.carbs, fat: macros.fat, protein: macros.protein);
       }(),
     };
 
@@ -110,6 +101,29 @@ abstract final class TargetCalculator {
         gender: user.gender,
         caloriesProfile: user.caloriesProfile,
       ),
+    );
+  }
+
+  static ({double carbs, double fat, double protein, bool exceedKcal})
+  bodyWeightMacros(
+    BodyWeightMacros target, {
+    required double kcal,
+    required double weightKg,
+  }) {
+    final protein = target.proteinPerKg * weightKg;
+    final fat = switch (target.fat) {
+      FatPerKg(:final gramsPerKg) => gramsPerKg * weightKg,
+      FatPercent(:final fraction) => kcal * fraction / MacroCalc.fatKcalPerGram,
+    };
+    final carbsKcal =
+        kcal -
+        protein * MacroCalc.proteinKcalPerGram -
+        fat * MacroCalc.fatKcalPerGram;
+    return (
+      carbs: max(0.0, carbsKcal) / MacroCalc.carbsKcalPerGram,
+      fat: fat,
+      protein: protein,
+      exceedKcal: carbsKcal < 0,
     );
   }
 }

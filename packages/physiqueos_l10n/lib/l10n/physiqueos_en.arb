@@ -1,5 +1,61 @@
 {
   "@@locale": "en",
+  "recompositionName": "Body recomposition",
+  "recompositionShort": "Lose fat and gain muscle at a steady weight",
+  "recompositionWhat": "What is this?",
+  "recompositionIntro": "Body recomposition means losing fat and gaining muscle at the same time. Your weight may hardly change, while your body gets leaner and stronger.",
+  "recompositionYourDay": "What the app sets for you",
+  "recompositionCalories": "{energy} a day: about what you burn, so your weight stays steady.",
+  "@recompositionCalories": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "recompositionProtein": "{grams} g of protein a day, or {perKg} g per kg of body weight.",
+  "@recompositionProtein": {
+    "placeholders": {
+      "perKg": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "recompositionRest": "{fat} g of fat and {carbs} g of carbs make up the rest.",
+  "@recompositionRest": {
+    "placeholders": {
+      "fat": {
+        "type": "String"
+      },
+      "carbs": {
+        "type": "String"
+      }
+    }
+  },
+  "recompositionChange": "You can change these in Settings > Goals > Targets.",
+  "recompositionOwnTargets": "You have set your own targets. They stay as they are.",
+  "recompositionProteinIdea": "For this goal, about {grams} g of protein a day is a good aim. Check it in Settings > Goals > Targets.",
+  "@recompositionProteinIdea": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "recompositionHow": "How it works",
+  "recompositionHowTrain": "Lift weights or do bodyweight strength training 2 to 4 times a week, and slowly make it harder. Without this it does not work.",
+  "recompositionHowEat": "Eat about as much as you burn. A big calorie cut makes it hard to build muscle. For a little faster fat loss, a cut of 100 to 200 kcal a day is enough.",
+  "recompositionHowProtein": "Eat enough protein, 1.6 to 2.2 g per kg of body weight a day, spread over your meals.",
+  "recompositionHowMeasure": "Be patient: it takes months, not weeks. The scale shows little, so follow your waist, photos and how much you lift.",
+  "recompositionWho": "Who it suits",
+  "recompositionWhoGood": "It works best if you are new to strength training, are coming back after a break, or have more fat to lose.",
+  "recompositionWhoHard": "It is slower if you are already lean and have trained for years. Then losing or gaining weight in turns is often easier.",
+  "recompositionCareful": "Ask a doctor first",
+  "recompositionCarefulText": "If you have kidney disease, are pregnant or breastfeeding, are under 18, or have had an eating disorder, talk to a doctor or dietitian before you choose this goal.",
+  "recompositionChoose": "Choose this goal",
   "settingsAppSounds": "App sounds",
   "settingsAppSoundsHint": "Quiet sounds for taps and finished sets. Silent when your phone is.",
   "backupCsvNote": "CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.",

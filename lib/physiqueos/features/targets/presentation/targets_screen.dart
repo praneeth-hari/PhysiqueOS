@@ -13,14 +13,12 @@ import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
-import 'package:opennutritracker/core/utils/reload_diary_and_trends.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
-import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
-import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_calculator.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
+import 'package:opennutritracker/physiqueos/features/targets/presentation/apply_targets_today.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/day_targets_draft.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/day_targets_editor.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/target_days_screen.dart';
@@ -190,15 +188,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
         profile,
         startedOn: _stamp,
       );
-      if (saved) {
-        final settings = locator<SettingsBloc>();
-        // Like upstream's goal dialogs: Home computes today's goal, but the
-        // Diary reads it from the stored day.
-        await settings.updateTrackedDay(await settings.getCurrentLogicalDay());
-        settings.add(LoadSettingsEvent());
-        locator<HomeBloc>().add(const LoadItemsEvent());
-        reloadDiaryAndTrends();
-      }
+      if (saved) await applyTargetsToToday();
       if (!mounted) return;
       _savedJson = _encode(profile);
       setState(() => _saving = false);
