@@ -1,10 +1,12 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
+import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 
@@ -117,7 +119,11 @@ class RecordsBackupContributor implements BackupContributor {
   final String fileName;
   final List<JsonRecords<dynamic>> records;
 
-  const RecordsBackupContributor(this.fileName, this.records);
+  /// The photos [records] show, as upstream's relative paths. Upstream's
+  /// import puts every photo in the zip back.
+  final Future<Iterable<String>> Function()? photos;
+
+  const RecordsBackupContributor(this.fileName, this.records, {this.photos});
 
   @override
   Future<List<ArchiveFile>> exportFiles() async {
@@ -129,7 +135,20 @@ class RecordsBackupContributor implements BackupContributor {
         },
       }),
     );
-    return [ArchiveFile(fileName, bytes.length, bytes)];
+    return [
+      ArchiveFile(fileName, bytes.length, bytes),
+      for (final path in {...?await photos?.call()}) ?await _photo(path),
+    ];
+  }
+
+  /// Null when the file is gone, which upstream's export passes over too.
+  static Future<ArchiveFile?> _photo(String path) async {
+    final relative = UserImageStorage.sanitizeRelative(path);
+    if (relative == null) return null;
+    final file = File(await UserImageStorage.absolutePath(relative));
+    if (!await file.exists()) return null;
+    final bytes = await file.readAsBytes();
+    return ArchiveFile(relative, bytes.length, bytes);
   }
 
   @override

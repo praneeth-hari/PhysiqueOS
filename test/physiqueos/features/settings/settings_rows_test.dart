@@ -10,11 +10,13 @@ import 'package:opennutritracker/core/presentation/widgets/app_banner_version.da
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
+import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/probe_ai_endpoint_usecase.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/run_ai_endpoint_probe_usecase.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
+import 'package:opennutritracker/features/onboarding/presentation/widgets/onboarding_other_options_page_body.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/settings_rows.dart';
@@ -24,6 +26,7 @@ import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
 
 import '../../../helpers/test_l10n.dart';
 
@@ -190,6 +193,63 @@ void main() {
           reason: row,
         );
       }
+    });
+
+    testWidgets('has no database switches, which only a backend would obey', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 12000);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      final row = find.bySemanticsIdentifier('settings-food-sources');
+      expect(
+        find.bySemanticsIdentifier('settings-health-sync'),
+        findsOneWidget,
+      );
+      expect(row, findsNothing);
+
+      locator
+        ..unregister<PhysiqueOSSettingsRows>()
+        ..registerSingleton<PhysiqueOSSettingsRows>(
+          const PhysiqueOSSettingsRows(showFoodSources: true),
+        );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      expect(row, findsOneWidget);
+    });
+
+    testWidgets('onboarding has none either', (tester) async {
+      await tester.pumpWidget(
+        ChangeNotifierProvider<ThemeModeProvider>(
+          create: (_) => ThemeModeProvider(appTheme: AppThemeEntity.system),
+          child: MaterialApp(
+            localizationsDelegates: const [S.delegate],
+            supportedLocales: S.supportedLocales,
+            home: Scaffold(
+              body: OnboardingOtherOptionsPageBody(
+                setPageContent: (_, _, _, _, _) {},
+                initialTheme: AppThemeEntity.system,
+                initialFoodSourceToggles: const {},
+                initialDailyReminderEnabled: false,
+                initialUseMaterialYou: true,
+                initialAccentColor: null,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsIdentifier('onboarding-daily-reminder'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsIdentifier('onboarding-food-sources'),
+        findsNothing,
+      );
     });
 
     testWidgets('the version banner shows the PhysiqueOS logo and name', (

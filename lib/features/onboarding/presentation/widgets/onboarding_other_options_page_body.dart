@@ -9,10 +9,12 @@ import 'package:opennutritracker/features/settings/presentation/widgets/ai_assis
 import 'package:opennutritracker/core/styles/accent_colors.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/off_const.dart';
 import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/sp/sp_const.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:provider/provider.dart';
 
 /// Onboarding "Other options" page: app theme, the food databases used by
@@ -318,10 +320,13 @@ class _OnboardingOtherOptionsPageBodyState
               ],
             ),
             const SizedBox(height: Dimens.spacing24),
-            SectionHeader(label: s.settingsFoodSourcesLabel),
-            const SizedBox(height: Dimens.spacing12),
-            SectionGroup(tiles: [_buildFoodSourcesTile(context)]),
-            const SizedBox(height: Dimens.spacing24),
+            // PhysiqueOS seam: S4 — nothing to switch without a backend.
+            if (PhysiqueOSSettingsRows.showsFoodSources(locator)) ...[
+              SectionHeader(label: s.settingsFoodSourcesLabel),
+              const SizedBox(height: Dimens.spacing12),
+              SectionGroup(tiles: [_buildFoodSourcesTile(context)]),
+              const SizedBox(height: Dimens.spacing24),
+            ],
             SectionHeader(label: s.settingsNotificationsLabel),
             const SizedBox(height: Dimens.spacing12),
             SectionGroup(

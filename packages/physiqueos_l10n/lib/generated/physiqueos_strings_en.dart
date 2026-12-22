@@ -12,6 +12,10 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   PhysiqueStringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get backupCsvNote =>
+      'CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.';
+
+  @override
   String get targetsTitle => 'Targets';
 
   @override
@@ -713,7 +717,7 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get stepsPhoneHelp =>
-      'Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed, so the number is an estimate.';
+      'Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed. Steps after you last opened the app in the evening count for the next day. So the number is an estimate.';
 
   @override
   String get stepsPhoneDenied =>

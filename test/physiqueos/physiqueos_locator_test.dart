@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/profile_repository.dart';
@@ -22,6 +23,7 @@ import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_dat
 import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
+import 'package:opennutritracker/physiqueos/core/backup/custom_meals_backup.dart';
 import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
 import 'package:opennutritracker/physiqueos/core/store/json_records.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
@@ -44,6 +46,8 @@ class _UpstreamSpFood extends Fake implements SpFoodDataSource {}
 class _Water extends Fake implements WaterIntakeDataSource {}
 
 class _Fasting extends Fake implements FastingDataSource {}
+
+class _CustomMeals extends Fake implements CustomMealDataSource {}
 
 class _UpstreamTipStore extends Fake implements TipStore {}
 
@@ -103,6 +107,7 @@ GetIt _upstreamLocator({HiveDBProvider? hive}) => GetIt.asNewInstance()
   ..registerLazySingleton<SpFoodDataSource>(_UpstreamSpFood.new)
   ..registerLazySingleton<WaterIntakeDataSource>(_Water.new)
   ..registerLazySingleton<FastingDataSource>(_Fasting.new)
+  ..registerLazySingleton<CustomMealDataSource>(_CustomMeals.new)
   ..registerLazySingleton<TipStore>(_UpstreamTipStore.new);
 
 Object _nameOf(BackupContributor contributor) => switch (contributor) {
@@ -139,6 +144,7 @@ void main() {
     expect(locator<BackupContributors>().all.map(_nameOf), [
       WaterIntakeBackupContributor,
       FastingBackupContributor,
+      CustomMealsBackupContributor,
       TargetsBackupContributor,
       'physiqueos/diet.json',
       'physiqueos/meal_templates.json',

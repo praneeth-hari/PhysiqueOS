@@ -97,6 +97,12 @@ abstract class PhysiqueStrings {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
+  /// No description provided for @backupCsvNote.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.'**
+  String get backupCsvNote;
+
   /// No description provided for @targetsTitle.
   ///
   /// In en, this message translates to:
@@ -1342,7 +1348,7 @@ abstract class PhysiqueStrings {
   /// No description provided for @stepsPhoneHelp.
   ///
   /// In en, this message translates to:
-  /// **'Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed, so the number is an estimate.'**
+  /// **'Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed. Steps after you last opened the app in the evening count for the next day. So the number is an estimate.'**
   String get stepsPhoneHelp;
 
   /// No description provided for @stepsPhoneDenied.
