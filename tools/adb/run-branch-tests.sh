@@ -92,7 +92,7 @@ _launch_fresh() {
 _nav_smoke() {
   # Onboarding + all four nav tabs
   walk_onboarding || return 1
-  for tab in nav-home nav-diary nav-recipes nav-profile; do
+  for tab in nav-home nav-diary nav-trends nav-you; do
     tap_id "$tab" || { _log "  ✗ $tab not found"; return 1; }
     sleep 1.5
   done
@@ -117,15 +117,21 @@ _check_settings_entry() {
 _check_profile_entry() {
   local id="$1"
   walk_onboarding || return 1
-  tap_id 'nav-profile' || return 1; sleep 1.5
+  tap_id 'nav-you' || return 1; sleep 1.5
   wait_for_id "$id" 8 || { _log "  ✗ '$id' not found in Profile"; return 1; }
   _log "  ✓ '$id' visible in Profile"
 }
 
+_open_recipes() {
+  # Recipes is not a tab: centre Add button → "Recipes" in the sheet
+  tap_id 'fab-add-item' || return 1; sleep 1
+  tap_id 'add-item-recipes' || return 1; sleep 1.5
+}
+
 _open_recipe_builder() {
-  # Recipes tab → "+" PopupMenu → "Create Recipe"
-  tap_id 'nav-recipes' || return 1; sleep 1.5
-  _tap_text 'Add' || { _log "  ✗ Add menu not found on Recipes tab"; return 1; }
+  # Recipes screen → "+" PopupMenu → "Create Recipe"
+  _open_recipes || return 1
+  _tap_text 'Add' || { _log "  ✗ Add menu not found on Recipes screen"; return 1; }
   sleep 1
   _tap_text 'Create Recipe' || { _log "  ✗ Create Recipe menu item not found"; return 1; }
   sleep 2
@@ -154,7 +160,7 @@ probe_target_weight_119()          { _check_profile_entry  'profile-weight'; }
 
 probe_weight_tracking_38() {
   walk_onboarding || return 1
-  tap_id 'nav-profile' || return 1; sleep 1.5
+  tap_id 'nav-you' || return 1; sleep 1.5
   wait_for_id 'profile-weight-history' 8 || { _log "  ✗ profile-weight-history not found"; return 1; }
   _log "  ✓ profile-weight-history visible"
   tap_id 'profile-weight-history'; sleep 2
@@ -211,8 +217,8 @@ probe_simplify_custom_232() {
   # "New Custom Food" pushes EditMealScreen with an empty MealEntity,
   # which starts in Simple mode and shows the Simple / Advanced toggle.
   walk_onboarding || return 1
-  tap_id 'nav-recipes' || return 1; sleep 1.5
-  _tap_text 'Add' || { _log "  ✗ Add menu not found on Recipes tab"; return 1; }
+  _open_recipes || return 1
+  _tap_text 'Add' || { _log "  ✗ Add menu not found on Recipes screen"; return 1; }
   sleep 1
   _tap_text 'New Custom Food' || { _log "  ✗ New Custom Food not found"; return 1; }
   sleep 2
