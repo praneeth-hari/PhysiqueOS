@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). Brand colours (docs/physiqueos/BRAND.md). -->
+<resources>
+    <color name="physiqueos_ink">#0E1012</color>
+    <color name="physiqueos_lime">#C6FF00</color>
+</resources>

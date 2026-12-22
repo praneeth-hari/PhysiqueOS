@@ -1,2 +1,3 @@
-package_name('com.opennutritracker.ont.opennutritracker')
+# PhysiqueOS seam: C1 — the fork's Android app ID (plan B1).
+package_name('com.praneethhari.physiqueos')
 

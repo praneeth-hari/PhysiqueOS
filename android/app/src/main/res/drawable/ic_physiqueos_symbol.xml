@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). The "P" symbol on the 108dp adaptive-icon canvas,
+     from assets/physiqueos/brand/physiqueos_symbol.svg (500 x 650 units)
+     scaled by 0.076 and centred, so it stays inside the 66dp safe zone. It is
+     the launcher foreground, the themed-icon (monochrome) layer and the
+     Android 12+ splash icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.076"
+        android:scaleY="0.076"
+        android:translateX="35"
+        android:translateY="29.3">
+        <path
+            android:fillColor="@color/physiqueos_lime"
+            android:pathData="M0,0 L370,0 L500,130 L500,340 L370,470 L155,470 L295,330 L360,330 L360,145 L145,145 Z" />
+        <path
+            android:fillColor="@color/physiqueos_lime"
+            android:pathData="M135,175 L135,515 L0,650 L0,310 Z" />
+    </group>
+</vector>

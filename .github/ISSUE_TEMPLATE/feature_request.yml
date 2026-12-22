@@ -1,12 +1,16 @@
 name: Feature request
-description: Suggest a new feature or improvement for OpenNutriTracker
+# PhysiqueOS seam: B5 — branded for the fork; warns that feature requests are public.
+description: Suggest a new feature or improvement for PhysiqueOS
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for ideas that make OpenNutriTracker better. Please describe the problem and your proposal clearly.
+        Thanks for ideas that make PhysiqueOS better. Please describe the problem and your proposal clearly.
+
+        > **GitHub feature requests are public.** Anyone can read what you post here, and edits and deleted comments may still be visible in the history.
+        > Do **not** include personal health information (weight, measurements, food diary, goals, medical details), personal identifiers (name, email address, phone number, location) or unredacted logs or screenshots. Describe your idea in general terms, or redact the details first.
 
   - type: textarea
     id: problem
@@ -78,7 +82,7 @@ body:
     id: mocks
     attributes:
       label: Mockups or references
-      description: Screenshots, sketches, or links to similar UX elsewhere (optional).
+      description: Sketches, links to similar UX elsewhere, or screenshots (optional). Requests are public, so redact personal data first; do not attach unredacted screenshots.
       placeholder: Attach files or paste links
 
   - type: textarea
@@ -95,5 +99,7 @@ body:
       options:
         - label: I have searched existing issues and this is not a duplicate
           required: true
-        - label: This is a product/feature idea for OpenNutriTracker (not a food database data fix)
+        - label: This is a product/feature idea for PhysiqueOS (not a food database data fix)
+          required: true
+        - label: I understand this feature request is public, and I have not included personal health information, personal identifiers or unredacted logs or screenshots
           required: true

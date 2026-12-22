@@ -6,7 +6,9 @@
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_spoon_avd</item>
+        <!-- PhysiqueOS seam: B4 — the PhysiqueOS "P" on an ink circle. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_physiqueos_symbol</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/physiqueos_ink</item>
         <item name="android:windowSplashScreenAnimationDuration">1000</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
