@@ -23,6 +23,7 @@ import 'package:opennutritracker/physiqueos/features/targets/domain/target_calcu
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/day_targets_draft.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/day_targets_editor.dart';
+import 'package:opennutritracker/physiqueos/features/targets/presentation/target_days_screen.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/target_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -50,6 +51,9 @@ class _TargetsScreenState extends State<TargetsScreen> {
   /// Taken before anything is read: a save must not land in another profile.
   late ProfileStamp _stamp;
   String _savedJson = '';
+
+  /// Whether the saved targets set any goal: only then can a day use them.
+  bool _active = false;
   bool _loadFailed = false;
   bool _saving = false;
 
@@ -85,6 +89,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
         _config = config;
         _show(profile ?? const TargetProfile());
         _savedJson = _encode(_edited());
+        _active = profile != null && !profile.followsUpstream;
       });
     } on Object catch (e, stack) {
       _log.severe('Could not load the targets', e, stack);
@@ -309,6 +314,7 @@ class _TargetsScreenState extends State<TargetsScreen> {
             gap,
             _dayCard(TargetDayType.rest),
             if (_enabled.isNotEmpty) ...[gap, _weekCard(l10n)],
+            if (_active) ...[gap, _daysCard(l10n)],
             gap,
             _TargetsCard(
               title: l10n.targetsHowItWorks,
@@ -371,6 +377,27 @@ class _TargetsScreenState extends State<TargetsScreen> {
       ],
     );
   }
+
+  /// Works on the saved targets, not on what is being edited here.
+  Widget _daysCard(PhysiqueStrings l10n) => _TargetsCard(
+    title: l10n.targetsDays,
+    children: [
+      Text(_changed ? l10n.targetsDaysSaveFirst : l10n.targetsDaysHelp),
+      const SizedBox(height: Dimens.spacing8),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          identifier: 'targets-change-day',
+          child: OutlinedButton(
+            onPressed: _changed || _saving
+                ? null
+                : () => TargetDaysScreen.open(context),
+            child: Text(l10n.targetsDaysOpen),
+          ),
+        ),
+      ),
+    ],
+  );
 
   Widget _weekCard(PhysiqueStrings l10n) {
     final names = DateFormat.EEEE(

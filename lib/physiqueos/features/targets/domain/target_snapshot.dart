@@ -12,6 +12,12 @@ enum TargetSnapshotReason {
   /// The user changed a goal setting or their profile on that day.
   settingsChange,
 
+  /// The user chose the day's type.
+  userMarked,
+
+  /// The user put their targets on a day upstream had created.
+  userAppliedTarget,
+
   /// Upstream created the day without PhysiqueOS (a meal copied from another
   /// profile, a backup, a startup repair, or before targets were turned on).
   upstreamCreated,

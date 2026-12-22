@@ -80,10 +80,10 @@
     }
   },
   "targetsWeek": "Weekly plan",
-  "targetsWeekHelp": "A day that has already started keeps its type. Changes here apply from the next day.",
+  "targetsWeekHelp": "A day that has already started keeps its type. Changes here apply from the next day. To change today, use the day type card on Home.",
   "targetsHowItWorks": "How targets work",
   "targetsHelpActivity": "Logged activity is added on top of these targets. Its calories are split 60% carbs, 25% fat and 15% protein.",
-  "targetsHelpHistory": "Saving updates today and the days after it. Past days keep the goals they had.",
+  "targetsHelpHistory": "Saving updates today and the days after it. Past days keep the goals they had, unless you change one yourself.",
   "targetsSaveError": "Your targets could not be saved. Please try again.",
   "targetsLoadError": "Your targets could not be loaded.",
   "targetsRetry": "Try again",
@@ -128,5 +128,25 @@
   "targetsGoalKeptIntro": "Today does not use your targets yet. The day was started without them, for example by a meal copied from another profile, so it keeps the goal it was given.",
   "targetsGoalKeptHint": "To use your targets today, open Targets and save.",
   "targetsOpen": "Open Targets",
-  "targetsReset": "Go back to calculated targets"
+  "targetsReset": "Go back to calculated targets",
+  "targetsTodayTitle": "Today's day type",
+  "targetsTodayKept": "Today keeps a goal that did not come from your targets.",
+  "targetsTodayKeptChoose": "Choose a day type to use them.",
+  "targetsUseMine": "Use my targets",
+  "targetsDays": "Single days",
+  "targetsDaysHelp": "Change the day type of one day, or use your targets on a day that has another goal.",
+  "targetsDaysOpen": "Change a day",
+  "targetsDaysSaveFirst": "Save your changes first.",
+  "targetsDaysKept": "Not from your targets",
+  "targetsDaysToday": "Today",
+  "targetsDaysApplyHelp": "The day gets your targets and weight as they are now, plus its logged activity. Only this day changes.",
+  "targetsDaysBase": "{energy} before activity",
+  "@targetsDaysBase": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "targetsDayError": "The day could not be changed. Please try again."
 }

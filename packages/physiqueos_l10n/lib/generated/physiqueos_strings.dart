@@ -340,7 +340,7 @@ abstract class PhysiqueStrings {
   /// No description provided for @targetsWeekHelp.
   ///
   /// In en, this message translates to:
-  /// **'A day that has already started keeps its type. Changes here apply from the next day.'**
+  /// **'A day that has already started keeps its type. Changes here apply from the next day. To change today, use the day type card on Home.'**
   String get targetsWeekHelp;
 
   /// No description provided for @targetsHowItWorks.
@@ -358,7 +358,7 @@ abstract class PhysiqueStrings {
   /// No description provided for @targetsHelpHistory.
   ///
   /// In en, this message translates to:
-  /// **'Saving updates today and the days after it. Past days keep the goals they had.'**
+  /// **'Saving updates today and the days after it. Past days keep the goals they had, unless you change one yourself.'**
   String get targetsHelpHistory;
 
   /// No description provided for @targetsSaveError.
@@ -510,6 +510,84 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Go back to calculated targets'**
   String get targetsReset;
+
+  /// No description provided for @targetsTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s day type'**
+  String get targetsTodayTitle;
+
+  /// No description provided for @targetsTodayKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Today keeps a goal that did not come from your targets.'**
+  String get targetsTodayKept;
+
+  /// No description provided for @targetsTodayKeptChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day type to use them.'**
+  String get targetsTodayKeptChoose;
+
+  /// No description provided for @targetsUseMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my targets'**
+  String get targetsUseMine;
+
+  /// No description provided for @targetsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Single days'**
+  String get targetsDays;
+
+  /// No description provided for @targetsDaysHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the day type of one day, or use your targets on a day that has another goal.'**
+  String get targetsDaysHelp;
+
+  /// No description provided for @targetsDaysOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a day'**
+  String get targetsDaysOpen;
+
+  /// No description provided for @targetsDaysSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes first.'**
+  String get targetsDaysSaveFirst;
+
+  /// No description provided for @targetsDaysKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not from your targets'**
+  String get targetsDaysKept;
+
+  /// No description provided for @targetsDaysToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get targetsDaysToday;
+
+  /// No description provided for @targetsDaysApplyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The day gets your targets and weight as they are now, plus its logged activity. Only this day changes.'**
+  String get targetsDaysApplyHelp;
+
+  /// No description provided for @targetsDaysBase.
+  ///
+  /// In en, this message translates to:
+  /// **'{energy} before activity'**
+  String targetsDaysBase(String energy);
+
+  /// No description provided for @targetsDayError.
+  ///
+  /// In en, this message translates to:
+  /// **'The day could not be changed. Please try again.'**
+  String get targetsDayError;
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {
