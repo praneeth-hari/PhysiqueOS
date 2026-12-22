@@ -268,7 +268,12 @@ void main() {
         find.descendant(of: banner, matching: find.text('PhysiqueOS')),
         findsOneWidget,
       );
-      expect(find.textContaining('OpenNutriTracker'), findsNothing);
+      for (final credit in ['Developed by Hari Praneeth', 'OpenNutriTracker']) {
+        expect(
+          find.descendant(of: banner, matching: find.textContaining(credit)),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('the About dialog is named PhysiqueOS, with its logo', (
@@ -291,9 +296,24 @@ void main() {
       expect(
         find.descendant(
           of: dialog,
+          matching: find.text('Developed by Hari Praneeth'),
+        ),
+        findsOneWidget,
+      );
+      // The app it is based on is credited, once.
+      expect(
+        find.descendant(
+          of: find.bySemanticsIdentifier('about-upstream'),
           matching: find.textContaining('OpenNutriTracker'),
         ),
-        findsNothing,
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.textContaining('OpenNutriTracker'),
+        ),
+        findsOneWidget,
       );
     });
   });

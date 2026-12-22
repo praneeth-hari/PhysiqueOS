@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 // PhysiqueOS seam: B4
+import 'package:opennutritracker/physiqueos/core/brand/app_credits.dart';
 import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 
 class AppBannerVersion extends StatelessWidget {
@@ -29,6 +30,8 @@ class AppBannerVersion extends StatelessWidget {
                 ).colorScheme.onSurface.withValues(alpha: 0.7),
               ),
         ),
+        // PhysiqueOS seam: B4
+        const AppCredits(),
       ],
     );
   }
