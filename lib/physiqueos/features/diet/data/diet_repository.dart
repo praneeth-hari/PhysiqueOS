@@ -35,7 +35,7 @@ class DietRepository {
       _preferences = JsonRecords(
         _store,
         prefix: 'diet',
-        fromJson: (json) => (
+        fromJson: (_, json) => (
           avoidDairy: json['avoidDairy'] as bool,
           hideDairy: json['hideDairy'] as bool,
         ),
@@ -47,7 +47,7 @@ class DietRepository {
       _corrections = JsonRecords(
         _store,
         prefix: 'dietCorrection',
-        fromJson: (json) =>
+        fromJson: (_, json) =>
             DairyStatus.byName(json['dairy']) ??
             (throw FormatException('Not a status', json['dairy'])),
         toJson: (record) => {'dairy': record.name},
@@ -61,21 +61,17 @@ class DietRepository {
       (avoidDairy: false, hideDairy: false);
 
   Future<void> savePreferences(DietPreferences preferences) =>
-      _saved(_preferences.put(_preferencesId, preferences));
+      _preferences.put(_preferencesId, preferences).orThrow;
 
   /// The user's own answers, by food key.
   Future<Map<String, DairyStatus>> getCorrections() => _corrections.getAll();
 
   /// Null takes the correction back.
-  Future<void> saveCorrection(String foodKey, DairyStatus? status) => _saved(
-    status == null
-        ? _corrections.delete(foodKey)
-        : _corrections.put(foodKey, status),
-  );
-
-  static Future<void> _saved(Future<bool> write) async {
-    if (!await write) throw StateError('The profile changed meanwhile');
-  }
+  Future<void> saveCorrection(String foodKey, DairyStatus? status) =>
+      (status == null
+              ? _corrections.delete(foodKey)
+              : _corrections.put(foodKey, status))
+          .orThrow;
 
   /// Barcode → what Open Food Facts said. [DairyStatus.unknown] is an answer
   /// too: it was asked and could not tell.
