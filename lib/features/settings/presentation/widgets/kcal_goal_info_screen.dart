@@ -12,6 +12,8 @@ import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/url_const.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
+// PhysiqueOS seam: S5
+import 'package:opennutritracker/physiqueos/features/targets/presentation/targets_goal_info.dart';
 
 /// Transparency screen: shows every variable and intermediate step behind
 /// today's kcal goal, so the number on the home screen is fully auditable
@@ -56,7 +58,10 @@ class _KcalGoalInfoScreenState extends State<KcalGoalInfoScreen> {
     final l10n = S.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsKcalGoalInfoLabel)),
-      body: FutureBuilder<KcalGoalBreakdownEntity>(
+      // PhysiqueOS seam: S5
+      body: TargetsGoalInfo(
+        explainsToday: widget.breakdown == null,
+        upstream: FutureBuilder<KcalGoalBreakdownEntity>(
         future: _breakdown,
         builder: (context, snapshot) {
           final breakdown = snapshot.data;
@@ -118,7 +123,7 @@ class _KcalGoalInfoScreenState extends State<KcalGoalInfoScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 

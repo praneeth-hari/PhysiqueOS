@@ -1,0 +1,16 @@
+name: physiqueos_l10n
+description: PhysiqueOS's own strings, kept apart from upstream's ARB files.
+publish_to: none
+
+environment:
+  sdk: '>=3.11.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+
+flutter:
+  generate: true

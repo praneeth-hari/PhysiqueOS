@@ -56,6 +56,28 @@ class TargetService {
     );
   });
 
+  /// Where today's goal comes from, or null when it is upstream's
+  /// calculation.
+  Future<TodayGoal?> explainToday() => whenActive<TodayGoal>((targets) async {
+    final today = targets.todayKey;
+    final upstream = await targets.upstreamDay(today);
+    if (upstream != null) {
+      return switch (upstream.row) {
+        final row? => KeptGoal(row),
+        null => null,
+      };
+    }
+    final user = await _users.getUserData();
+    final type = await targets.dayTypeOf(today);
+    return OwnTargetsGoal(
+      dayType: type,
+      targets: targets._profile.targetsFor(type),
+      base: await targets.baseFor(type, user: user),
+      burned: await targets.burnedOn(today),
+      weightKg: user.weightKG,
+    );
+  });
+
   /// Gives every day upstream created a snapshot of its goals, once the lock
   /// is free. Safe to repeat: a day that has a snapshot keeps it.
   Future<void> captureUpstreamDays() async {
@@ -83,6 +105,36 @@ class TargetService {
       _log.severe('Could not drop a snapshot', e, stack);
     }
   }
+}
+
+/// What [TargetService.explainToday] found.
+sealed class TodayGoal {
+  const TodayGoal();
+}
+
+/// Today's goal is the user's own target plus [burned].
+class OwnTargetsGoal extends TodayGoal {
+  final TargetDayType dayType;
+  final DayTargets targets;
+  final BaseTargets base;
+  final double burned;
+  final double weightKg;
+
+  const OwnTargetsGoal({
+    required this.dayType,
+    required this.targets,
+    required this.base,
+    required this.burned,
+    required this.weightKg,
+  });
+}
+
+/// The user has targets, but [day] was started without them and keeps the
+/// goal it was given.
+class KeptGoal extends TodayGoal {
+  final TrackedDayEntity day;
+
+  const KeptGoal(this.day);
 }
 
 /// The active profile's targets. Only valid inside [TargetService.whenActive].

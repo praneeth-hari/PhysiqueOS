@@ -1,0 +1,247 @@
+// PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'physiqueos_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class PhysiqueStringsEn extends PhysiqueStrings {
+  PhysiqueStringsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get targetsTitle => 'Targets';
+
+  @override
+  String get targetsTileCalculated => 'Calculated for you';
+
+  @override
+  String get targetsTileCustom => 'Your own targets';
+
+  @override
+  String get targetsTileUsed => 'Set in Targets';
+
+  @override
+  String get targetsIntro =>
+      'Set your own daily calories and macros, or let the app calculate them from your profile.';
+
+  @override
+  String get targetsStandardDay => 'Standard day';
+
+  @override
+  String get targetsTrainingDay => 'Training day';
+
+  @override
+  String get targetsRestDay => 'Rest day';
+
+  @override
+  String get targetsStandard => 'Standard';
+
+  @override
+  String get targetsTraining => 'Training';
+
+  @override
+  String get targetsRest => 'Rest';
+
+  @override
+  String get targetsTrainingDayDescription =>
+      'Use different targets on training days';
+
+  @override
+  String get targetsRestDayDescription => 'Use different targets on rest days';
+
+  @override
+  String get targetsCalories => 'Calories';
+
+  @override
+  String get targetsCaloriesCalculated => 'Calculated';
+
+  @override
+  String get targetsCaloriesFixed => 'Fixed';
+
+  @override
+  String get targetsCaloriesCalculatedHelp =>
+      'From your profile, weight goal and daily adjustment.';
+
+  @override
+  String get targetsCaloriesField => 'Daily calories';
+
+  @override
+  String get targetsMacros => 'Macros';
+
+  @override
+  String get targetsMacrosPercent => 'Split';
+
+  @override
+  String get targetsMacrosGrams => 'Grams';
+
+  @override
+  String get targetsMacrosBodyWeight => 'Body weight';
+
+  @override
+  String targetsMacrosPercentHelp(int carbs, int fat, int protein) {
+    return 'Uses the macro split from Settings: $carbs% carbs, $fat% fat, $protein% protein.';
+  }
+
+  @override
+  String get targetsMacrosBodyWeightHelp =>
+      'Protein and fat follow your weight. Carbs take the calories that are left.';
+
+  @override
+  String get targetsCarbs => 'Carbs';
+
+  @override
+  String get targetsFat => 'Fat';
+
+  @override
+  String get targetsProtein => 'Protein';
+
+  @override
+  String get targetsProteinPerKg => 'Protein per kg of body weight';
+
+  @override
+  String get targetsFatAs => 'Set fat by';
+
+  @override
+  String get targetsFatAsBodyWeight => 'Body weight';
+
+  @override
+  String get targetsFatAsPercent => '% of calories';
+
+  @override
+  String get targetsFatPerKg => 'Fat per kg of body weight';
+
+  @override
+  String get targetsFatPercent => 'Fat, share of calories';
+
+  @override
+  String get targetsUnitGramsPerKg => 'g/kg';
+
+  @override
+  String targetsRangeError(String min, String max) {
+    return 'Enter a number from $min to $max';
+  }
+
+  @override
+  String get targetsBeforeActivity => 'Before activity';
+
+  @override
+  String targetsGrams(int grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get targetsWarnMacrosExceed =>
+      'Protein and fat alone need more than this calorie target, so there is no room for carbs.';
+
+  @override
+  String targetsWarnMacrosDiffer(String macroEnergy, String energy) {
+    return 'These macros add up to $macroEnergy, but the calorie target is $energy.';
+  }
+
+  @override
+  String get targetsWeek => 'Weekly plan';
+
+  @override
+  String get targetsWeekHelp =>
+      'A day that has already started keeps its type. Changes here apply from the next day.';
+
+  @override
+  String get targetsHowItWorks => 'How targets work';
+
+  @override
+  String get targetsHelpActivity =>
+      'Logged activity is added on top of these targets. Its calories are split 60% carbs, 25% fat and 15% protein.';
+
+  @override
+  String get targetsHelpHistory =>
+      'Saving updates today and the days after it. Past days keep the goals they had.';
+
+  @override
+  String get targetsSaveError =>
+      'Your targets could not be saved. Please try again.';
+
+  @override
+  String get targetsLoadError => 'Your targets could not be loaded.';
+
+  @override
+  String get targetsRetry => 'Try again';
+
+  @override
+  String get targetsGoalIntro => 'Today\'s goal comes from your own targets.';
+
+  @override
+  String get targetsGoalDayType => 'Day type';
+
+  @override
+  String get targetsGoalStep1 => 'Step 1 · Calorie target';
+
+  @override
+  String get targetsGoalStep2 => 'Step 2 · Today\'s activity';
+
+  @override
+  String get targetsGoalStep3 => 'Step 3 · Macros';
+
+  @override
+  String get targetsGoalFixed => 'Fixed target';
+
+  @override
+  String get targetsGoalTdee => 'Maintenance energy (TDEE)';
+
+  @override
+  String get targetsGoalWeightGoal => 'Weight goal';
+
+  @override
+  String get targetsGoalManual => 'Daily adjustment';
+
+  @override
+  String get targetsGoalBase => 'Target before activity';
+
+  @override
+  String get targetsGoalActivityBurned => 'Burned';
+
+  @override
+  String get targetsGoalActivityHelp =>
+      'Logged activity is added on top of your target, so you can eat back what you burned.';
+
+  @override
+  String get targetsGoalTotal => 'Today\'s goal';
+
+  @override
+  String get targetsGoalMacroPercentHelp =>
+      'Your macro split from Settings, plus the activity share.';
+
+  @override
+  String get targetsGoalMacroGramsHelp =>
+      'The grams you set, plus the activity share.';
+
+  @override
+  String targetsGoalMacroBodyWeightHelp(String weight) {
+    return 'Set from your body weight of $weight kg, plus the activity share.';
+  }
+
+  @override
+  String get targetsGoalMacroActivityHelp =>
+      'Activity calories are split 60% carbs, 25% fat and 15% protein.';
+
+  @override
+  String targetsGoalMacroSum(int base, int activity, int total) {
+    return '$base g + $activity g = $total g';
+  }
+
+  @override
+  String get targetsGoalKeptIntro =>
+      'Today does not use your targets yet. The day was started without them, for example by a meal copied from another profile, so it keeps the goal it was given.';
+
+  @override
+  String get targetsGoalKeptHint =>
+      'To use your targets today, open Targets and save.';
+
+  @override
+  String get targetsOpen => 'Open Targets';
+
+  @override
+  String get targetsReset => 'Go back to calculated targets';
+}
