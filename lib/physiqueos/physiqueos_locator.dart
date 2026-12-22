@@ -28,6 +28,8 @@ import 'package:opennutritracker/physiqueos/features/diet/data/off_dairy_data_so
 import 'package:opennutritracker/physiqueos/features/diet/domain/diet_service.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/catalog_attribution.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
+import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
+import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup.dart';
@@ -69,12 +71,28 @@ Future<void> registerPhysiqueOS(
     () => DietRepository(locator<PhysiqueStore>()),
   );
   locator.registerLazySingleton<DietService>(() => _dietService(locator));
+  locator.registerLazySingleton<MealTemplateRepository>(
+    () => MealTemplateRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<LogIntakesUsecase>(
+    () => LogIntakesUsecase(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
+  );
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
       FastingBackupContributor(locator()),
       TargetsBackupContributor(locator<TargetRepository>()),
       locator<DietRepository>().backup,
+      locator<MealTemplateRepository>().backup,
     ]),
   );
 
@@ -139,9 +157,9 @@ Future<void> registerPhysiqueOS(
   );
 }
 
-/// Created by the first widget that needs it. Its callbacks run in this zone:
-/// upstream announces a switch while it holds its lock, which is reentrant by
-/// zone, and the read must wait for the switch to end.
+/// Created by the first widget that needs it. Its callbacks run in the root
+/// zone: upstream announces a switch while it holds its lock, which is reentrant
+/// by zone, and the read must wait for the switch to end.
 DietService _dietService(GetIt locator) {
   final service = DietService(
     locator<DietRepository>(),
