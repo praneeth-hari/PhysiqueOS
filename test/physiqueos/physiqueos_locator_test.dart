@@ -28,6 +28,7 @@ import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
+import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
@@ -104,6 +105,8 @@ GetIt _upstreamLocator({HiveDBProvider? hive}) => GetIt.asNewInstance()
   ..registerLazySingleton<TipStore>(_UpstreamTipStore.new);
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('without Supabase: catalog replaces the backend data source', () async {
     final locator = _upstreamLocator();
 
@@ -121,26 +124,24 @@ void main() {
     expect(locator<SpFoodDataSource>(), isA<_UpstreamSpFood>());
   });
 
-  test(
-    'registers the store and the water/fasting backup contributors',
-    () async {
-      final locator = _upstreamLocator();
+  test('registers the store and the backup contributors', () async {
+    final locator = _upstreamLocator();
 
-      await registerPhysiqueOS(locator, supabaseConfigured: false);
+    await registerPhysiqueOS(locator, supabaseConfigured: false);
 
-      expect(locator.isRegistered<PhysiqueStore>(), isTrue);
-      expect(locator<BackupContributors>().all.map((c) => c.runtimeType), [
-        WaterIntakeBackupContributor,
-        FastingBackupContributor,
-      ]);
-      // Both deletion usecases are replaced; resolving them would need the
-      // whole upstream graph, so check the registration was swapped instead.
-      expect(
-        locator.checkLazySingletonInstanceExists<DeleteAllUserDataUsecase>(),
-        isFalse,
-      );
-    },
-  );
+    expect(locator.isRegistered<PhysiqueStore>(), isTrue);
+    expect(locator<BackupContributors>().all.map((c) => c.runtimeType), [
+      WaterIntakeBackupContributor,
+      FastingBackupContributor,
+      TargetsBackupContributor,
+    ]);
+    // Both deletion usecases are replaced; resolving them would need the
+    // whole upstream graph, so check the registration was swapped instead.
+    expect(
+      locator.checkLazySingletonInstanceExists<DeleteAllUserDataUsecase>(),
+      isFalse,
+    );
+  });
 
   test('replaces the three goal use cases', () async {
     final locator = _upstreamLocator();

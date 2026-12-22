@@ -44,7 +44,20 @@ ArchiveFile jsonListFile(String name, List<Map<String, dynamic>> rows) {
 List<T> decodeJsonList<T>(
   ArchiveFile entry,
   T Function(Map<String, dynamic>) fromJson,
-) {
+) => _decode(
+  entry,
+  (decoded) =>
+      (decoded as List).cast<Map<String, dynamic>>().map(fromJson).toList(),
+);
+
+/// Decodes [entry] as one JSON object with [fromJson], failing like
+/// [decodeJsonList].
+T decodeJsonObject<T>(
+  ArchiveFile entry,
+  T Function(Map<String, dynamic>) fromJson,
+) => _decode(entry, (decoded) => fromJson(decoded as Map<String, dynamic>));
+
+T _decode<T>(ArchiveFile entry, T Function(Object? decoded) read) {
   return ExportImportFailure.guardSync(
     ExportImportFailureReason.unreadableOrWrongFormat,
     'Could not parse ${entry.name}',
@@ -58,10 +71,7 @@ List<T> decodeJsonList<T>(
           return value;
         },
       );
-      return (decoded as List)
-          .cast<Map<String, dynamic>>()
-          .map(fromJson)
-          .toList();
+      return read(decoded);
     },
   );
 }

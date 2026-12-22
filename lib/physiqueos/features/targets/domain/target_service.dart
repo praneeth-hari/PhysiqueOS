@@ -7,6 +7,7 @@ import 'package:opennutritracker/core/data/repository/tracked_day_repository.dar
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
 import 'package:opennutritracker/core/data/repository/user_repository.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
+import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 import 'package:opennutritracker/core/domain/entity/user_entity.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
@@ -55,6 +56,22 @@ class TargetService {
     );
   });
 
+  /// Gives every day upstream created a snapshot of its goals, once the lock
+  /// is free. Safe to repeat: a day that has a snapshot keeps it.
+  Future<void> captureUpstreamDays() async {
+    try {
+      // The lock first: only then is it certain which profile is active.
+      await withTrackedDayLock(
+        () => whenActive<bool>((targets) async {
+          await targets.captureUpstreamDays();
+          return true;
+        }),
+      );
+    } on Object catch (e, stack) {
+      _log.warning('Could not capture the days upstream created', e, stack);
+    }
+  }
+
   /// Drops the snapshot of [day], whose goals upstream has just replaced.
   Future<void> forgetSnapshot(DateTime day) async {
     final config = await _configs.getConfig();
@@ -100,13 +117,15 @@ class ActiveTargets {
     return cutOver == null || DateTime.parse(key).isBefore(cutOver);
   }
 
-  /// True when the goals of [key] are upstream's: the day is out of reach, or
-  /// its row exists and PhysiqueOS did not set it.
-  Future<bool> isUpstreamDay(String key) async {
-    if (await isBeforeCutOver(key)) return true;
+  /// Null when PhysiqueOS sets the goals of [key]. Otherwise they are
+  /// upstream's: the day is out of reach, or its row exists and PhysiqueOS did
+  /// not set it. `row` is that row, if there is one.
+  Future<({TrackedDayEntity? row})?> upstreamDay(String key) async {
     final snapshot = await _service._targets.getSnapshot(key);
-    if (snapshot != null) return !snapshot.baseKnown;
-    return _service._trackedDays.hasTrackedDay(DateTime.parse(key));
+    if (snapshot != null && snapshot.baseKnown) return null;
+    final row = await _service._trackedDays.getTrackedDay(DateTime.parse(key));
+    if (row == null && !await isBeforeCutOver(key)) return null;
+    return (row: row);
   }
 
   /// The type [key] was given when it was created, or its scheduled one.
@@ -141,17 +160,15 @@ class ActiveTargets {
     if (await isBeforeCutOver(key)) return;
     if (await _service._targets.getSnapshot(key) != null) return;
     final row = await _service._trackedDays.getTrackedDay(DateTime.parse(key));
-    if (row == null) return;
-    await saveSnapshot(
-      key,
-      TargetSnapshot(
-        kcal: row.calorieGoal,
-        carbs: row.carbsGoal,
-        fat: row.fatGoal,
-        protein: row.proteinGoal,
-        dayType: null,
-        reason: TargetSnapshotReason.upstreamCreated,
-      ),
-    );
+    if (row != null) await saveSnapshot(key, TargetSnapshot.ofUpstream(row));
+  }
+
+  /// [captureUpstreamDay] for every day there is.
+  Future<void> captureUpstreamDays() async {
+    final captured = await _service._targets.getSnapshots();
+    for (final row in await _service._trackedDays.getAllTrackedDaysDBO()) {
+      final key = keyOf(row.day);
+      if (!captured.containsKey(key)) await captureUpstreamDay(key);
+    }
   }
 }

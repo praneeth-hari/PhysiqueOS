@@ -24,10 +24,12 @@ import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
+import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_service.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/targets/target_day_capture.dart';
 
 /// The single PhysiqueOS DI entry point, called once from `initLocator` at
 /// seam S1: after upstream's last registration and before its startup steps
@@ -61,6 +63,7 @@ Future<void> registerPhysiqueOS(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
       FastingBackupContributor(locator()),
+      TargetsBackupContributor(locator<TargetRepository>()),
     ]),
   );
 
@@ -118,6 +121,10 @@ Future<void> registerPhysiqueOS(
 
   // Before upstream's startup steps, which can create day rows.
   await _recordCutOverDay(locator);
+  locator.registerSingleton<TargetDayCapture>(
+    TargetDayCapture(locator<TargetService>(), locator<HiveDBProvider>())
+      ..start(),
+  );
 }
 
 /// A failure does not stop the app: the next start records a later date,

@@ -1,5 +1,6 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_calculator.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 
@@ -45,6 +46,15 @@ class TargetSnapshot {
       carbs = base.carbs,
       fat = base.fat,
       protein = base.protein;
+
+  /// An exact copy of the goals of a day upstream created.
+  TargetSnapshot.ofUpstream(TrackedDayEntity day)
+    : kcal = day.calorieGoal,
+      carbs = day.carbsGoal,
+      fat = day.fatGoal,
+      protein = day.proteinGoal,
+      dayType = null,
+      reason = TargetSnapshotReason.upstreamCreated;
 
   /// False when the values are a copy of the day's goals, which may include
   /// an activity bonus already.

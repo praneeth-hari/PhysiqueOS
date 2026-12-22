@@ -1,5 +1,6 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
 import 'package:opennutritracker/core/utils/calc/macro_calc.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_service.dart';
@@ -21,6 +22,7 @@ class PhysiqueGetMacroGoalUsecase extends GetMacroGoalUsecase {
       await _goal(
         totalCalorieGoal,
         (base) => base.carbs,
+        (row) => row.carbsGoal,
         MacroCalc.getTotalCarbsGoal,
       ) ??
       await super.getCarbsGoal(totalCalorieGoal);
@@ -30,6 +32,7 @@ class PhysiqueGetMacroGoalUsecase extends GetMacroGoalUsecase {
       await _goal(
         totalCalorieGoal,
         (base) => base.fat,
+        (row) => row.fatGoal,
         MacroCalc.getTotalFatsGoal,
       ) ??
       await super.getFatsGoal(totalCalorieGoal);
@@ -39,6 +42,7 @@ class PhysiqueGetMacroGoalUsecase extends GetMacroGoalUsecase {
       await _goal(
         totalCalorieGoal,
         (base) => base.protein,
+        (row) => row.proteinGoal,
         MacroCalc.getTotalProteinsGoal,
       ) ??
       await super.getProteinsGoal(totalCalorieGoal);
@@ -46,10 +50,18 @@ class PhysiqueGetMacroGoalUsecase extends GetMacroGoalUsecase {
   Future<double?> _goal(
     double totalKcal,
     double Function(BaseTargets base) macroOf,
+    double? Function(TrackedDayEntity row) storedMacroOf,
     double Function(double kcal) bonusOf,
   ) => _service.whenActive<double>((targets) async {
     final today = targets.todayKey;
-    if (await targets.isUpstreamDay(today)) return null;
+    final upstream = await targets.upstreamDay(today);
+    if (upstream != null) {
+      final row = upstream.row;
+      // Only for the goal of that row, as the kcal use case returns it.
+      return row != null && row.calorieGoal == totalKcal
+          ? storedMacroOf(row)
+          : null;
+    }
     final base = await targets.baseFor(await targets.dayTypeOf(today));
     return macroOf(base) + bonusOf(totalKcal - base.kcal);
   });
