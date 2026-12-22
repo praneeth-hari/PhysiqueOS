@@ -14,7 +14,10 @@ class PhysiqueStoreBoxes {
   /// PhysiqueOS data of the profile that was active when the operation ran.
   final Box<String> profile;
 
-  const PhysiqueStoreBoxes._(this.global, this.profile);
+  /// Which profile that is, as in upstream's box names; empty for the first.
+  final String suffix;
+
+  const PhysiqueStoreBoxes._(this.global, this.profile, this.suffix);
 }
 
 /// PhysiqueOS's own encrypted storage (plan AD-4).
@@ -41,6 +44,9 @@ class PhysiqueStore {
   final HiveDBProvider _hive;
   final String Function() _activeBoxSuffix;
 
+  /// Deletes what a profile keeps in files, given its box suffix.
+  final Future<void> Function(String boxSuffix)? _eraseFiles;
+
   Box<String>? _global;
   Box<String>? _profile;
   String? _openSuffix;
@@ -56,8 +62,12 @@ class PhysiqueStore {
 
   /// [activeBoxSuffix] returns the box suffix of the profile that is active
   /// at the moment it is called (upstream keeps the suffix private).
-  PhysiqueStore(this._hive, {required String Function() activeBoxSuffix})
-    : _activeBoxSuffix = activeBoxSuffix {
+  PhysiqueStore(
+    this._hive, {
+    required String Function() activeBoxSuffix,
+    Future<void> Function(String boxSuffix)? eraseFiles,
+  }) : _activeBoxSuffix = activeBoxSuffix,
+       _eraseFiles = eraseFiles {
     _hive.addListener(_markStale);
   }
 
@@ -92,7 +102,7 @@ class PhysiqueStore {
     if (!(_global?.isOpen ?? false)) {
       _global = await _hive.openScopedBox<String>(globalBoxName, '');
     }
-    return PhysiqueStoreBoxes._(_global!, _profile!);
+    return PhysiqueStoreBoxes._(_global!, _profile!, suffix);
   }
 
   /// Clears the active profile's PhysiqueOS data. Used by "delete all data",
@@ -102,6 +112,7 @@ class PhysiqueStore {
     await withTrackedDayLock(() async {
       final boxes = await _openBoxes();
       await boxes.profile.clear();
+      await _eraseFiles?.call(boxes.suffix);
     });
     announceReplaced();
   }
@@ -117,6 +128,7 @@ class PhysiqueStore {
       await Hive.deleteBoxFromDisk(
         HiveDBProvider.boxNameFor(profileBoxName, boxSuffix),
       );
+      await _eraseFiles?.call(boxSuffix);
     });
   }
 }

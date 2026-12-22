@@ -29,5 +29,8 @@ class _FakePathProvider extends PathProviderPlatform
   Future<String?> getApplicationDocumentsPath() async => _path;
 
   @override
+  Future<String?> getApplicationSupportPath() async => _path;
+
+  @override
   Future<String?> getTemporaryPath() async => _path;
 }

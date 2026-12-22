@@ -11,9 +11,12 @@ import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/personal_records.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_progress.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_chooser.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -31,10 +34,16 @@ class ExerciseHistoryScreen extends StatelessWidget {
       );
 
   Future<
-    ({LiftUnit unit, List<WorkoutSession> sessions, ExerciseLibrary library})
+    ({
+      LiftUnit unit,
+      List<WorkoutSession> sessions,
+      ExerciseLibrary library,
+      TrainedMuscles? chosen,
+    })
   >
   _load() async => (
     library: await ExerciseLibraryLoader.library,
+    chosen: (await locator<WorkoutRepository>().getMuscles())[exercise.id],
     unit: LiftUnit.of(await locator<GetConfigUsecase>().getConfig()),
     sessions: [
       for (final session in await locator<WorkoutRepository>().getSessions())
@@ -52,7 +61,7 @@ class ExerciseHistoryScreen extends StatelessWidget {
       body: SafeArea(
         child: LoadOrRetry(
           load: _load,
-          builder: (context, data, _) {
+          builder: (context, data, reload) {
             final best = bestOf(
               exercise.kind,
               setsOf(exercise.id, data.sessions),
@@ -75,6 +84,34 @@ class ExerciseHistoryScreen extends StatelessWidget {
                     ),
                   ),
                 if (guide != null) _Guide(exercise, guide),
+                if (data.library.musclesOf(exercise) case final muscles?)
+                  if (muscles.main.isNotEmpty)
+                    ListTile(
+                      title: Text(l10n.musclesTrained),
+                      subtitle: Text(muscles.describe(l10n)),
+                    )
+                  else
+                    const SizedBox.shrink()
+                else
+                  Semantics(
+                    identifier: 'exercise-muscles',
+                    child: ListTile(
+                      title: Text(l10n.musclesTrained),
+                      subtitle: Text(
+                        data.chosen?.describe(l10n) ?? l10n.musclesNotChosen,
+                      ),
+                      trailing: const Icon(Icons.edit_rounded),
+                      onTap: () async {
+                        if (await MuscleChooser.show(
+                          context,
+                          exercise,
+                          data.chosen,
+                        )) {
+                          await reload();
+                        }
+                      },
+                    ),
+                  ),
                 ListTile(
                   title: Text(
                     l10n.gymBest,
@@ -91,6 +128,11 @@ class ExerciseHistoryScreen extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
+                ExerciseProgress(
+                  exercise: exercise,
+                  sessions: data.sessions,
+                  unit: data.unit,
+                ),
                 const Divider(
                   indent: Dimens.spacing16,
                   endIndent: Dimens.spacing16,

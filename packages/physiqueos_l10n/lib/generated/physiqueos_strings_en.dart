@@ -1120,4 +1120,909 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String progressCardFood(String energy) {
     return '$energy a day';
   }
+
+  @override
+  String get recap => 'Weekly recap';
+
+  @override
+  String get recapHint => 'Your week as a picture to share';
+
+  @override
+  String get recapReady => 'Your weekly recap is ready';
+
+  @override
+  String get recapReadyHint => 'See your week and share it';
+
+  @override
+  String get recapPrevious => 'Previous week';
+
+  @override
+  String get recapNext => 'Next week';
+
+  @override
+  String get recapSoFar =>
+      'This week so far. The numbers follow what you log until Sunday ends.';
+
+  @override
+  String get recapNothing => 'Nothing logged in this week.';
+
+  @override
+  String get recapNoWorkouts => 'No workouts in this week.';
+
+  @override
+  String get recapNoFood => 'No food logged in this week.';
+
+  @override
+  String get recapTraining => 'Training';
+
+  @override
+  String get recapNutrition => 'Nutrition';
+
+  @override
+  String get recapComplete => 'Complete';
+
+  @override
+  String get recapReview => 'Week in review';
+
+  @override
+  String get recapStory => 'Story';
+
+  @override
+  String get recapPost => 'Post';
+
+  @override
+  String get recapDark => 'Dark';
+
+  @override
+  String get recapLight => 'Light';
+
+  @override
+  String get recapShowWeight => 'Show my weight';
+
+  @override
+  String get recapPhotoFirst => 'First photo';
+
+  @override
+  String get recapPhotoSecond => 'Second photo';
+
+  @override
+  String get recapPhotoRemove => 'Remove photo';
+
+  @override
+  String get recapPhotosHint =>
+      'Photos are only used for this picture. The app does not keep them.';
+
+  @override
+  String get recapPhotoFailed => 'This photo could not be opened.';
+
+  @override
+  String get recapBefore => 'Before';
+
+  @override
+  String get recapNow => 'Now';
+
+  @override
+  String get recapReminder => 'Remind me on Sundays at 7 pm';
+
+  @override
+  String get recapShare => 'Share picture';
+
+  @override
+  String get recapShareFailed => 'The picture could not be shared.';
+
+  @override
+  String recapWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'workouts',
+      one: 'workout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapTime => 'Training time';
+
+  @override
+  String recapHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get recapBurned => 'Calories burned';
+
+  @override
+  String recapEstimated(String unit) {
+    return '$unit est.';
+  }
+
+  @override
+  String get recapSteps => 'Steps a day';
+
+  @override
+  String get recapActiveDays => 'Active days';
+
+  @override
+  String recapOfDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'of $_temp0';
+  }
+
+  @override
+  String recapADay(String unit) {
+    return '$unit a day';
+  }
+
+  @override
+  String recapGoal(String value) {
+    return 'Goal $value';
+  }
+
+  @override
+  String recapDaysLogged(String title, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$title · $_temp0 logged';
+  }
+
+  @override
+  String get recapProtein => 'Protein';
+
+  @override
+  String get recapCarbs => 'Carbs';
+
+  @override
+  String get recapFat => 'Fat';
+
+  @override
+  String recapOfGoal(String goal) {
+    return 'of $goal';
+  }
+
+  @override
+  String get recapCaloriesOnGoal => 'Calorie goal met';
+
+  @override
+  String get recapProteinOnGoal => 'Protein goal met';
+
+  @override
+  String get recapCount => 'Workouts';
+
+  @override
+  String get recapCaloriesADay => 'Calories a day';
+
+  @override
+  String get recapProteinADay => 'Protein a day';
+
+  @override
+  String get recapWaterADay => 'Water a day';
+
+  @override
+  String get records => 'Personal records';
+
+  @override
+  String get recordsHelp => 'See how your strength has grown.';
+
+  @override
+  String get recordsTimeline => 'Timeline';
+
+  @override
+  String get recordsExercises => 'Exercises';
+
+  @override
+  String get recordsEmpty =>
+      'No records yet. The first time you do an exercise sets your start; beat it and it shows here.';
+
+  @override
+  String get recordsNoExercises =>
+      'Your exercises appear here after your first finished workout.';
+
+  @override
+  String recordsRepsWith(String weight) {
+    return 'Most reps with $weight';
+  }
+
+  @override
+  String recordsNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new personal records!',
+      one: 'New personal record!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsProgress => 'Progress';
+
+  @override
+  String get recordsChartHint =>
+      'Do this exercise in two workouts to see a chart.';
+
+  @override
+  String recordsChart(
+    String kind,
+    String first,
+    String firstDay,
+    String last,
+    String lastDay,
+  ) {
+    return '$kind: from $first on $firstDay to $last on $lastDay';
+  }
+
+  @override
+  String get recordsEstimateHint =>
+      'Estimated from sets of up to 12 reps. It is not a measured maximum.';
+
+  @override
+  String get ideas => 'What can I eat?';
+
+  @override
+  String get ideasLeft => 'Left today';
+
+  @override
+  String ideasCard(String energy, String protein) {
+    return '$energy left · $protein g protein';
+  }
+
+  @override
+  String ideasCardOver(String energy) {
+    return '$energy over today\'s goal';
+  }
+
+  @override
+  String ideasLeftOf(String left) {
+    return '$left left';
+  }
+
+  @override
+  String ideasOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String ideasEatenOf(String eaten, String goal) {
+    return '$eaten of $goal';
+  }
+
+  @override
+  String ideasGrams(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get ideasCalories => 'Calories';
+
+  @override
+  String get ideasProtein => 'Protein';
+
+  @override
+  String get ideasCarbs => 'Carbs';
+
+  @override
+  String get ideasFat => 'Fat';
+
+  @override
+  String get ideasEatsAsk => 'What do you eat?';
+
+  @override
+  String get ideasEatsAskHelp =>
+      'Then the ideas suit you. You can change it any time.';
+
+  @override
+  String get ideasEatsEverything => 'Everything';
+
+  @override
+  String get ideasEatsEggs => 'Vegetarian with eggs';
+
+  @override
+  String get ideasEatsVegetarian => 'Vegetarian';
+
+  @override
+  String get ideasPreferences => 'Your food';
+
+  @override
+  String get ideasPreferencesAny => 'all ideas';
+
+  @override
+  String get ideasPantry => 'What do you have at home?';
+
+  @override
+  String get ideasPantryHelp =>
+      'Pick some to see only ideas you can make now. Pick none for all ideas.';
+
+  @override
+  String get ideasPantryClear => 'Clear';
+
+  @override
+  String get ideasDairy => 'Avoid dairy';
+
+  @override
+  String get ideasPantryRoti => 'Roti';
+
+  @override
+  String get ideasPantryRice => 'Rice';
+
+  @override
+  String get ideasPantryDal => 'Dal';
+
+  @override
+  String get ideasPantryBeans => 'Rajma, chole';
+
+  @override
+  String get ideasPantryPaneer => 'Paneer';
+
+  @override
+  String get ideasPantryCurd => 'Curd';
+
+  @override
+  String get ideasPantryMilk => 'Milk';
+
+  @override
+  String get ideasPantryEggs => 'Eggs';
+
+  @override
+  String get ideasPantryChicken => 'Chicken';
+
+  @override
+  String get ideasPantryMutton => 'Mutton';
+
+  @override
+  String get ideasPantryFish => 'Fish';
+
+  @override
+  String get ideasPantrySoya => 'Soya, tofu';
+
+  @override
+  String get ideasPantryIdliDosa => 'Idli, dosa';
+
+  @override
+  String get ideasPantryOats => 'Oats';
+
+  @override
+  String get ideasPantryVegetables => 'Vegetables';
+
+  @override
+  String get ideasPantryFruit => 'Fruit';
+
+  @override
+  String get ideasPantryNuts => 'Nuts';
+
+  @override
+  String get ideasPantryWhey => 'Whey protein';
+
+  @override
+  String ideasPiece(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount pieces',
+      one: '$amount piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ideasCup(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount cups',
+      one: '$amount cup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ideasTeaspoon(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount teaspoons',
+      one: '$amount teaspoon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ideasTablespoon(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount tablespoons',
+      one: '$amount tablespoon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ideasScoop(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount scoops',
+      one: '$amount scoop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ideasTotal(String energy, String protein, String carbs, String fat) {
+    return '$energy · $protein g protein · $carbs g carbs · $fat g fat';
+  }
+
+  @override
+  String ideasAfter(String energy, String protein) {
+    return 'After this: $energy, protein $protein';
+  }
+
+  @override
+  String get ideasReplace => 'Another idea';
+
+  @override
+  String ideasAdd(String meal) {
+    return 'Add to $meal';
+  }
+
+  @override
+  String get ideasNone =>
+      'Nothing fits what you picked. Try more foods or another meal.';
+
+  @override
+  String get ideasDone =>
+      'You have reached today\'s calories, so there is nothing to suggest. Going a little over on one day is fine.';
+
+  @override
+  String get ideasNote =>
+      'Values come from the app\'s food catalog (USDA). Your own cooking differs, most of all in oil. If you have an allergy, check every ingredient. These are ideas, not medical advice.';
+
+  @override
+  String get muscles => 'Muscle map';
+
+  @override
+  String get musclesHelp => 'See what you trained and what may be ready again.';
+
+  @override
+  String get musclesFront => 'Front';
+
+  @override
+  String get musclesBack => 'Back';
+
+  @override
+  String get musclesTap => 'Tap a muscle to see its history.';
+
+  @override
+  String musclesFigure(String side) {
+    return 'Body, $side. Every muscle is listed below.';
+  }
+
+  @override
+  String get musclesAll => 'All muscles';
+
+  @override
+  String get muscleFrontDelts => 'Front shoulders';
+
+  @override
+  String get muscleSideDelts => 'Side shoulders';
+
+  @override
+  String get muscleRearDelts => 'Rear shoulders';
+
+  @override
+  String get muscleBiceps => 'Biceps';
+
+  @override
+  String get muscleTriceps => 'Triceps';
+
+  @override
+  String get muscleForearms => 'Forearms';
+
+  @override
+  String get muscleUpperBack => 'Upper back';
+
+  @override
+  String get muscleLats => 'Lats';
+
+  @override
+  String get muscleLowerBack => 'Lower back';
+
+  @override
+  String get muscleAbs => 'Abs';
+
+  @override
+  String get muscleObliques => 'Obliques';
+
+  @override
+  String get muscleQuads => 'Quadriceps';
+
+  @override
+  String get muscleHamstrings => 'Hamstrings';
+
+  @override
+  String get muscleGlutes => 'Glutes';
+
+  @override
+  String get muscleCalves => 'Calves';
+
+  @override
+  String get muscleRecent => 'Recently trained';
+
+  @override
+  String get muscleSoon => 'Training again soon';
+
+  @override
+  String get muscleRecovered => 'Potentially recovered';
+
+  @override
+  String get muscleNoData => 'Not enough data';
+
+  @override
+  String get musclesNote =>
+      'This is an estimate from the time since your last workout, not a measurement of your body. A muscle is recently trained for 24 hours and potentially recovered after 48, or after 72 if you did 8 or more sets. How you feel counts more: if a muscle is sore, give it more time.';
+
+  @override
+  String muscleAgoHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours ago',
+      one: '1 hour ago',
+      zero: 'less than an hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String muscleAgoDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String muscleFrom(String time) {
+    return 'Potentially recovered from $time';
+  }
+
+  @override
+  String get muscleNever => 'No finished sets for this muscle yet.';
+
+  @override
+  String get muscleLast => 'Last trained';
+
+  @override
+  String get muscleWeek => 'Sets in the last 7 days';
+
+  @override
+  String get muscleOften => 'Workouts in the last 4 weeks';
+
+  @override
+  String muscleSets(num count, String sets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$sets sets',
+      one: '1 set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String muscleVolume(String weight) {
+    return '$weight volume';
+  }
+
+  @override
+  String get muscleHalf =>
+      'Where this muscle only helps, a set and its volume count half.';
+
+  @override
+  String get musclesUnknown => 'Not on the map yet';
+
+  @override
+  String get musclesUnknownHelp =>
+      'Choose what these exercises train, so they count here.';
+
+  @override
+  String get musclesChoose => 'What does it train?';
+
+  @override
+  String musclesChooseHelp(String exercise) {
+    return '$exercise: pick the main muscles.';
+  }
+
+  @override
+  String get musclesTrained => 'Muscles trained';
+
+  @override
+  String get musclesNotChosen => 'Not chosen yet';
+
+  @override
+  String get weekTitle => 'Your week';
+
+  @override
+  String get weekPlan => 'Plan your week';
+
+  @override
+  String get weekPlanHelp =>
+      'Pick your training days. If you miss one, get a new week suggested.';
+
+  @override
+  String get weekDone => 'Done';
+
+  @override
+  String get weekMissed => 'Missed';
+
+  @override
+  String get weekSkipped => 'Left out';
+
+  @override
+  String get weekPlanned => 'Planned';
+
+  @override
+  String get weekToday => 'Today';
+
+  @override
+  String get weekRest => 'Rest';
+
+  @override
+  String weekMissedOne(String workout, String day) {
+    return 'You missed $workout on $day.';
+  }
+
+  @override
+  String weekMissedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You missed $count workouts this week.',
+      one: 'You missed 1 workout this week.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekSee => 'See a new week';
+
+  @override
+  String get weekSuggested => 'Suggested for the rest of the week';
+
+  @override
+  String weekMoved(String day) {
+    return 'was $day';
+  }
+
+  @override
+  String weekLeaveOut(String workouts) {
+    return 'Leave out $workouts.';
+  }
+
+  @override
+  String get weekCovered =>
+      'Your other workouts this week train the same muscles.';
+
+  @override
+  String get weekNoRoom =>
+      'There is no day left that gives your muscles enough rest. Leaving a workout out is fine: go on with the next one.';
+
+  @override
+  String get weekNoDouble =>
+      'No workout gets longer to make up for a missed one.';
+
+  @override
+  String get weekRules =>
+      'The suggestion keeps one workout a day, no more days in a row than your plan has, and 48 hours between workouts for the same muscle, or 72 after 8 or more sets. This is a rule of thumb; how you feel counts more.';
+
+  @override
+  String get weekAccept => 'Use this week';
+
+  @override
+  String get weekKeep => 'Keep my week';
+
+  @override
+  String get weekKeepHelp =>
+      'Keeping it leaves the missed workout out and moves nothing.';
+
+  @override
+  String get weekUndo => 'Go back to my plan';
+
+  @override
+  String get weekChanged =>
+      'You changed this week. Next week follows your plan again.';
+
+  @override
+  String get weekSaved => 'Your week is saved.';
+
+  @override
+  String get weekEdit => 'Change the plan';
+
+  @override
+  String get weekStop => 'Stop planning';
+
+  @override
+  String get weekStopAsk =>
+      'Stop planning your week? Your routines and workouts stay.';
+
+  @override
+  String get weekDays => 'On which days do you train?';
+
+  @override
+  String get weekWhat => 'What do you train?';
+
+  @override
+  String get weekOwn => 'My routines';
+
+  @override
+  String get weekOwnHelp => 'Tap them in the order you do them.';
+
+  @override
+  String get weekOwnEmpty =>
+      'You have no routines yet. Make one in the Gym tab, or pick a ready-made plan.';
+
+  @override
+  String get weekPreview => 'This is your week';
+
+  @override
+  String get weekPreviewNext =>
+      'With more or fewer workouts than days, the next week goes on where this one ends.';
+
+  @override
+  String get weekEmpty =>
+      'No workouts planned this week. Your plan starts again on Monday.';
+
+  @override
+  String get photos => 'Progress photos';
+
+  @override
+  String get photosHelp =>
+      'See your change over time. Photos stay on this phone.';
+
+  @override
+  String get photosPrivate =>
+      'Only on this phone. No upload, no AI, not in your gallery.';
+
+  @override
+  String get photosEmpty =>
+      'No photos yet. Take one from the front, the side and the back about once a month: same place, same light, same distance.';
+
+  @override
+  String get photosNone => 'No photos from this angle yet.';
+
+  @override
+  String get photosAll => 'All';
+
+  @override
+  String get photoFront => 'Front';
+
+  @override
+  String get photoSide => 'Side';
+
+  @override
+  String get photoBack => 'Back';
+
+  @override
+  String get photosAdd => 'Add a photo';
+
+  @override
+  String get photosCamera => 'Take a photo';
+
+  @override
+  String get photosGallery => 'Choose from the gallery';
+
+  @override
+  String get photosGalleryHelp =>
+      'The app makes its own copy. The one in your gallery stays there.';
+
+  @override
+  String get photosCompare => 'Compare';
+
+  @override
+  String get photosPickFailed =>
+      'The photo could not be opened. If you refused access to the camera, you can allow it in the phone\'s settings.';
+
+  @override
+  String get photoNew => 'New photo';
+
+  @override
+  String get photoEdit => 'Change the photo\'s details';
+
+  @override
+  String get photoAngle => 'From where was it taken?';
+
+  @override
+  String get photoDay => 'Taken on';
+
+  @override
+  String photoLabel(String angle, String day) {
+    return '$angle, $day';
+  }
+
+  @override
+  String get photoDelete => 'Delete the photo';
+
+  @override
+  String get photoDeleteAsk => 'Delete this photo? It cannot be brought back.';
+
+  @override
+  String get photoGone => 'This photo\'s file is gone.';
+
+  @override
+  String get photosBackup => 'Put photos in my backup file';
+
+  @override
+  String get photosBackupHelp =>
+      'Off unless you turn it on. The file is not protected: whoever has it can see your photos.';
+
+  @override
+  String get photosCompareNeed =>
+      'Add two photos from the same angle on different days to compare them.';
+
+  @override
+  String get photoBefore => 'Before';
+
+  @override
+  String get photoAfter => 'After';
+
+  @override
+  String get photoChooseBefore => 'Choose the photo before';
+
+  @override
+  String get photoChooseAfter => 'Choose the photo after';
+
+  @override
+  String photoSpanMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoSpanFirst => 'Since the start';
+
+  @override
+  String photosBetween(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days apart',
+      one: '1 day apart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photosAlign =>
+      'Pinch and drag a photo to line it up with the other. The photo itself does not change.';
+
+  @override
+  String get photosShare => 'Share the comparison';
+
+  @override
+  String get photosShareAsk =>
+      'This picture shows your body. It leaves the app and goes where you send it. Share it?';
+
+  @override
+  String get photosShareYes => 'Share';
+
+  @override
+  String get photosShareFailed => 'The picture could not be shared.';
 }

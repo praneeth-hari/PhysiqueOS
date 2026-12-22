@@ -18,6 +18,7 @@ class WorkoutStarter {
     BuildContext context, {
     required String name,
     List<SessionExercise> exercises = const [],
+    String? routineId,
   }) async {
     if (_starting) return;
     _starting = true;
@@ -26,6 +27,7 @@ class WorkoutStarter {
       name: name,
       start: DateTime.now(),
       exercises: exercises,
+      routineId: routineId,
     );
     final stamp = ProfileStamp.now();
     final saved = await saveOrTell(

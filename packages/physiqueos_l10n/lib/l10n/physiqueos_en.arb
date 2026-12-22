@@ -649,5 +649,570 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recap": "Weekly recap",
+  "recapHint": "Your week as a picture to share",
+  "recapReady": "Your weekly recap is ready",
+  "recapReadyHint": "See your week and share it",
+  "recapPrevious": "Previous week",
+  "recapNext": "Next week",
+  "recapSoFar": "This week so far. The numbers follow what you log until Sunday ends.",
+  "recapNothing": "Nothing logged in this week.",
+  "recapNoWorkouts": "No workouts in this week.",
+  "recapNoFood": "No food logged in this week.",
+  "recapTraining": "Training",
+  "recapNutrition": "Nutrition",
+  "recapComplete": "Complete",
+  "recapReview": "Week in review",
+  "recapStory": "Story",
+  "recapPost": "Post",
+  "recapDark": "Dark",
+  "recapLight": "Light",
+  "recapShowWeight": "Show my weight",
+  "recapPhotoFirst": "First photo",
+  "recapPhotoSecond": "Second photo",
+  "recapPhotoRemove": "Remove photo",
+  "recapPhotosHint": "Photos are only used for this picture. The app does not keep them.",
+  "recapPhotoFailed": "This photo could not be opened.",
+  "recapBefore": "Before",
+  "recapNow": "Now",
+  "recapReminder": "Remind me on Sundays at 7 pm",
+  "recapShare": "Share picture",
+  "recapShareFailed": "The picture could not be shared.",
+  "recapWorkouts": "{count, plural, one{workout} other{workouts}}",
+  "@recapWorkouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapTime": "Training time",
+  "recapHoursMinutes": "{hours} h {minutes} min",
+  "@recapHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "recapBurned": "Calories burned",
+  "recapEstimated": "{unit} est.",
+  "@recapEstimated": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "recapSteps": "Steps a day",
+  "recapActiveDays": "Active days",
+  "recapOfDays": "of {days, plural, one{1 day} other{{days} days}}",
+  "@recapOfDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recapADay": "{unit} a day",
+  "@recapADay": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "recapGoal": "Goal {value}",
+  "@recapGoal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "recapDaysLogged": "{title} · {days, plural, one{1 day} other{{days} days}} logged",
+  "@recapDaysLogged": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recapProtein": "Protein",
+  "recapCarbs": "Carbs",
+  "recapFat": "Fat",
+  "recapOfGoal": "of {goal}",
+  "@recapOfGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "recapCaloriesOnGoal": "Calorie goal met",
+  "recapProteinOnGoal": "Protein goal met",
+  "recapCount": "Workouts",
+  "recapCaloriesADay": "Calories a day",
+  "recapProteinADay": "Protein a day",
+  "recapWaterADay": "Water a day",
+  "records": "Personal records",
+  "recordsHelp": "See how your strength has grown.",
+  "recordsTimeline": "Timeline",
+  "recordsExercises": "Exercises",
+  "recordsEmpty": "No records yet. The first time you do an exercise sets your start; beat it and it shows here.",
+  "recordsNoExercises": "Your exercises appear here after your first finished workout.",
+  "recordsRepsWith": "Most reps with {weight}",
+  "@recordsRepsWith": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsNew": "{count, plural, one{New personal record!} other{{count} new personal records!}}",
+  "@recordsNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsProgress": "Progress",
+  "recordsChartHint": "Do this exercise in two workouts to see a chart.",
+  "recordsChart": "{kind}: from {first} on {firstDay} to {last} on {lastDay}",
+  "@recordsChart": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "firstDay": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "lastDay": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsEstimateHint": "Estimated from sets of up to 12 reps. It is not a measured maximum.",
+  "ideas": "What can I eat?",
+  "ideasLeft": "Left today",
+  "ideasCard": "{energy} left · {protein} g protein",
+  "@ideasCard": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasCardOver": "{energy} over today's goal",
+  "@ideasCardOver": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasLeftOf": "{left} left",
+  "@ideasLeftOf": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasOver": "{amount} over",
+  "@ideasOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasEatenOf": "{eaten} of {goal}",
+  "@ideasEatenOf": {
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasGrams": "{grams} g",
+  "@ideasGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasCalories": "Calories",
+  "ideasProtein": "Protein",
+  "ideasCarbs": "Carbs",
+  "ideasFat": "Fat",
+  "ideasEatsAsk": "What do you eat?",
+  "ideasEatsAskHelp": "Then the ideas suit you. You can change it any time.",
+  "ideasEatsEverything": "Everything",
+  "ideasEatsEggs": "Vegetarian with eggs",
+  "ideasEatsVegetarian": "Vegetarian",
+  "ideasPreferences": "Your food",
+  "ideasPreferencesAny": "all ideas",
+  "ideasPantry": "What do you have at home?",
+  "ideasPantryHelp": "Pick some to see only ideas you can make now. Pick none for all ideas.",
+  "ideasPantryClear": "Clear",
+  "ideasDairy": "Avoid dairy",
+  "ideasPantryRoti": "Roti",
+  "ideasPantryRice": "Rice",
+  "ideasPantryDal": "Dal",
+  "ideasPantryBeans": "Rajma, chole",
+  "ideasPantryPaneer": "Paneer",
+  "ideasPantryCurd": "Curd",
+  "ideasPantryMilk": "Milk",
+  "ideasPantryEggs": "Eggs",
+  "ideasPantryChicken": "Chicken",
+  "ideasPantryMutton": "Mutton",
+  "ideasPantryFish": "Fish",
+  "ideasPantrySoya": "Soya, tofu",
+  "ideasPantryIdliDosa": "Idli, dosa",
+  "ideasPantryOats": "Oats",
+  "ideasPantryVegetables": "Vegetables",
+  "ideasPantryFruit": "Fruit",
+  "ideasPantryNuts": "Nuts",
+  "ideasPantryWhey": "Whey protein",
+  "ideasPiece": "{count, plural, one{{amount} piece} other{{amount} pieces}}",
+  "@ideasPiece": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasCup": "{count, plural, one{{amount} cup} other{{amount} cups}}",
+  "@ideasCup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasTeaspoon": "{count, plural, one{{amount} teaspoon} other{{amount} teaspoons}}",
+  "@ideasTeaspoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasTablespoon": "{count, plural, one{{amount} tablespoon} other{{amount} tablespoons}}",
+  "@ideasTablespoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasScoop": "{count, plural, one{{amount} scoop} other{{amount} scoops}}",
+  "@ideasScoop": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasTotal": "{energy} · {protein} g protein · {carbs} g carbs · {fat} g fat",
+  "@ideasTotal": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      },
+      "carbs": {
+        "type": "String"
+      },
+      "fat": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasAfter": "After this: {energy}, protein {protein}",
+  "@ideasAfter": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasReplace": "Another idea",
+  "ideasAdd": "Add to {meal}",
+  "@ideasAdd": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "ideasNone": "Nothing fits what you picked. Try more foods or another meal.",
+  "ideasDone": "You have reached today's calories, so there is nothing to suggest. Going a little over on one day is fine.",
+  "ideasNote": "Values come from the app's food catalog (USDA). Your own cooking differs, most of all in oil. If you have an allergy, check every ingredient. These are ideas, not medical advice.",
+  "muscles": "Muscle map",
+  "musclesHelp": "See what you trained and what may be ready again.",
+  "musclesFront": "Front",
+  "musclesBack": "Back",
+  "musclesTap": "Tap a muscle to see its history.",
+  "musclesFigure": "Body, {side}. Every muscle is listed below.",
+  "@musclesFigure": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "musclesAll": "All muscles",
+  "muscleFrontDelts": "Front shoulders",
+  "muscleSideDelts": "Side shoulders",
+  "muscleRearDelts": "Rear shoulders",
+  "muscleBiceps": "Biceps",
+  "muscleTriceps": "Triceps",
+  "muscleForearms": "Forearms",
+  "muscleUpperBack": "Upper back",
+  "muscleLats": "Lats",
+  "muscleLowerBack": "Lower back",
+  "muscleAbs": "Abs",
+  "muscleObliques": "Obliques",
+  "muscleQuads": "Quadriceps",
+  "muscleHamstrings": "Hamstrings",
+  "muscleGlutes": "Glutes",
+  "muscleCalves": "Calves",
+  "muscleRecent": "Recently trained",
+  "muscleSoon": "Training again soon",
+  "muscleRecovered": "Potentially recovered",
+  "muscleNoData": "Not enough data",
+  "musclesNote": "This is an estimate from the time since your last workout, not a measurement of your body. A muscle is recently trained for 24 hours and potentially recovered after 48, or after 72 if you did 8 or more sets. How you feel counts more: if a muscle is sore, give it more time.",
+  "muscleAgoHours": "{hours, plural, =0{less than an hour ago} one{1 hour ago} other{{hours} hours ago}}",
+  "@muscleAgoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "muscleAgoDays": "{days, plural, one{1 day ago} other{{days} days ago}}",
+  "@muscleAgoDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "muscleFrom": "Potentially recovered from {time}",
+  "@muscleFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleNever": "No finished sets for this muscle yet.",
+  "muscleLast": "Last trained",
+  "muscleWeek": "Sets in the last 7 days",
+  "muscleOften": "Workouts in the last 4 weeks",
+  "muscleSets": "{count, plural, =1{1 set} other{{sets} sets}}",
+  "@muscleSets": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleVolume": "{weight} volume",
+  "@muscleVolume": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleHalf": "Where this muscle only helps, a set and its volume count half.",
+  "musclesUnknown": "Not on the map yet",
+  "musclesUnknownHelp": "Choose what these exercises train, so they count here.",
+  "musclesChoose": "What does it train?",
+  "musclesChooseHelp": "{exercise}: pick the main muscles.",
+  "@musclesChooseHelp": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "musclesTrained": "Muscles trained",
+  "musclesNotChosen": "Not chosen yet",
+  "weekTitle": "Your week",
+  "weekPlan": "Plan your week",
+  "weekPlanHelp": "Pick your training days. If you miss one, get a new week suggested.",
+  "weekDone": "Done",
+  "weekMissed": "Missed",
+  "weekSkipped": "Left out",
+  "weekPlanned": "Planned",
+  "weekToday": "Today",
+  "weekRest": "Rest",
+  "weekMissedOne": "You missed {workout} on {day}.",
+  "@weekMissedOne": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekMissedMany": "{count, plural, one{You missed 1 workout this week.} other{You missed {count} workouts this week.}}",
+  "@weekMissedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekSee": "See a new week",
+  "weekSuggested": "Suggested for the rest of the week",
+  "weekMoved": "was {day}",
+  "@weekMoved": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekLeaveOut": "Leave out {workouts}.",
+  "@weekLeaveOut": {
+    "placeholders": {
+      "workouts": {
+        "type": "String"
+      }
+    }
+  },
+  "weekCovered": "Your other workouts this week train the same muscles.",
+  "weekNoRoom": "There is no day left that gives your muscles enough rest. Leaving a workout out is fine: go on with the next one.",
+  "weekNoDouble": "No workout gets longer to make up for a missed one.",
+  "weekRules": "The suggestion keeps one workout a day, no more days in a row than your plan has, and 48 hours between workouts for the same muscle, or 72 after 8 or more sets. This is a rule of thumb; how you feel counts more.",
+  "weekAccept": "Use this week",
+  "weekKeep": "Keep my week",
+  "weekKeepHelp": "Keeping it leaves the missed workout out and moves nothing.",
+  "weekUndo": "Go back to my plan",
+  "weekChanged": "You changed this week. Next week follows your plan again.",
+  "weekSaved": "Your week is saved.",
+  "weekEdit": "Change the plan",
+  "weekStop": "Stop planning",
+  "weekStopAsk": "Stop planning your week? Your routines and workouts stay.",
+  "weekDays": "On which days do you train?",
+  "weekWhat": "What do you train?",
+  "weekOwn": "My routines",
+  "weekOwnHelp": "Tap them in the order you do them.",
+  "weekOwnEmpty": "You have no routines yet. Make one in the Gym tab, or pick a ready-made plan.",
+  "weekPreview": "This is your week",
+  "weekPreviewNext": "With more or fewer workouts than days, the next week goes on where this one ends.",
+  "weekEmpty": "No workouts planned this week. Your plan starts again on Monday.",
+  "photos": "Progress photos",
+  "photosHelp": "See your change over time. Photos stay on this phone.",
+  "photosPrivate": "Only on this phone. No upload, no AI, not in your gallery.",
+  "photosEmpty": "No photos yet. Take one from the front, the side and the back about once a month: same place, same light, same distance.",
+  "photosNone": "No photos from this angle yet.",
+  "photosAll": "All",
+  "photoFront": "Front",
+  "photoSide": "Side",
+  "photoBack": "Back",
+  "photosAdd": "Add a photo",
+  "photosCamera": "Take a photo",
+  "photosGallery": "Choose from the gallery",
+  "photosGalleryHelp": "The app makes its own copy. The one in your gallery stays there.",
+  "photosCompare": "Compare",
+  "photosPickFailed": "The photo could not be opened. If you refused access to the camera, you can allow it in the phone's settings.",
+  "photoNew": "New photo",
+  "photoEdit": "Change the photo's details",
+  "photoAngle": "From where was it taken?",
+  "photoDay": "Taken on",
+  "photoLabel": "{angle}, {day}",
+  "@photoLabel": {
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "photoDelete": "Delete the photo",
+  "photoDeleteAsk": "Delete this photo? It cannot be brought back.",
+  "photoGone": "This photo's file is gone.",
+  "photosBackup": "Put photos in my backup file",
+  "photosBackupHelp": "Off unless you turn it on. The file is not protected: whoever has it can see your photos.",
+  "photosCompareNeed": "Add two photos from the same angle on different days to compare them.",
+  "photoBefore": "Before",
+  "photoAfter": "After",
+  "photoChooseBefore": "Choose the photo before",
+  "photoChooseAfter": "Choose the photo after",
+  "photoSpanMonths": "{months, plural, one{1 month} other{{months} months}}",
+  "@photoSpanMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "photoSpanFirst": "Since the start",
+  "photosBetween": "{days, plural, one{1 day apart} other{{days} days apart}}",
+  "@photosBetween": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "photosAlign": "Pinch and drag a photo to line it up with the other. The photo itself does not change.",
+  "photosShare": "Share the comparison",
+  "photosShareAsk": "This picture shows your body. It leaves the app and goes where you send it. Share it?",
+  "photosShareYes": "Share",
+  "photosShareFailed": "The picture could not be shared."
 }

@@ -10,6 +10,10 @@ app loses nothing; Gym and Today lead back to it.
   number of sets, and personal records.
 - Personal records are computed from the workouts, never stored. The one-rep max
   is Epley's estimate, `weight × (1 + reps / 30)`, for sets of at most 12 reps.
+- Gym → Personal records lists every record by month; an exercise's page charts
+  its best of each workout. A record only counts against the same exercise, so
+  another kind of equipment never beats it. More than 12 reps are compared at
+  the same weight.
 - Everything belongs to the profile and is in the backup
   (`physiqueos/workouts.json`).
 
@@ -55,6 +59,50 @@ further down.
 
 A plan's workout starts with one tap. Adding a plan makes ordinary routines with fixed ids, so adding it
 again brings back a deleted routine and leaves a changed one alone.
+
+## The muscle map
+
+Gym → Muscle map colors a body, front and back, by how long ago each muscle was
+trained. The drawing is our own (`body_figure.dart`).
+
+| Status | Rule (`muscle_recovery.dart`) |
+|---|---|
+| Recently trained | the last workout ended less than 24 hours ago |
+| Training again soon | until 48 hours, or 72 after 8 or more sets for the muscle |
+| Potentially recovered | after that |
+| Not enough data | no workout with a full set for the muscle |
+
+These are rules of thumb about time. They measure nothing, and the screens say
+so; keep it that way.
+
+A set counts half for a muscle that only helps. `muscle.dart` says what the
+built-in exercises train, and RepDB's data says it for its own: a pack fetched
+before the map existed has no muscles, so fetch it again. For their own
+exercises the user chooses the muscles; the answer is in the backup with the
+workouts. An exercise without an answer is listed under the map and not counted.
+
+## The planned week
+
+Gym → Your week. The user picks training days and what they do in turn, a
+ready-made plan or their own routines (`training_plan.dart`). A workout is
+missed when its day has passed and it was not done on any day of that week;
+another workout on the day counts too. A week that is over is not looked at
+again.
+
+After a missed one, `week_planner.dart` looks at every way to fit the rest of
+the week into the days left, and suggests the one that keeps the most workouts
+and moves the fewest:
+
+- one workout a day, with its own sets. **A missed workout is never added on
+  top of another.**
+- no more training days in a row than the plan has.
+- 48 hours between workouts for a muscle, 72 after 8 or more sets, as on the
+  muscle map, also towards the next week.
+
+If nothing fits, it says to leave the workout out. **Nothing moves until the
+user accepts**; they can keep their week instead, and go back. An accepted week
+is stored for that week only. A workout stores the routine it was started from;
+older ones are matched by name.
 
 ## In the diary
 

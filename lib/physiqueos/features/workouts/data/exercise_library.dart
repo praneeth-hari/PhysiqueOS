@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
 
 /// How an exercise is done.
 class ExerciseGuide {
@@ -38,10 +39,16 @@ class ExerciseLibrary {
   final List<Exercise> exercises;
   final Map<String, ExerciseGuide> _guides;
   final Map<String, List<String>> _pictures;
+  final Map<String, TrainedMuscles> _muscles;
 
-  const ExerciseLibrary._(this.exercises, this._guides, this._pictures);
+  const ExerciseLibrary._(
+    this.exercises,
+    this._guides,
+    this._pictures,
+    this._muscles,
+  );
 
-  static const empty = ExerciseLibrary._([], {}, {});
+  static const empty = ExerciseLibrary._([], {}, {}, {});
 
   static Future<ExerciseLibrary> load([AssetBundle? from]) async {
     try {
@@ -77,6 +84,7 @@ class ExerciseLibrary {
     final exercises = <Exercise>[];
     final guides = <String, ExerciseGuide>{};
     final pictures = <String, List<String>>{};
+    final muscles = <String, TrainedMuscles>{};
     for (final entry in entries) {
       final builtInId = builtInIds[entry['id']];
       final id = builtInId ?? 'repdb-${entry['id']}';
@@ -89,6 +97,9 @@ class ExerciseLibrary {
         steps: (entry['steps'] as List<dynamic>).cast(),
         tips: (entry['tips'] as List<dynamic>).cast(),
       );
+      if (entry['muscles'] case final Map<String, dynamic> trained) {
+        muscles[id] = TrainedMuscles.fromJson(trained);
+      }
       pictures[id] = [
         for (final picture in entry['pictures'] as List<dynamic>)
           if (assets.contains('$folder/$picture')) '$folder/$picture',
@@ -104,7 +115,7 @@ class ExerciseLibrary {
     exercises.sort(
       (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
     );
-    return ExerciseLibrary._(exercises, guides, pictures);
+    return ExerciseLibrary._(exercises, guides, pictures, muscles);
   }
 
   ExerciseGuide? guideOf(Exercise exercise) => _guides[exercise.id];
@@ -112,6 +123,10 @@ class ExerciseLibrary {
   /// One picture, or the start and the end of the movement. May be empty.
   List<String> picturesOf(Exercise exercise) =>
       _pictures[exercise.id] ?? const [];
+
+  /// The built-in table first, then the library's. Null when neither has it.
+  TrainedMuscles? musclesOf(Exercise exercise) =>
+      builtInMuscles[exercise.id] ?? _muscles[exercise.id];
 
   /// Whether every word of [query] is in the exercise's names or equipment.
   bool matches(Exercise exercise, String query) {
