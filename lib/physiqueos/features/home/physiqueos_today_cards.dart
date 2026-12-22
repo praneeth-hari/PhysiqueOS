@@ -1,11 +1,19 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
 import 'package:flutter/widgets.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/target_service.dart';
+import 'package:opennutritracker/physiqueos/features/targets/presentation/day_type_card.dart';
 
 /// Builds the PhysiqueOS cards shown on the Today page, between the calorie
 /// dashboard and the meal lists. Spread into the page's `ListView` at seam S3.
 ///
-/// Empty in M2: the Today page still shows exactly upstream's cards (plan R3).
-/// A module adds its card here only once its data exists: a workout card (M7a),
-/// steps and activity (M7b), a progress snapshot (M8).
-List<Widget> physiqueOSTodayCards(BuildContext context) => const <Widget>[];
+/// Upstream's own cards all stay (plan R3). A module adds its card here only
+/// once its data exists: the day type (M3), a workout card (M7a), steps and
+/// activity (M7b), a progress snapshot (M8). Empty where PhysiqueOS is not
+/// registered (upstream's own tests).
+List<Widget> physiqueOSTodayCards(BuildContext context) => [
+  // Not const: it reads today again whenever Home rebuilds.
+  // ignore: prefer_const_constructors
+  if (locator.isRegistered<TargetService>()) DayTypeCard(),
+];

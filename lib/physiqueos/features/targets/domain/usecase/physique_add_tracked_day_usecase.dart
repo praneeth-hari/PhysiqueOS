@@ -2,6 +2,8 @@
 
 import 'package:opennutritracker/core/domain/usecase/add_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/utils/calc/macro_calc.dart';
+import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_service.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_snapshot.dart';
 
@@ -111,14 +113,60 @@ class PhysiqueAddTrackedDayUsecase extends AddTrackedDayUsecase {
   /// anew, activity included. Upstream asks for calories and macros in two
   /// calls, or for calories alone after a weight change; either way both are
   /// brought up to date.
-  Future<bool?> _applySettings(DateTime day) => _service.whenActive<bool>((
-    targets,
+  Future<bool?> _applySettings(DateTime day) =>
+      _service.whenActive<bool>((targets) async {
+        final key = targets.keyOf(day);
+        if (await targets.isBeforeCutOver(key)) return null;
+        // Like upstream, never creates the day.
+        if (!await hasTrackedDay(day)) return false;
+        await _writeGoals(
+          targets,
+          day,
+          await targets.dayTypeOf(key),
+          TargetSnapshotReason.settingsChange,
+        );
+        return true;
+      });
+
+  /// The user chose [type] for [day], which thereby gets their targets as they
+  /// are now, whatever its goals were. No other day changes. A day without a
+  /// row stays without one, and is created as [type] later.
+  ///
+  /// Returns false, having written nothing, when targets are off, the day is
+  /// from before PhysiqueOS, or a profile switch overtook the call.
+  Future<bool> applyDayType(
+    DateTime day,
+    TargetDayType type, {
+    ProfileStamp? startedOn,
+  }) async =>
+      await _service.whenActive<bool>((targets) async {
+        final key = targets.keyOf(day);
+        if (await targets.isBeforeCutOver(key)) return false;
+        final kept = await targets.upstreamDay(key) != null;
+        await targets.markDay(key, type);
+        if (await hasTrackedDay(day)) {
+          await _writeGoals(
+            targets,
+            day,
+            type,
+            kept
+                ? TargetSnapshotReason.userAppliedTarget
+                : TargetSnapshotReason.userMarked,
+          );
+        }
+        return true;
+      }, startedOn: startedOn) ??
+      false;
+
+  /// Writes every goal of [day] anew. The total is set, not adjusted, so it
+  /// does not matter what the day had before.
+  Future<void> _writeGoals(
+    ActiveTargets targets,
+    DateTime day,
+    TargetDayType type,
+    TargetSnapshotReason reason,
   ) async {
     final key = targets.keyOf(day);
-    if (await targets.isBeforeCutOver(key)) return null;
-    // Like upstream, never creates the day.
-    if (!await hasTrackedDay(day)) return false;
-    final type = await targets.dayTypeOf(key);
     final base = await targets.baseFor(type);
     final burned = await targets.burnedOn(key);
     await super.updateDayCalorieGoal(day, base.kcal + burned);
@@ -128,12 +176,8 @@ class PhysiqueAddTrackedDayUsecase extends AddTrackedDayUsecase {
       fatGoal: base.fat + MacroCalc.getTotalFatsGoal(burned),
       proteinGoal: base.protein + MacroCalc.getTotalProteinsGoal(burned),
     );
-    await targets.saveSnapshot(
-      key,
-      TargetSnapshot.ofBase(base, type, TargetSnapshotReason.settingsChange),
-    );
-    return true;
-  });
+    await targets.saveSnapshot(key, TargetSnapshot.ofBase(base, type, reason));
+  }
 
   // The activity bonus. It changes the day's goals but never its snapshot.
 

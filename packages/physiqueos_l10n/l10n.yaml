@@ -1,0 +1,13 @@
+# Regenerate with `flutter gen-l10n` in this directory and commit the result:
+# `flutter pub get` in the app does not generate a dependency's strings.
+# tool/physiqueos/ci_checks.dart fails while the two differ.
+arb-dir: lib/l10n
+template-arb-file: physiqueos_en.arb
+output-dir: lib/generated
+output-localization-file: physiqueos_strings.dart
+output-class: PhysiqueStrings
+nullable-getter: false
+format: true
+header: |
+  // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
+  // GENERATED CODE - DO NOT MODIFY BY HAND
