@@ -27,20 +27,23 @@ a comma-separated list of repository paths in backticks.
 | S1 | active | `lib/core/utils/locator.dart` | `await registerPhysiqueOS(...)` after the last upstream registration (`HealthService`) and before `ensureConfigInitialized`; the import block's last lines | M0b |
 | S2 | active | `lib/core/presentation/main_screen.dart` | the page list, app-bar list and nav items come from `physiqueOSShellTabs(context)` (`lib/physiqueos/features/shell/`) instead of hard-coded lists; the notch gap sits after `shellTabsLeftOfFab(n)` tabs; nav labels get `maxLines: 1` and an ellipsis. Upstream's four tabs are unchanged (`nav-home`, `nav-diary`, `nav-trends`, `nav-you`); M7a adds Gym (`nav-gym`) between Diary and Trends, and a `flex` per item (`shellTabFlex`) that keeps the gap centred with an odd number of tabs. See [WORKOUTS.md](WORKOUTS.md). New tabs are added by the module that owns them, never as placeholders | M2 / M7a |
 | S3 | active | `lib/features/home/home_page.dart` | one `...physiqueOSTodayCards(context)` between the calorie dashboard and the empty-day hint (`lib/physiqueos/features/home/physiqueos_today_cards.dart`). M3 adds the day type card (`lib/physiqueos/features/targets/presentation/day_type_card.dart`), which takes no space until the user has targets to choose between; M7a adds the way back to a running workout, shown only while there is one; M7b adds today's steps, hidden with upstream's activity tracking; M8 adds the last week, shown once there is something to report ([PROGRESS.md](PROGRESS.md)). Every upstream card stays | M2 / M3 / M7a / M7b / M8 |
-| S4 | active | `lib/features/settings/settings_screen.dart` | guarded settings rows: `PhysiqueOSSettingsRows` (`lib/physiqueos/features/settings/physiqueos_settings_rows.dart`, registered by `registerPhysiqueOS`) decides which upstream rows show; without it every row shows, so upstream's tests run unchanged. M1 hides the Support row (the tip jar, and rating, sharing and translating upstream's app). M3 wraps the Goals rows in `physiqueOSGoalTiles` (`lib/physiqueos/features/targets/presentation/targets_settings_tiles.dart`): it adds the Targets row (and Diet in M5), and the kcal-adjustment and macro-split rows open Targets once no day uses them | M1 / M3 |
+| S4 | active | `lib/features/settings/settings_screen.dart`, `lib/features/onboarding/presentation/widgets/onboarding_other_options_page_body.dart` | guarded settings rows: `PhysiqueOSSettingsRows` (`lib/physiqueos/features/settings/physiqueos_settings_rows.dart`, registered by `registerPhysiqueOS`) decides which upstream rows show; without it every row shows, so upstream's tests run unchanged. M1 hides the Support row (the tip jar, and rating, sharing and translating upstream's app). The food database switches, here and in onboarding, are hidden while there is no backend (S10), because the offline catalog ignores them. M3 wraps the Goals rows in `physiqueOSGoalTiles` (`lib/physiqueos/features/targets/presentation/targets_settings_tiles.dart`): it adds the Targets row (and Diet in M5), and the kcal-adjustment and macro-split rows open Targets once no day uses them | M1 / M3 |
 | S5 | active | `lib/features/settings/presentation/widgets/kcal_goal_info_screen.dart` | `TargetsGoalInfo` around the screen's body (`lib/physiqueos/features/targets/presentation/targets_goal_info.dart`): explains today's goal from the user's own targets, and shows upstream's explanation while they have none and in onboarding. The wrapped code keeps upstream's indentation | M3 |
-| S6 | active | `lib/features/settings/domain/usecase/export_data_usecase.dart`, `lib/features/settings/domain/usecase/import_data_usecase.dart`, `lib/core/utils/locator.dart` | optional `backupContributors` parameter; export adds their files inside the JSON branch; import validates them with the rest before any write and runs their writes inside upstream's import lock; the locator passes the registered contributors (water and fasting in M0b, targets in M3, diet in M5, meal templates in M6, workouts in M7a, steps in M7b) | M0b |
+| S6 | active | `lib/features/settings/domain/usecase/export_data_usecase.dart`, `lib/features/settings/domain/usecase/import_data_usecase.dart`, `lib/core/utils/locator.dart`, `lib/features/settings/presentation/widgets/export_import_dialog.dart` | optional `backupContributors` parameter; export adds their files inside the JSON branch; import validates them with the rest before any write and runs their writes inside upstream's import lock; the locator passes the registered contributors (water, fasting and the user's own foods,  targets in M3, diet in M5, meal templates in M6, workouts in M7a, steps in M7b). The export dialog says what CSV leaves out | M0b |
 | S7 | active | `lib/features/add_meal/presentation/widgets/meal_item_card.dart`, `lib/features/add_meal/presentation/add_meal_screen.dart`, `lib/features/meal_detail/meal_detail_screen.dart` | `DietBadge` under a food's source line; `DietFilterChip` and `DietFilterNote` with the source chips, and `DietFiltered` around each result; `DietDetailCard` above the source button (`lib/physiqueos/features/diet/presentation/diet_widgets.dart`). All of them take no space until the user turns on avoiding dairy, or where PhysiqueOS is not registered. See [DIET.md](DIET.md) | M5 |
 | S8 | active | `lib/core/presentation/widgets/add_item_bottom_sheet.dart` | Spreads `physiqueOSAddSheetTiles(context, day)` (`lib/physiqueos/features/add_sheet/physiqueos_add_sheet_tiles.dart`) after the Recipes row: Meal templates. Empty where PhysiqueOS is not registered. See [MEAL_TEMPLATES.md](MEAL_TEMPLATES.md) | M6 |
 | S9 | active | `lib/core/styles/app_palette.dart`, `test/unit_test/app_palette_on_accent_contrast_test.dart` | `AppPalette.light` and `AppPalette.dark` point at `physiqueOSLightPalette` and `physiqueOSDarkPalette` (`lib/physiqueos/core/theme/physique_theme.dart`). Moved here from `lib/main.dart` because 65 call sites read the static palettes directly by brightness, so a wrapper in `main.dart` would leave them on upstream's neutrals. `main.dart` is untouched: Material You and a saved accent still replace only the accent through `withAccent`; the brand is the default. **Upstream-test exception:** the two pinned default `onAccent` colours in `app_palette_on_accent_contrast_test.dart`'s "hand-tuned default palettes keep their onAccent", nothing else | M2 |
 | S10 | active | `lib/core/utils/locator.dart` | `if (supabaseConfigured) { ... }` around upstream's `Supabase.initialize` and `SupabaseClient` registration, using `isSupabaseConfigured(Env.supabaseProjectUrl, Env.supabaseProjectAnonKey)` | M0b |
+| S11 | active | `lib/main.dart` | starts Sentry only when `isCrashReportingConfigured(Env.sentryDns)` (`lib/physiqueos/core/config/crash_reporting_config.dart`): Sentry throws on a placeholder address before it runs the app, so a release build would stop at the splash screen for a user who agreed to crash reports | audit |
+| S12 | active | `lib/features/profile/presentation/weight_history_screen.dart` | a weight added there goes through `ProfileBloc.updateUser`, as after the other weight dialogs, so Home, the profile and today's goal follow. Meant to be offered upstream | audit |
 | B1 | active | `android/app/build.gradle` | `applicationId` → `com.praneethhari.physiqueos` (develop: `….develop` through upstream's suffix), so PhysiqueOS installs alongside OpenNutriTracker. `namespace`, the Kotlin package and the manifests' `package` stay upstream's (plan D1, R1). Release signing already reads `key.properties` | M1 |
 | B3a | active | `android/app/src/main/AndroidManifest.xml` | removes the Play `BILLING` permission the billing library merges in (`tools:node="remove"`); adds `ACTIVITY_RECOGNITION` for the phone's step counter (M7b, [STEPS.md](STEPS.md)) | M1 / M7b |
 | B4 | active | `android/app/src/main/res/values/strings.xml`, `android/app/src/develop/res/values/strings.xml`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/values-v31/styles.xml`, `android/app/src/main/res/values-night-v31/styles.xml`, `lib/core/presentation/splash_screen.dart`, `lib/core/presentation/widgets/home_appbar.dart`, `lib/core/presentation/widgets/app_banner_version.dart`, `lib/features/settings/settings_screen.dart` | app name: "PhysiqueOS", and "PhysiqueOS Develop" for the develop flavor; the launcher icon (`@mipmap/ic_launcher_physiqueos`) and the Android 12+ splash icon, both drawn from the "P" symbol (see `BRAND.md`); in the app, the Flutter splash mark and the logo in the home app bar, the version banner and the About dialog (`lib/physiqueos/core/brand/physiqueos_logo.dart`). Upstream's icon files and `flutter_launcher_icons` config stay, unused | M1 |
 | B5 | active | `lib/core/utils/app_const.dart`, `lib/features/settings/settings_screen.dart`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/question.yml`, `.github/ISSUE_TEMPLATE/feature_request.yml`, `test/features/settings/presentation/support/support_screen_test.dart` | `userAgentAppName` → "PhysiqueOS"; `sourceCodeUrl` → the fork (`newIssueUrl` and `contributingUrl` derive from it); "Report Error" opens `newIssueUrl` through `openUrlOrShowError`, not a `mailto:` (`reportErrorEmail` is removed; PhysiqueOS has no support address); the bug-report template is branded and warns that issues are public; the question and feature-request templates get the same branding, public-issue warning and required checkbox; the issue-chooser `config.yml` drops upstream's privacy-policy and Discussions links (the Open Food Facts link stays). **Upstream-test exception:** the three source, issues and contributing URLs in `support_screen_test.dart`'s "each row opens its target", nothing else. **Unchanged (AD-12):** `playStoreUrl`, `appStoreUrl`, `translateUrl`, the calculations-wiki URL, and the privacy-policy URLs (still upstream's iubenda documents: an unresolved item, PhysiqueOS has no policy of its own yet) | M1 |
 | B6 | active | `integration_test/app_boot_test.dart` | the app's text says "PhysiqueOS": `tool/physiqueos/rebrand_arb.dart` replaces "OpenNutriTracker" in every user-facing string (top-level values, not `@` metadata) of every `lib/l10n/intl_*.arb`. ARB files hold no comments, so they carry no marker; instead `test/physiqueos/l10n/rebrand_arb_test.dart` fails while any string still has the old name. Re-run the script, then `just gen_l10n`, after every upstream sync. PhysiqueOS has no Weblate project, so editing every language is safe here. **Upstream-test exception:** the English `appDescription` copy pinned in `app_boot_test.dart`. **Unchanged:** file names and identifiers (`opennutritracker-export.zip`, the sample files, method channels, the iOS app group) | M1 |
-| B7 | active | `pubspec.yaml` | PhysiqueOS asset declarations (the offline catalog) and the local `physiqueos_l10n` package (M3), the catalog builder's `crypto` and `xml` dev dependencies (M4), `pedometer` and `permission_handler` for the phone's step counter (M7b); later, new dependencies. Never `version:` | M0b+ |
-| C1 | active | `.github/workflows/default_workflow.yml`, `.github/workflows/play-screenshots.yml`, `android/fastlane/Appfile` | the PhysiqueOS checks step in `linux-checks`; the upstream-repository guard on every release and iOS job (see below); fastlane's `package_name` (M1) | M0b / M1 |
+| B7 | active | `pubspec.yaml` | PhysiqueOS asset declarations (the offline catalog) and the local `physiqueos_l10n` package (M3), the catalog builder's `crypto` dev dependency (M4), `pedometer` and `permission_handler` for the phone's step counter (M7b); later, new dependencies. Never `version:` | M0b+ |
+| B8 | active | `lib/features/settings/presentation/bloc/export_import_bloc.dart`, `lib/features/settings/domain/usecase/download_sample_json_usecase.dart`, `lib/features/settings/domain/usecase/download_sample_csv_usecase.dart`, `test/unit_test/export_import_bloc_failure_test.dart` | the names of files the user saves start with `physiqueos-`. Import takes a zip of any name. **Upstream-test exception:** the two file names expected in `export_import_bloc_failure_test.dart`, nothing else | audit |
+| C1 | active | `.github/workflows/default_workflow.yml`, `.github/workflows/play-screenshots.yml`, `.github/workflows/add-issues-to-projects.yml`, `.github/workflows/policy-snapshot.yml`, `android/fastlane/Appfile` | the PhysiqueOS checks step in `linux-checks`; the upstream-repository guard on every release and iOS job (see below); fastlane's `package_name` (M1) | M0b / M1 |
 
 Seams without a marker comment (they are not hand-edited):
 
@@ -78,8 +81,9 @@ that writes a day's goals without them.
 same tests against upstream's use cases and PhysiqueOS's with targets off.
 
 Upstream also writes day rows without them: a meal copied into another
-profile, a day-boundary move, an import. `TargetDayCapture`
-(`lib/physiqueos/features/targets/target_day_capture.dart`) records those
+profile, a day-boundary move, an import. `CatchUp`
+(`lib/physiqueos/core/catch_up.dart`), started by `registerPhysiqueOS`, has
+`TargetService.captureUpstreamDays` record those
 days' goals once the app has started, after a profile switch and on every
 resume. It relies on `HiveDBProvider` notifying its listeners after the swap,
 and on upstream never moving a row to another day or removing one (#1440);
@@ -95,7 +99,7 @@ compiles unchanged). A `BackupContributor`
 (`lib/physiqueos/core/backup/backup_contributor.dart`):
 
 - adds its files to the zip inside upstream's export lock (JSON exports only;
-  CSV exports are unchanged);
+  CSV exports are unchanged, and the dialog says so);
 - on import, reads and validates its files together with upstream's, before
   anything is written, so a bad file aborts the whole import with upstream's
   "unreadable or wrong format" error and changes nothing;
@@ -111,6 +115,7 @@ Registered in M0b (`lib/physiqueos/core/backup/water_fasting_backup.dart`):
 |---|---|---|
 | `user_water_intake.json` | water log entries | upstream's backup leaves them out |
 | `user_fasting_sessions.json` | fasting sessions | upstream's backup leaves them out |
+| `user_custom_meals.json` | the foods the user created | upstream's backup has only their photos, and copies in logged meals. Added after M8 (`custom_meals_backup.dart`); upserted by barcode, or by name without one |
 
 They sit at the zip root, named like upstream's own files, because they are
 upstream data and the change is meant to be offered upstream too (plan AD-14).
@@ -126,7 +131,15 @@ Added in M3 (`lib/physiqueos/features/targets/data/targets_backup.dart`):
 Added in M5: `physiqueos/diet.json`, the diet preferences and corrections. It is
 written by `RecordsBackupContributor` (`lib/physiqueos/core/store/json_records.dart`),
 which backs up every kind of record from M5 on, as an upsert by id. M6 adds
-`physiqueos/meal_templates.json` the same way.
+`physiqueos/meal_templates.json` the same way, with the photos its foods show,
+M7a `physiqueos/workouts.json` and M7b `physiqueos/steps.json`.
+
+Not in the backup, as in upstream's: the user's profile (height, birthday,
+goal weight, …), which onboarding asks for again; app settings other than the
+goals, such as theme, units and reminders; AI keys.
+
+`test/physiqueos/core/backup/full_backup_test.dart` fills every kind of data,
+restores it on an empty installation and compares. Add new kinds to it.
 
 `targets.json` is not an upsert by id. The targets are replaced, as upstream replaces its
 goal settings. A snapshot follows its day row: for every day in the archive the
@@ -134,7 +147,8 @@ device's snapshot is replaced or, when the archive has none, dropped. The
 cut-over day only ever moves back. A CSV import has no contributors, so the
 snapshots of the past days it replaces stay as they were; `ActiveTargets.dayOf`
 therefore believes a snapshot only when it adds up to the row's goal. A day
-type marked for a day with nothing logged yet is not in the backup.
+type marked for a day travels in `marks`, also when nothing is logged yet; an
+older build ignores it.
 
 ## S10: Supabase guard
 
@@ -159,6 +173,8 @@ below carries `github.repository == 'simonoppowa/OpenNutriTracker'` in its
 |---|---|
 | `default_workflow.yml` | `release-gate` (every package, deploy and GitHub-release job needs its success, so they all skip), `ios-build`, `ios-podfile-lock-guard`, `ios-integration-tests`, `ios-integration-tests-retry`, `ios-integration-tests-result`, `ios-smoke-alarm` |
 | `play-screenshots.yml` | `screenshots` (writes the Play listing in `publish` mode) |
+| `add-issues-to-projects.yml` | `roadmap`, `contributors` (upstream's project boards; without upstream's token they fail on every new issue) |
+| `policy-snapshot.yml` | `check`, `snapshot` (upstream's privacy policy) |
 
 This replaces the temporary protection recorded in M0a (the inherited
 `deployed/69` and `v2.7.0` tags), which only held until the next version bump.

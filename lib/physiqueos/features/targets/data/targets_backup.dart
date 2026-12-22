@@ -17,6 +17,7 @@ typedef _Backup = ({
   TargetProfile? profile,
   DateTime? cutOverDay,
   Map<String, TargetSnapshot> snapshots,
+  Map<String, TargetDayType> marks,
 });
 
 /// The active profile's targets and day snapshots in upstream's JSON backup
@@ -27,7 +28,8 @@ typedef _Backup = ({
 /// rows: each row the archive brings replaces the device's, so the device's
 /// snapshot of that day goes and the archive's, if any, takes its place. That
 /// also holds for a backup from upstream or an older version, which has no
-/// PhysiqueOS file: its days count as created by upstream.
+/// PhysiqueOS file: its days count as created by upstream. The archive's day
+/// marks are added to the device's.
 class TargetsBackupContributor implements BackupContributor {
   static const fileName = 'physiqueos/targets.json';
 
@@ -52,6 +54,11 @@ class TargetsBackupContributor implements BackupContributor {
         'snapshots': {
           for (final MapEntry(:key, :value) in snapshots.entries)
             key: value.toJson(),
+        },
+        'marks': {
+          for (final MapEntry(:key, :value)
+              in (await _targets.getDayMarks()).entries)
+            key: value.name,
         },
       }),
     );
@@ -85,6 +92,9 @@ class TargetsBackupContributor implements BackupContributor {
       } else {
         await _targets.saveProfile(profile);
       }
+      for (final MapEntry(:key, :value) in backup.marks.entries) {
+        await _targets.saveDayMark(key, value);
+      }
       if (backup.cutOverDay case final day?) {
         await _targets.recordCutOverDay(noLaterThan: day);
       }
@@ -113,6 +123,13 @@ class TargetsBackupContributor implements BackupContributor {
         for (final MapEntry(:key, :value)
             in (json['snapshots'] as Map<String, dynamic>).entries)
           key: TargetSnapshot.fromJson(value as Map<String, dynamic>),
+      },
+      // Missing in backups made before 2026-12; a type this build does not
+      // know is left out.
+      marks: {
+        for (final MapEntry(:key, :value)
+            in (json['marks'] as Map<String, dynamic>? ?? const {}).entries)
+          key: ?TargetDayType.values.asNameMap()[value as String],
       },
     );
   }

@@ -44,6 +44,8 @@ const guardedJobs = {
     'ios-smoke-alarm',
   ],
   '.github/workflows/play-screenshots.yml': ['screenshots'],
+  '.github/workflows/add-issues-to-projects.yml': ['roadmap', 'contributors'],
+  '.github/workflows/policy-snapshot.yml': ['check', 'snapshot'],
 };
 
 /// Jobs that stay safe on the fork only because they require
@@ -134,6 +136,7 @@ class RepoFiles {
       '.github/ISSUE_TEMPLATE/feature_request.yml',
       'test/features/settings/presentation/support/support_screen_test.dart',
       'test/unit_test/app_palette_on_accent_contrast_test.dart',
+      'test/unit_test/export_import_bloc_failure_test.dart',
       'integration_test/app_boot_test.dart',
       'docs/physiqueos/SEAMS.md',
       'docs/physiqueos/HIVE_TYPE_IDS.md',

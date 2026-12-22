@@ -25,6 +25,7 @@ import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_dat
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/tip_jar_cubit.dart';
 import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
+import 'package:opennutritracker/physiqueos/core/backup/custom_meals_backup.dart';
 import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
 import 'package:opennutritracker/physiqueos/core/catch_up.dart';
 import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart';
@@ -137,6 +138,7 @@ Future<void> registerPhysiqueOS(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
       FastingBackupContributor(locator()),
+      CustomMealsBackupContributor(locator()),
       TargetsBackupContributor(locator<TargetRepository>()),
       locator<DietRepository>().backup,
       locator<MealTemplateRepository>().backup,
@@ -186,9 +188,10 @@ Future<void> registerPhysiqueOS(
   );
   // The tip jar is off: no store, and no Play Billing (seam B3a).
   await replaceLazySingleton<TipStore>(locator, NoopTipStore.new);
-  // The Support row, which leads to the tip jar, is hidden (seam S4).
+  // The Support row, which leads to the tip jar, is hidden, and so are the
+  // database switches when there is no backend for them to act on (seam S4).
   locator.registerSingleton<PhysiqueOSSettingsRows>(
-    const PhysiqueOSSettingsRows(),
+    PhysiqueOSSettingsRows(showFoodSources: supabaseConfigured),
   );
   if (!supabaseConfigured) {
     await replaceLazySingleton<SpFoodDataSource>(

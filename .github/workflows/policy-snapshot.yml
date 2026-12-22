@@ -65,7 +65,8 @@ jobs:
   # On a pull request: check only. Nothing may be committed — the branch is not
   # necessarily ours, and a bot commit would rewrite a contributor's PR.
   check:
-    if: github.event_name == 'pull_request'
+    # PhysiqueOS seam: C1 — these are upstream's policy documents.
+    if: github.repository == 'simonoppowa/OpenNutriTracker' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -83,7 +84,7 @@ jobs:
         run: dart run tool/policy_snapshot.dart --check
 
   snapshot:
-    if: github.event_name != 'pull_request'
+    if: github.repository == 'simonoppowa/OpenNutriTracker' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

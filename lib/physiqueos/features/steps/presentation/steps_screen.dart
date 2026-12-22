@@ -21,6 +21,7 @@ typedef _Loaded = ({
   String today,
   Map<String, DailySteps> days,
   bool countsWithPhone,
+  bool phoneMayCount,
   bool hasHealthConnect,
 });
 
@@ -55,6 +56,7 @@ class _StepsScreenState extends State<StepsScreen> {
       today: await _service.today(),
       days: await steps.getAll(),
       countsWithPhone: await steps.countsWithPhone(),
+      phoneMayCount: await _service.phone.isAllowed(),
       hasHealthConnect: await _service.healthConnect.isAvailable(),
     );
   }
@@ -159,7 +161,12 @@ class _StepsScreenState extends State<StepsScreen> {
                     identifier: 'steps-phone',
                     child: SwitchListTile(
                       title: Text(l10n.stepsPhone),
-                      subtitle: Text(l10n.stepsPhoneHelp),
+                      // Allowed once, and taken back in Android's settings.
+                      subtitle: Text(
+                        data.countsWithPhone && !data.phoneMayCount
+                            ? l10n.stepsPhoneDenied
+                            : l10n.stepsPhoneHelp,
+                      ),
                       value: data.countsWithPhone,
                       onChanged: _busy ? null : _usePhone,
                     ),

@@ -198,6 +198,8 @@ class GoalHarnessHive extends FakeHiveDBProvider {
     super.cachedOffMealBox,
     super.recipeBox,
     super.customActivityTemplateBox,
+    super.waterIntakeBox,
+    super.fastingBox,
   }) : super(activeProfileId: '');
 
   static Future<GoalHarnessHive> open(int tag) async {
@@ -208,6 +210,8 @@ class GoalHarnessHive extends FakeHiveDBProvider {
       cachedOffMealBox: await _open('cachedMeal', tag),
       recipeBox: await _open('recipe', tag),
       customActivityTemplateBox: await _open('template', tag),
+      waterIntakeBox: await _open('water', tag),
+      fastingBox: await _open('fasting', tag),
     );
     await db._openSet('');
     return db;

@@ -296,7 +296,7 @@ void main() {
       final bloc = _bloc(
         exportError: const ExportImportFailure(
           ExportImportFailureReason.writeFailed,
-          'Could not save opennutritracker-export.zip',
+          'Could not save physiqueos-export.zip', // PhysiqueOS seam: B8
         ),
       );
       addTearDown(bloc.close);
@@ -338,7 +338,7 @@ void main() {
       final bloc = _bloc(
         sampleCsvError: const ExportImportFailure(
           ExportImportFailureReason.writeFailed,
-          'Could not save opennutritracker-meals-sample.csv',
+          'Could not save physiqueos-meals-sample.csv', // PhysiqueOS seam: B8
         ),
       );
       addTearDown(bloc.close);
