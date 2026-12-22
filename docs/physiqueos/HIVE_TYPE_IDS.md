@@ -32,12 +32,12 @@ that way.
 | 206 | MealTemplate | unused (stored as JSON) | M6 |
 | 207 | TemplateItem | unused (stored as JSON) | M6 |
 | 208 | DayTemplate | unused (stored as JSON) | M6 |
-| 209 | Exercise | reserved | M7a |
-| 210 | Routine | reserved | M7a |
-| 211 | RoutineExercise | reserved | M7a |
-| 212 | WorkoutSession | reserved | M7a |
-| 213 | WorkoutSet | reserved | M7a |
-| 214 | PersonalRecord | reserved | M7a |
+| 209 | Exercise | unused (stored as JSON) | M7a |
+| 210 | Routine | unused (stored as JSON) | M7a |
+| 211 | RoutineExercise | unused (stored as JSON) | M7a |
+| 212 | WorkoutSession | unused (stored as JSON) | M7a |
+| 213 | WorkoutSet | unused (stored as JSON) | M7a |
+| 214 | PersonalRecord | unused (computed, never stored) | M7a |
 | 215 | DailySteps | reserved | M7b |
 | 216 | DailyFitnessSummary | reserved | M7b |
 | 217–223 | — | unallocated | — |

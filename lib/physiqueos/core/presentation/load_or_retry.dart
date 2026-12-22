@@ -16,7 +16,16 @@ class LoadOrRetry<T extends Object> extends StatefulWidget {
   )
   builder;
 
-  const LoadOrRetry({super.key, required this.load, required this.builder});
+  /// For a page that stays mounted: loads again when this fires, and whenever
+  /// the page is back on top of the screens opened from it.
+  final Listenable? refreshOn;
+
+  const LoadOrRetry({
+    super.key,
+    required this.load,
+    required this.builder,
+    this.refreshOn,
+  });
 
   @override
   State<LoadOrRetry<T>> createState() => _LoadOrRetryState<T>();
@@ -26,14 +35,32 @@ class _LoadOrRetryState<T extends Object> extends State<LoadOrRetry<T>> {
   T? _data;
   bool _failed = false;
   int _loads = 0;
+  bool _wasOnTop = true;
 
   @override
   void initState() {
     super.initState();
+    widget.refreshOn?.addListener(_load);
     _load();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.refreshOn == null) return;
+    final isOnTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (isOnTop && !_wasOnTop) _load();
+    _wasOnTop = isOnTop;
+  }
+
+  @override
+  void dispose() {
+    widget.refreshOn?.removeListener(_load);
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    if (!mounted) return;
     final load = ++_loads;
     T? data;
     try {

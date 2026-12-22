@@ -18,7 +18,7 @@ import 'package:opennutritracker/features/settings/domain/export_import_failure.
 import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_snapshot.dart';
-import 'package:opennutritracker/physiqueos/features/targets/target_day_capture.dart';
+import 'package:opennutritracker/physiqueos/core/catch_up.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
@@ -130,7 +130,7 @@ void main() {
       final capture = (await tester.runAsync(() async {
         await h.db.trackedDayBox.put(_yesterdayKey, upstreamRow(yesterday));
         await h.targets.saveProfile(_fixed(2200));
-        return TargetDayCapture(h.service, h.db)..start();
+        return CatchUp(h.db, h.service.captureUpstreamDays)..start();
       }))!;
       addTearDown(() => WidgetsBinding.instance.removeObserver(capture));
       expect(await settled(), isEmpty, reason: 'startup is not over');

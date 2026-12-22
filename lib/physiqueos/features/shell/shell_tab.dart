@@ -30,3 +30,10 @@ class ShellTab {
 /// How many tabs sit left of the docked Add button. The bar is balanced when
 /// the count is even; with an odd count the extra tab goes on the left.
 int shellTabsLeftOfFab(int tabCount) => (tabCount + 1) ~/ 2;
+
+/// The width share of the tab at [index]. Both sides of the Add button get the
+/// same room, so the button stays in its gap with an odd number of tabs too.
+int shellTabFlex(int index, int tabCount) {
+  final left = shellTabsLeftOfFab(tabCount);
+  return index < left ? tabCount - left : left;
+}
