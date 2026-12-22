@@ -12,6 +12,7 @@
 //   release guard    (C1) release and iOS jobs never run on the fork
 //   DI release mode  replaceLazySingleton still throws with asserts disabled
 //   generated files  `just build` output equals the committed *.g.dart
+//   strings          packages/physiqueos_l10n's generated files equal its ARB
 //   ignored files    no PhysiqueOS file is matched by .gitignore
 //
 // Run from the repository root, with asserts off as in a release build:
@@ -57,6 +58,7 @@ const physiqueOSTypeIdMax = 223;
 /// PhysiqueOS-owned paths: never upstream files, so never seams.
 const ownedPrefixes = [
   'lib/physiqueos/',
+  'packages/physiqueos_l10n/',
   'test/physiqueos/',
   'tool/physiqueos/',
   'assets/physiqueos/',
@@ -73,7 +75,10 @@ Future<void> main(List<String> args) async {
     ...runStaticChecks(RepoFiles.load(Directory.current)),
     ...await checkDiReleaseMode(),
     ...await checkNothingOwnedIsIgnored(),
-    if (!args.contains('--skip-generated')) ...await checkGeneratedFiles(),
+    if (!args.contains('--skip-generated')) ...[
+      ...await checkGeneratedFiles(),
+      ...await checkGeneratedStrings(),
+    ],
   ];
   if (errors.isEmpty) {
     stdout.writeln('PhysiqueOS checks passed.');
@@ -589,4 +594,36 @@ Future<List<String>> checkGeneratedFiles() async {
     );
   }
   return errors;
+}
+
+/// `flutter pub get` generates only the app's own strings, so PhysiqueOS's
+/// are committed. Regenerates them and fails if that changes anything.
+Future<List<String>> checkGeneratedStrings() async {
+  const package = 'packages/physiqueos_l10n';
+  final generated = Directory('$package/lib/generated');
+  Map<String, String> read() => {
+    if (generated.existsSync())
+      for (final file in generated.listSync().whereType<File>())
+        file.path: file.readAsStringSync(),
+  };
+  final before = read();
+  final result = await Process.run(
+    'flutter',
+    ['gen-l10n'],
+    workingDirectory: package,
+    runInShell: Platform.isWindows,
+  );
+  if (result.exitCode != 0) {
+    return ['`flutter gen-l10n` failed in $package: ${result.stderr}'];
+  }
+  final after = read();
+  final changed = {
+    ...before.keys,
+    ...after.keys,
+  }.where((path) => before[path] != after[path]);
+  return [
+    if (changed.isNotEmpty)
+      'PhysiqueOS strings were not regenerated (run `flutter gen-l10n` in '
+          '$package and commit): ${changed.join(', ')}',
+  ];
 }

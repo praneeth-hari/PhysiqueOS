@@ -1,0 +1,132 @@
+{
+  "@@locale": "en",
+  "targetsTitle": "Targets",
+  "targetsTileCalculated": "Calculated for you",
+  "targetsTileCustom": "Your own targets",
+  "targetsTileUsed": "Set in Targets",
+  "targetsIntro": "Set your own daily calories and macros, or let the app calculate them from your profile.",
+  "targetsStandardDay": "Standard day",
+  "targetsTrainingDay": "Training day",
+  "targetsRestDay": "Rest day",
+  "targetsStandard": "Standard",
+  "targetsTraining": "Training",
+  "targetsRest": "Rest",
+  "targetsTrainingDayDescription": "Use different targets on training days",
+  "targetsRestDayDescription": "Use different targets on rest days",
+  "targetsCalories": "Calories",
+  "targetsCaloriesCalculated": "Calculated",
+  "targetsCaloriesFixed": "Fixed",
+  "targetsCaloriesCalculatedHelp": "From your profile, weight goal and daily adjustment.",
+  "targetsCaloriesField": "Daily calories",
+  "targetsMacros": "Macros",
+  "targetsMacrosPercent": "Split",
+  "targetsMacrosGrams": "Grams",
+  "targetsMacrosBodyWeight": "Body weight",
+  "targetsMacrosPercentHelp": "Uses the macro split from Settings: {carbs}% carbs, {fat}% fat, {protein}% protein.",
+  "@targetsMacrosPercentHelp": {
+    "placeholders": {
+      "carbs": {
+        "type": "int"
+      },
+      "fat": {
+        "type": "int"
+      },
+      "protein": {
+        "type": "int"
+      }
+    }
+  },
+  "targetsMacrosBodyWeightHelp": "Protein and fat follow your weight. Carbs take the calories that are left.",
+  "targetsCarbs": "Carbs",
+  "targetsFat": "Fat",
+  "targetsProtein": "Protein",
+  "targetsProteinPerKg": "Protein per kg of body weight",
+  "targetsFatAs": "Set fat by",
+  "targetsFatAsBodyWeight": "Body weight",
+  "targetsFatAsPercent": "% of calories",
+  "targetsFatPerKg": "Fat per kg of body weight",
+  "targetsFatPercent": "Fat, share of calories",
+  "targetsUnitGramsPerKg": "g/kg",
+  "targetsRangeError": "Enter a number from {min} to {max}",
+  "@targetsRangeError": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "targetsBeforeActivity": "Before activity",
+  "targetsGrams": "{grams} g",
+  "@targetsGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "targetsWarnMacrosExceed": "Protein and fat alone need more than this calorie target, so there is no room for carbs.",
+  "targetsWarnMacrosDiffer": "These macros add up to {macroEnergy}, but the calorie target is {energy}.",
+  "@targetsWarnMacrosDiffer": {
+    "placeholders": {
+      "macroEnergy": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "targetsWeek": "Weekly plan",
+  "targetsWeekHelp": "A day that has already started keeps its type. Changes here apply from the next day.",
+  "targetsHowItWorks": "How targets work",
+  "targetsHelpActivity": "Logged activity is added on top of these targets. Its calories are split 60% carbs, 25% fat and 15% protein.",
+  "targetsHelpHistory": "Saving updates today and the days after it. Past days keep the goals they had.",
+  "targetsSaveError": "Your targets could not be saved. Please try again.",
+  "targetsLoadError": "Your targets could not be loaded.",
+  "targetsRetry": "Try again",
+  "targetsGoalIntro": "Today's goal comes from your own targets.",
+  "targetsGoalDayType": "Day type",
+  "targetsGoalStep1": "Step 1 · Calorie target",
+  "targetsGoalStep2": "Step 2 · Today's activity",
+  "targetsGoalStep3": "Step 3 · Macros",
+  "targetsGoalFixed": "Fixed target",
+  "targetsGoalTdee": "Maintenance energy (TDEE)",
+  "targetsGoalWeightGoal": "Weight goal",
+  "targetsGoalManual": "Daily adjustment",
+  "targetsGoalBase": "Target before activity",
+  "targetsGoalActivityBurned": "Burned",
+  "targetsGoalActivityHelp": "Logged activity is added on top of your target, so you can eat back what you burned.",
+  "targetsGoalTotal": "Today's goal",
+  "targetsGoalMacroPercentHelp": "Your macro split from Settings, plus the activity share.",
+  "targetsGoalMacroGramsHelp": "The grams you set, plus the activity share.",
+  "targetsGoalMacroBodyWeightHelp": "Set from your body weight of {weight} kg, plus the activity share.",
+  "@targetsGoalMacroBodyWeightHelp": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "targetsGoalMacroActivityHelp": "Activity calories are split 60% carbs, 25% fat and 15% protein.",
+  "targetsGoalMacroSum": "{base} g + {activity} g = {total} g",
+  "@targetsGoalMacroSum": {
+    "placeholders": {
+      "base": {
+        "type": "int"
+      },
+      "activity": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "targetsGoalKeptIntro": "Today does not use your targets yet. The day was started without them, for example by a meal copied from another profile, so it keeps the goal it was given.",
+  "targetsGoalKeptHint": "To use your targets today, open Targets and save.",
+  "targetsOpen": "Open Targets",
+  "targetsReset": "Go back to calculated targets"
+}

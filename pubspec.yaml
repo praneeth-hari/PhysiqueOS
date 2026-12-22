@@ -102,6 +102,10 @@ dependencies:
   # (Android SpeechRecognizer / iOS SFSpeech); no audio is sent by the app.
   speech_to_text: ^7.5.0
 
+  # PhysiqueOS seam: B7 — PhysiqueOS's own strings.
+  physiqueos_l10n:
+    path: packages/physiqueos_l10n
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

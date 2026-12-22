@@ -53,6 +53,7 @@ import 'package:opennutritracker/core/domain/usecase/delete_water_intake_usecase
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_custom_activity_templates_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_breakdown_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_tracked_day_usecase.dart';
@@ -150,6 +151,12 @@ class _FakeGetTemplates extends Fake
 class _FakeSearchCache extends Fake implements RemoteSearchCacheDataSource {
   @override
   Future<void> touch(String code) async {}
+
+  @override
+  int get count => 0;
+
+  @override
+  Future<int> getStorageSizeBytes() async => 0;
 }
 
 class _FakeSetDayBoundary extends Fake implements SetDayBoundaryUsecase {}
@@ -472,6 +479,23 @@ class GoalHarness {
       _FakeSearchCache(),
     );
   }
+
+  /// Registers what the Targets screens look up.
+  void registerForScreens() => GetIt.instance
+    ..registerSingleton<TargetRepository>(targets)
+    ..registerSingleton<TargetService>(service)
+    ..registerSingleton<GetUserUsecase>(getUser)
+    ..registerSingleton<GetConfigUsecase>(
+      GetConfigUsecase(ConfigRepository(configDataSource)),
+    )
+    ..registerSingleton<GetKcalGoalBreakdownUsecase>(
+      GetKcalGoalBreakdownUsecase(
+        UserRepository(UserDataSource(db)),
+        ConfigRepository(configDataSource),
+        UserActivityRepository(UserActivityDataSource(db)),
+      ),
+    )
+    ..registerSingleton<SettingsBloc>(settingsBloc);
 
   Future<void> dispose() async {
     DayBoundaryCalc.clock = DateTime.now;

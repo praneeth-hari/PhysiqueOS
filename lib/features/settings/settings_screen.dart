@@ -56,6 +56,7 @@ import 'package:opennutritracker/features/settings/presentation/support/support_
 import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 // PhysiqueOS seam: S4
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
+import 'package:opennutritracker/physiqueos/features/targets/presentation/targets_settings_tiles.dart';
 
 /// What the settings route was opened *for*.
 ///
@@ -321,7 +322,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               SettingsGroup(
                 palette: palette,
-                tiles: [
+                // PhysiqueOS seam: S4 (adds Targets)
+                tiles: physiqueOSGoalTiles(palette, [
                   // The old Calculations dialog had grown into a wall of
                   // sliders covering daily kcal, macros, per-meal split,
                   // ten nutrient goals, and the diary day boundary. Each
@@ -377,7 +379,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: S.of(context).settingsDayStartLabel,
                     onTap: () => _showDayBoundaryDialog(context),
                   ),
-                ],
+                ]),
               ),
               const SizedBox(height: Dimens.spacing20),
               SettingsCategoryHeader(
