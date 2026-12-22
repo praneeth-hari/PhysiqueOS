@@ -14,6 +14,8 @@ import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart'
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picker.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/plans_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/routine_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
@@ -145,6 +147,25 @@ class _GymPageState extends State<GymPage> {
               leading: const Icon(Icons.add_rounded),
               title: Text(l10n.gymRoutineNew),
               onTap: () => RoutineScreen.open(context, null),
+            ),
+          ),
+          Semantics(
+            identifier: 'gym-plans',
+            child: ListTile(
+              leading: const Icon(Icons.auto_awesome_motion_rounded),
+              title: Text(l10n.gymPlans),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => PlansScreen.open(context),
+            ),
+          ),
+          Semantics(
+            identifier: 'gym-exercises',
+            child: ListTile(
+              leading: const Icon(Icons.menu_book_rounded),
+              title: Text(l10n.gymExercises),
+              subtitle: Text(l10n.gymExercisesHelp),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => ExercisePicker.openToBrowse(context),
             ),
           ),
           _header(context, l10n.gymHistory),

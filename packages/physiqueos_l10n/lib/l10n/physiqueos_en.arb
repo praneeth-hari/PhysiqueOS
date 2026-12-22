@@ -343,6 +343,79 @@
   "gymMuscleShoulders": "Shoulders",
   "gymMuscleArms": "Arms",
   "gymMuscleCore": "Core",
+  "gymExercises": "Exercises",
+  "gymExercisesHelp": "Look up how an exercise is done.",
+  "gymExerciseMore": "More exercises",
+  "gymExerciseShow": "How to do {name}",
+  "@gymExerciseShow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gymExerciseSteps": "How to do it",
+  "gymExerciseTips": "Tips",
+  "gymExerciseCredit": "Exercise data by {source}",
+  "@gymExerciseCredit": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "gymPictureOf": "Pictures of {name}. Tap to pause or play.",
+  "@gymPictureOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gymPlans": "Ready-made plans",
+  "gymPlansHelp": "Examples to start from. Adding one makes ordinary routines, which you can change or delete.",
+  "gymPlanAdd": "Add to my routines",
+  "gymPlanAdded": "In your routines",
+  "gymPlanFullBody": "Full body",
+  "gymPlanFullBodyHelp": "Two workouts to take in turn, 2 or 3 days a week. Good to begin with.",
+  "gymPlanUpperLower": "Upper and lower body",
+  "gymPlanUpperLowerHelp": "Four workouts, 4 days a week.",
+  "gymPlanPushPullLegs": "Push, pull, legs",
+  "gymPlanPushPullLegsHelp": "Three workouts, 3 to 6 days a week.",
+  "gymPlanNoEquipment": "At home, no equipment",
+  "gymPlanNoEquipmentHelp": "One workout, 3 days a week.",
+  "gymPlanDayFullBodyA": "Full body A",
+  "gymPlanDayFullBodyB": "Full body B",
+  "gymPlanDayUpperA": "Upper body A",
+  "gymPlanDayLowerA": "Lower body A",
+  "gymPlanDayUpperB": "Upper body B",
+  "gymPlanDayLowerB": "Lower body B",
+  "gymPlanDayPush": "Push",
+  "gymPlanDayPull": "Pull",
+  "gymPlanDayLegs": "Legs",
+  "gymPlanDayHome": "At home",
+  "gymPlanSets": "{sets} × {count}",
+  "@gymPlanSets": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gymPlanSetsTimed": "{sets} × {seconds} s",
+  "@gymPlanSetsTimed": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "steps": "Steps",
   "stepsNone": "No steps for today yet",
   "stepsNoneDay": "No steps",

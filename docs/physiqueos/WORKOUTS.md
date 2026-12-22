@@ -13,6 +13,41 @@ app loses nothing; Gym and Today lead back to it.
 - Everything belongs to the profile and is in the backup
   (`physiqueos/workouts.json`).
 
+## Exercises, pictures and plans
+
+The app has 47 built-in exercises. `builtInExercises` is append-only, because
+stored workouts refer to the ids. A build can also bundle the free tier of
+[RepDB](https://repdb.co): 708 exercises with instructions and pictures of the
+start and the end of the movement.
+
+**RepDB's data is not in this repository, and must not be committed.** Its
+[licence](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md)
+allows use inside an app, with a visible credit, and forbids publishing it as a
+data set or feeding the pictures to a generative AI. Before building an app to
+use or publish:
+
+```bash
+dart run tool/physiqueos/exercises/fetch_exercises.dart
+```
+
+It downloads the pinned release, compares it with a checksum and writes to
+`assets/physiqueos/exercises/`, where git ignores it. Without it, as on CI, the
+app has the built-in exercises, without pictures; everything else works.
+
+- `builtInLibraryIds` says which of RepDB's exercises a built-in one is.
+  The others get the id `repdb-<id>`. A workout keeps its own copy of name,
+  muscle and kind, so it reads right in a build without the library.
+- The credit is on every exercise's page.
+- **Our own pictures** go into the same folder and are committed:
+  `own-<exercise id>-start.webp` and `-end.webp`, square, 512 pixels. They
+  replace RepDB's. `overhead-press` still needs them.
+- Before publishing: ask support@repdb.co whether bundling the pictures in a
+  GPL-3.0 app is all right with them.
+
+The ready-made plans (`workout_plan.dart`) are our own and use built-in
+exercises only. Adding one makes ordinary routines with fixed ids, so adding it
+again brings back a deleted routine and leaves a changed one alone.
+
 ## In the diary
 
 A finished workout can count as an activity, so upstream's goal for the day goes

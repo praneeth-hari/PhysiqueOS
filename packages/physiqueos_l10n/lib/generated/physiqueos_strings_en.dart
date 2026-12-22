@@ -687,6 +687,114 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get gymMuscleCore => 'Core';
 
   @override
+  String get gymExercises => 'Exercises';
+
+  @override
+  String get gymExercisesHelp => 'Look up how an exercise is done.';
+
+  @override
+  String get gymExerciseMore => 'More exercises';
+
+  @override
+  String gymExerciseShow(String name) {
+    return 'How to do $name';
+  }
+
+  @override
+  String get gymExerciseSteps => 'How to do it';
+
+  @override
+  String get gymExerciseTips => 'Tips';
+
+  @override
+  String gymExerciseCredit(String source) {
+    return 'Exercise data by $source';
+  }
+
+  @override
+  String gymPictureOf(String name) {
+    return 'Pictures of $name. Tap to pause or play.';
+  }
+
+  @override
+  String get gymPlans => 'Ready-made plans';
+
+  @override
+  String get gymPlansHelp =>
+      'Examples to start from. Adding one makes ordinary routines, which you can change or delete.';
+
+  @override
+  String get gymPlanAdd => 'Add to my routines';
+
+  @override
+  String get gymPlanAdded => 'In your routines';
+
+  @override
+  String get gymPlanFullBody => 'Full body';
+
+  @override
+  String get gymPlanFullBodyHelp =>
+      'Two workouts to take in turn, 2 or 3 days a week. Good to begin with.';
+
+  @override
+  String get gymPlanUpperLower => 'Upper and lower body';
+
+  @override
+  String get gymPlanUpperLowerHelp => 'Four workouts, 4 days a week.';
+
+  @override
+  String get gymPlanPushPullLegs => 'Push, pull, legs';
+
+  @override
+  String get gymPlanPushPullLegsHelp => 'Three workouts, 3 to 6 days a week.';
+
+  @override
+  String get gymPlanNoEquipment => 'At home, no equipment';
+
+  @override
+  String get gymPlanNoEquipmentHelp => 'One workout, 3 days a week.';
+
+  @override
+  String get gymPlanDayFullBodyA => 'Full body A';
+
+  @override
+  String get gymPlanDayFullBodyB => 'Full body B';
+
+  @override
+  String get gymPlanDayUpperA => 'Upper body A';
+
+  @override
+  String get gymPlanDayLowerA => 'Lower body A';
+
+  @override
+  String get gymPlanDayUpperB => 'Upper body B';
+
+  @override
+  String get gymPlanDayLowerB => 'Lower body B';
+
+  @override
+  String get gymPlanDayPush => 'Push';
+
+  @override
+  String get gymPlanDayPull => 'Pull';
+
+  @override
+  String get gymPlanDayLegs => 'Legs';
+
+  @override
+  String get gymPlanDayHome => 'At home';
+
+  @override
+  String gymPlanSets(int sets, int count) {
+    return '$sets × $count';
+  }
+
+  @override
+  String gymPlanSetsTimed(int sets, int seconds) {
+    return '$sets × $seconds s';
+  }
+
+  @override
   String get steps => 'Steps';
 
   @override
