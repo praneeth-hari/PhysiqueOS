@@ -1,0 +1,622 @@
+// PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'physiqueos_strings_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of PhysiqueStrings
+/// returned by `PhysiqueStrings.of(context)`.
+///
+/// Applications need to include `PhysiqueStrings.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/physiqueos_strings.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: PhysiqueStrings.localizationsDelegates,
+///   supportedLocales: PhysiqueStrings.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the PhysiqueStrings.supportedLocales
+/// property.
+abstract class PhysiqueStrings {
+  PhysiqueStrings(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static PhysiqueStrings of(BuildContext context) {
+    return Localizations.of<PhysiqueStrings>(context, PhysiqueStrings)!;
+  }
+
+  static const LocalizationsDelegate<PhysiqueStrings> delegate =
+      _PhysiqueStringsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+
+  /// No description provided for @targetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets'**
+  String get targetsTitle;
+
+  /// No description provided for @targetsTileCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated for you'**
+  String get targetsTileCalculated;
+
+  /// No description provided for @targetsTileCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own targets'**
+  String get targetsTileCustom;
+
+  /// No description provided for @targetsTileUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in Targets'**
+  String get targetsTileUsed;
+
+  /// No description provided for @targetsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your own daily calories and macros, or let the app calculate them from your profile.'**
+  String get targetsIntro;
+
+  /// No description provided for @targetsStandardDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard day'**
+  String get targetsStandardDay;
+
+  /// No description provided for @targetsTrainingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Training day'**
+  String get targetsTrainingDay;
+
+  /// No description provided for @targetsRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get targetsRestDay;
+
+  /// No description provided for @targetsStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get targetsStandard;
+
+  /// No description provided for @targetsTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get targetsTraining;
+
+  /// No description provided for @targetsRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get targetsRest;
+
+  /// No description provided for @targetsTrainingDayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use different targets on training days'**
+  String get targetsTrainingDayDescription;
+
+  /// No description provided for @targetsRestDayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use different targets on rest days'**
+  String get targetsRestDayDescription;
+
+  /// No description provided for @targetsCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get targetsCalories;
+
+  /// No description provided for @targetsCaloriesCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated'**
+  String get targetsCaloriesCalculated;
+
+  /// No description provided for @targetsCaloriesFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get targetsCaloriesFixed;
+
+  /// No description provided for @targetsCaloriesCalculatedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'From your profile, weight goal and daily adjustment.'**
+  String get targetsCaloriesCalculatedHelp;
+
+  /// No description provided for @targetsCaloriesField.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily calories'**
+  String get targetsCaloriesField;
+
+  /// No description provided for @targetsMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'Macros'**
+  String get targetsMacros;
+
+  /// No description provided for @targetsMacrosPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get targetsMacrosPercent;
+
+  /// No description provided for @targetsMacrosGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get targetsMacrosGrams;
+
+  /// No description provided for @targetsMacrosBodyWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Body weight'**
+  String get targetsMacrosBodyWeight;
+
+  /// No description provided for @targetsMacrosPercentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the macro split from Settings: {carbs}% carbs, {fat}% fat, {protein}% protein.'**
+  String targetsMacrosPercentHelp(int carbs, int fat, int protein);
+
+  /// No description provided for @targetsMacrosBodyWeightHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein and fat follow your weight. Carbs take the calories that are left.'**
+  String get targetsMacrosBodyWeightHelp;
+
+  /// No description provided for @targetsCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get targetsCarbs;
+
+  /// No description provided for @targetsFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get targetsFat;
+
+  /// No description provided for @targetsProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get targetsProtein;
+
+  /// No description provided for @targetsProteinPerKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein per kg of body weight'**
+  String get targetsProteinPerKg;
+
+  /// No description provided for @targetsFatAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Set fat by'**
+  String get targetsFatAs;
+
+  /// No description provided for @targetsFatAsBodyWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Body weight'**
+  String get targetsFatAsBodyWeight;
+
+  /// No description provided for @targetsFatAsPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'% of calories'**
+  String get targetsFatAsPercent;
+
+  /// No description provided for @targetsFatPerKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat per kg of body weight'**
+  String get targetsFatPerKg;
+
+  /// No description provided for @targetsFatPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat, share of calories'**
+  String get targetsFatPercent;
+
+  /// No description provided for @targetsUnitGramsPerKg.
+  ///
+  /// In en, this message translates to:
+  /// **'g/kg'**
+  String get targetsUnitGramsPerKg;
+
+  /// No description provided for @targetsRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}'**
+  String targetsRangeError(String min, String max);
+
+  /// No description provided for @targetsBeforeActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Before activity'**
+  String get targetsBeforeActivity;
+
+  /// No description provided for @targetsGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g'**
+  String targetsGrams(int grams);
+
+  /// No description provided for @targetsWarnMacrosExceed.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein and fat alone need more than this calorie target, so there is no room for carbs.'**
+  String get targetsWarnMacrosExceed;
+
+  /// No description provided for @targetsWarnMacrosDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'These macros add up to {macroEnergy}, but the calorie target is {energy}.'**
+  String targetsWarnMacrosDiffer(String macroEnergy, String energy);
+
+  /// No description provided for @targetsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly plan'**
+  String get targetsWeek;
+
+  /// No description provided for @targetsWeekHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A day that has already started keeps its type. Changes here apply from the next day. To change today, use the day type card on Home.'**
+  String get targetsWeekHelp;
+
+  /// No description provided for @targetsHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How targets work'**
+  String get targetsHowItWorks;
+
+  /// No description provided for @targetsHelpActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged activity is added on top of these targets. Its calories are split 60% carbs, 25% fat and 15% protein.'**
+  String get targetsHelpActivity;
+
+  /// No description provided for @targetsHelpHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving updates today and the days after it. Past days keep the goals they had, unless you change one yourself.'**
+  String get targetsHelpHistory;
+
+  /// No description provided for @targetsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your targets could not be saved. Please try again.'**
+  String get targetsSaveError;
+
+  /// No description provided for @targetsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your targets could not be loaded.'**
+  String get targetsLoadError;
+
+  /// No description provided for @targetsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get targetsRetry;
+
+  /// No description provided for @targetsGoalIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goal comes from your own targets.'**
+  String get targetsGoalIntro;
+
+  /// No description provided for @targetsGoalDayType.
+  ///
+  /// In en, this message translates to:
+  /// **'Day type'**
+  String get targetsGoalDayType;
+
+  /// No description provided for @targetsGoalStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1 · Calorie target'**
+  String get targetsGoalStep1;
+
+  /// No description provided for @targetsGoalStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2 · Today\'s activity'**
+  String get targetsGoalStep2;
+
+  /// No description provided for @targetsGoalStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3 · Macros'**
+  String get targetsGoalStep3;
+
+  /// No description provided for @targetsGoalFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed target'**
+  String get targetsGoalFixed;
+
+  /// No description provided for @targetsGoalTdee.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance energy (TDEE)'**
+  String get targetsGoalTdee;
+
+  /// No description provided for @targetsGoalWeightGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight goal'**
+  String get targetsGoalWeightGoal;
+
+  /// No description provided for @targetsGoalManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily adjustment'**
+  String get targetsGoalManual;
+
+  /// No description provided for @targetsGoalBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Target before activity'**
+  String get targetsGoalBase;
+
+  /// No description provided for @targetsGoalActivityBurned.
+  ///
+  /// In en, this message translates to:
+  /// **'Burned'**
+  String get targetsGoalActivityBurned;
+
+  /// No description provided for @targetsGoalActivityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged activity is added on top of your target, so you can eat back what you burned.'**
+  String get targetsGoalActivityHelp;
+
+  /// No description provided for @targetsGoalTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goal'**
+  String get targetsGoalTotal;
+
+  /// No description provided for @targetsGoalMacroPercentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your macro split from Settings, plus the activity share.'**
+  String get targetsGoalMacroPercentHelp;
+
+  /// No description provided for @targetsGoalMacroGramsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The grams you set, plus the activity share.'**
+  String get targetsGoalMacroGramsHelp;
+
+  /// No description provided for @targetsGoalMacroBodyWeightHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set from your body weight of {weight} kg, plus the activity share.'**
+  String targetsGoalMacroBodyWeightHelp(String weight);
+
+  /// No description provided for @targetsGoalMacroActivityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity calories are split 60% carbs, 25% fat and 15% protein.'**
+  String get targetsGoalMacroActivityHelp;
+
+  /// No description provided for @targetsGoalMacroSum.
+  ///
+  /// In en, this message translates to:
+  /// **'{base} g + {activity} g = {total} g'**
+  String targetsGoalMacroSum(int base, int activity, int total);
+
+  /// No description provided for @targetsGoalKeptIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Today does not use your targets yet. The day was started without them, for example by a meal copied from another profile, so it keeps the goal it was given.'**
+  String get targetsGoalKeptIntro;
+
+  /// No description provided for @targetsGoalKeptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To use your targets today, open Targets and save.'**
+  String get targetsGoalKeptHint;
+
+  /// No description provided for @targetsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Targets'**
+  String get targetsOpen;
+
+  /// No description provided for @targetsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to calculated targets'**
+  String get targetsReset;
+
+  /// No description provided for @targetsTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s day type'**
+  String get targetsTodayTitle;
+
+  /// No description provided for @targetsTodayKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Today keeps a goal that did not come from your targets.'**
+  String get targetsTodayKept;
+
+  /// No description provided for @targetsTodayKeptChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day type to use them.'**
+  String get targetsTodayKeptChoose;
+
+  /// No description provided for @targetsUseMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my targets'**
+  String get targetsUseMine;
+
+  /// No description provided for @targetsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Single days'**
+  String get targetsDays;
+
+  /// No description provided for @targetsDaysHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the day type of one day, or use your targets on a day that has another goal.'**
+  String get targetsDaysHelp;
+
+  /// No description provided for @targetsDaysOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a day'**
+  String get targetsDaysOpen;
+
+  /// No description provided for @targetsDaysSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes first.'**
+  String get targetsDaysSaveFirst;
+
+  /// No description provided for @targetsDaysKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not from your targets'**
+  String get targetsDaysKept;
+
+  /// No description provided for @targetsDaysToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get targetsDaysToday;
+
+  /// No description provided for @targetsDaysApplyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The day gets your targets and weight as they are now, plus its logged activity. Only this day changes.'**
+  String get targetsDaysApplyHelp;
+
+  /// No description provided for @targetsDaysBase.
+  ///
+  /// In en, this message translates to:
+  /// **'{energy} before activity'**
+  String targetsDaysBase(String energy);
+
+  /// No description provided for @targetsDayError.
+  ///
+  /// In en, this message translates to:
+  /// **'The day could not be changed. Please try again.'**
+  String get targetsDayError;
+}
+
+class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {
+  const _PhysiqueStringsDelegate();
+
+  @override
+  Future<PhysiqueStrings> load(Locale locale) {
+    return SynchronousFuture<PhysiqueStrings>(lookupPhysiqueStrings(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_PhysiqueStringsDelegate old) => false;
+}
+
+PhysiqueStrings lookupPhysiqueStrings(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return PhysiqueStringsEn();
+  }
+
+  throw FlutterError(
+    'PhysiqueStrings.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
