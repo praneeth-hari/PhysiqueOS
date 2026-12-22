@@ -143,6 +143,7 @@ void main() {
       'physiqueos/diet.json',
       'physiqueos/meal_templates.json',
       'physiqueos/workouts.json',
+      'physiqueos/steps.json',
     ]);
     // Both deletion usecases are replaced; resolving them would need the
     // whole upstream graph, so check the registration was swapped instead.

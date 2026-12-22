@@ -341,5 +341,29 @@
   "gymMuscleLegs": "Legs",
   "gymMuscleShoulders": "Shoulders",
   "gymMuscleArms": "Arms",
-  "gymMuscleCore": "Core"
+  "gymMuscleCore": "Core",
+  "steps": "Steps",
+  "stepsNone": "No steps for today yet",
+  "stepsNoneDay": "No steps",
+  "stepsManual": "Entered by you",
+  "stepsHealthConnect": "Health Connect",
+  "stepsSensor": "Partial (phone sensor)",
+  "stepsEnter": "Steps on {day}",
+  "@stepsEnter": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsClear": "Remove my entry",
+  "stepsPhone": "Count with this phone",
+  "stepsPhoneHelp": "Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed, so the number is an estimate.",
+  "stepsPhoneDenied": "Android did not allow it. You can allow “Physical activity” in the app's settings.",
+  "stepsPhoneSettings": "Open settings",
+  "stepsPhoneMissing": "This phone's step counter did not answer. Not every phone has one.",
+  "stepsHealthConnectAsk": "Read from Health Connect",
+  "stepsHealthConnectHelp": "Adds up the steps of your watch and other apps without counting any twice.",
+  "stepsHealthConnectDenied": "Health Connect did not allow reading steps.",
+  "stepsInfo": "Steps do not change your calorie goal: your activity level already covers everyday walking."
 }

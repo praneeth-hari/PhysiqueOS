@@ -4,7 +4,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:health/health.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/physiqueos/features/steps/data/health_connect_steps.dart';
+import 'package:opennutritracker/physiqueos/features/steps/data/phone_step_counter.dart';
+import 'package:opennutritracker/physiqueos/features/steps/data/step_repository.dart';
+import 'package:opennutritracker/physiqueos/features/steps/domain/step_service.dart';
 import 'package:opennutritracker/core/data/repository/profile_repository.dart';
 import 'package:opennutritracker/core/domain/usecase/add_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
@@ -105,6 +110,17 @@ Future<void> registerPhysiqueOS(
       locator(),
     ),
   );
+  locator.registerLazySingleton<StepRepository>(
+    () => StepRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<StepService>(
+    () => StepService(
+      locator<StepRepository>(),
+      const SensorStepCounter(),
+      HealthConnectSteps(Health()),
+      locator(),
+    ),
+  );
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
@@ -113,6 +129,7 @@ Future<void> registerPhysiqueOS(
       locator<DietRepository>().backup,
       locator<MealTemplateRepository>().backup,
       locator<WorkoutRepository>().backup,
+      locator<StepRepository>().backup,
     ]),
   );
 
@@ -184,6 +201,7 @@ Future<void> registerPhysiqueOS(
       refreshLoggedDays();
     }
   }).start();
+  CatchUp(changes, () => locator<StepService>().refresh()).start();
 }
 
 /// Created by the first widget that needs it. Its callbacks run in the root

@@ -681,4 +681,63 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get gymMuscleCore => 'Core';
+
+  @override
+  String get steps => 'Steps';
+
+  @override
+  String get stepsNone => 'No steps for today yet';
+
+  @override
+  String get stepsNoneDay => 'No steps';
+
+  @override
+  String get stepsManual => 'Entered by you';
+
+  @override
+  String get stepsHealthConnect => 'Health Connect';
+
+  @override
+  String get stepsSensor => 'Partial (phone sensor)';
+
+  @override
+  String stepsEnter(String day) {
+    return 'Steps on $day';
+  }
+
+  @override
+  String get stepsClear => 'Remove my entry';
+
+  @override
+  String get stepsPhone => 'Count with this phone';
+
+  @override
+  String get stepsPhoneHelp =>
+      'Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed, so the number is an estimate.';
+
+  @override
+  String get stepsPhoneDenied =>
+      'Android did not allow it. You can allow “Physical activity” in the app\'s settings.';
+
+  @override
+  String get stepsPhoneSettings => 'Open settings';
+
+  @override
+  String get stepsPhoneMissing =>
+      'This phone\'s step counter did not answer. Not every phone has one.';
+
+  @override
+  String get stepsHealthConnectAsk => 'Read from Health Connect';
+
+  @override
+  String get stepsHealthConnectHelp =>
+      'Adds up the steps of your watch and other apps without counting any twice.';
+
+  @override
+  String get stepsHealthConnectDenied =>
+      'Health Connect did not allow reading steps.';
+
+  @override
+  String get stepsInfo =>
+      'Steps do not change your calorie goal: your activity level already covers everyday walking.';
 }
