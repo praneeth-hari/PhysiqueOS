@@ -365,5 +365,112 @@
   "stepsHealthConnectAsk": "Read from Health Connect",
   "stepsHealthConnectHelp": "Adds up the steps of your watch and other apps without counting any twice.",
   "stepsHealthConnectDenied": "Health Connect did not allow reading steps.",
-  "stepsInfo": "Steps do not change your calorie goal: your activity level already covers everyday walking."
+  "stepsInfo": "Steps do not change your calorie goal: your activity level already covers everyday walking.",
+  "progress": "Progress",
+  "progressDays": "{days, plural, one{1 day} other{{days} days}}",
+  "@progressDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "progressRange": "{from} – {to}. Today is added when it is over.",
+  "@progressRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "progressLogged": "{logged} of {days} days logged",
+  "@progressLogged": {
+    "placeholders": {
+      "logged": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "progressCard": "Last 7 days: {logged} logged",
+  "@progressCard": {
+    "placeholders": {
+      "logged": {
+        "type": "int"
+      }
+    }
+  },
+  "progressNothing": "Nothing logged on these days.",
+  "progressFood": "Food",
+  "progressAverage": "Average eaten",
+  "progressGoal": "Average goal",
+  "progressOnTarget": "Days within 10% of the goal",
+  "progressOf": "{part} of {whole}",
+  "@progressOf": {
+    "placeholders": {
+      "part": {
+        "type": "int"
+      },
+      "whole": {
+        "type": "int"
+      }
+    }
+  },
+  "progressEatenOfGoal": "{eaten} of {goal}",
+  "@progressEatenOfGoal": {
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "progressProtein": "Average protein",
+  "progressCarbs": "Average carbs",
+  "progressFat": "Average fat",
+  "progressDayTypes": "By day type",
+  "progressWeight": "Weight",
+  "progressWeightRange": "{from} → {to}",
+  "@progressWeightRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "progressChange": "Change",
+  "progressLatest": "Weighed once",
+  "progressWorkouts": "Workouts",
+  "progressCount": "Finished",
+  "progressTime": "Time",
+  "progressRecords": "New records",
+  "progressStepsAverage": "Average on days with steps",
+  "progressStepsDays": "Days with steps",
+  "progressStepsPartial": "Days counted by the phone only (partial)",
+  "progressBefore": "before: {value}",
+  "@progressBefore": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "progressCardFood": "{energy} a day",
+  "@progressCardFood": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  }
 }
