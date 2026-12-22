@@ -105,6 +105,9 @@ dependencies:
   # PhysiqueOS seam: B7 — PhysiqueOS's own strings.
   physiqueos_l10n:
     path: packages/physiqueos_l10n
+  # PhysiqueOS seam: B7 — the phone's step counter, and the permission it needs.
+  pedometer: ^4.2.0
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:

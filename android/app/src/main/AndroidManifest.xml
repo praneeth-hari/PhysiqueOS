@@ -7,6 +7,9 @@
     <uses-permission
         android:name="com.android.vending.BILLING"
         tools:node="remove" />
+    <!-- PhysiqueOS seam: B3a — the phone's own step counter, asked for only
+         when the user turns it on. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Voice input: dictate a meal on the Describe fields. -->

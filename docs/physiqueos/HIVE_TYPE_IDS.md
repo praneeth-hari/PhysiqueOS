@@ -38,6 +38,6 @@ that way.
 | 212 | WorkoutSession | unused (stored as JSON) | M7a |
 | 213 | WorkoutSet | unused (stored as JSON) | M7a |
 | 214 | PersonalRecord | unused (computed, never stored) | M7a |
-| 215 | DailySteps | reserved | M7b |
-| 216 | DailyFitnessSummary | reserved | M7b |
+| 215 | DailySteps | unused (stored as JSON) | M7b |
+| 216 | DailyFitnessSummary | unused (never stored) | M7b |
 | 217–223 | — | unallocated | — |
