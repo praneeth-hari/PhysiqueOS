@@ -9,11 +9,11 @@ final _free = RegExp(
 
 /// Words that look like dairy and are not.
 final _notDairy = RegExp(
-  r'\b(coconut|soya?|almond|oat|rice|cashew|hazelnut|pea|hemp|peanut'
+  r'\b(coconut|soya?|soya?[ -]?beans?|almond|oat|rice|cashew|hazelnut|pea|hemp|peanut'
   r'|groundnut|nut|cocoa|apple|shea|body)[ -](milk|curd|butter|cream'
   r'|yogh?urt|cheese)\b'
   r'|\bbutter[ -]?(beans?|fruit|nut|squash|lettuce)\b|\bbutternut\b'
-  r'|\bcream(ed)? of tartar\b|\bcream crackers?\b|\bmilk thistle\b'
+  r'|\bcream(ed)? of (tartar|wheat|rice)\b|\bcream crackers?\b|\bmilk thistle\b'
   r'|\b(tofu|soya?) paneer\b'
   // Says nothing either way: such creamers often have milk protein.
   r'|\bnon[ -]?dairy \w+',

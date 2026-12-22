@@ -9,8 +9,9 @@ class SourcePortion {
   const SourcePortion(this.label, this.grams);
 }
 
-/// One food as a source publishes it, in the catalog's units per 100 g.
+/// One selected food, in the catalog's units per 100 g.
 class SourceFood {
+  final String source;
   final String code;
   final String name;
 
@@ -18,20 +19,20 @@ class SourceFood {
   final String state;
   final bool dairy;
   final Map<String, double> nutrients;
-  final SourcePortion? portion;
 
-  /// Reasons the source's values cannot be trusted. A food with one is left
-  /// out unless its curation says why it may stay.
-  final List<String> problems;
+  /// Household portions, the usual one first.
+  final List<SourcePortion> portions;
+  final List<String> aliases;
 
   const SourceFood({
+    required this.source,
     required this.code,
     required this.name,
     required this.state,
     required this.dairy,
     required this.nutrients,
-    this.portion,
-    this.problems = const [],
+    this.portions = const [],
+    this.aliases = const [],
   });
 }
 
@@ -41,37 +42,29 @@ class CatalogBuild {
   /// The full lock file, old lines first and unchanged.
   final String lock;
 
-  /// Source code → why the food was left out.
-  final Map<String, String> leftOut;
-
-  const CatalogBuild(this.catalog, this.lock, this.leftOut);
+  const CatalogBuild(this.catalog, this.lock);
 }
 
 /// Builds the catalog and its ID lock.
 ///
-/// [release] is `release.json`. [curation] is keyed by source code:
-/// `{"exclude": "why"}`, `{"include": "why"}` (keeps a food despite its
-/// problems), and optionally `name`, `aliases`. [searchWords] are groups of
-/// spellings and names that mean the same thing.
+/// [release] is `release.json`. [searchWords] are groups of spellings and
+/// names that mean the same thing. Every food was selected on purpose, so one
+/// with values that cannot be right fails the build.
 CatalogBuild buildCatalog({
   required Map<String, dynamic> release,
   required List<SourceFood> foods,
-  required Map<String, dynamic> curation,
   required List<List<String>> searchWords,
   required String lock,
 }) {
-  final source = release['source'] as String;
-  final codes = {for (final food in foods) food.code};
-  if (codes.length != foods.length) {
-    throw const FormatException('the source has a duplicate food code');
+  if ({for (final f in foods) (f.source, f.code)}.length != foods.length) {
+    throw const FormatException('a food is selected twice');
   }
-  final unknown = curation.keys.where((code) => !codes.contains(code));
-  if (unknown.isNotEmpty) {
-    // A typo here would silently keep a food that was meant to go.
-    throw FormatException(
-      'curation names unknown foods: ${unknown.join(', ')}',
-    );
-  }
+  final wrong = [
+    for (final food in foods)
+      for (final problem in nutrientProblems(food.nutrients))
+        '${food.source} ${food.code} (${food.name}) $problem',
+  ];
+  if (wrong.isNotEmpty) throw FormatException(wrong.join('\n'));
 
   final locked = {
     for (final entry in parseLock(lock)) (entry.source, entry.code): entry.id,
@@ -81,36 +74,18 @@ CatalogBuild buildCatalog({
     (max, id) => id > max ? id : max,
   );
   final added = <String>[];
-  final leftOut = <String, String>{};
   final rows = <Map<String, dynamic>>[];
 
-  for (final food in [...foods]..sort((a, b) => a.code.compareTo(b.code))) {
-    final edit =
-        curation[food.code] as Map<String, dynamic>? ??
-        const <String, dynamic>{};
-    final problems = [
-      ...food.problems,
-      ...nutrientProblems(food.nutrients),
-      if (food.name.trim().isEmpty) 'has no name',
-    ];
-    if (edit['exclude'] case final String reason) {
-      leftOut[food.code] = reason;
-      continue;
+  for (final food in foods) {
+    final name = _tidy(food.name);
+    final id = locked[(food.source, food.code)] ?? ++nextId;
+    if (!locked.containsKey((food.source, food.code))) {
+      added.add('$id ${food.source} ${food.code}');
     }
-    if (problems.isNotEmpty && edit['include'] == null) {
-      leftOut[food.code] = problems.join('; ');
-      continue;
-    }
-
-    final name = _tidy(edit['name'] as String? ?? food.name);
-    final id = locked[(source, food.code)] ?? ++nextId;
-    if (!locked.containsKey((source, food.code))) {
-      added.add('$id $source ${food.code}');
-    }
-    final portion = food.portion;
+    final usual = food.portions.firstOrNull;
     rows.add({
       'food_id': id,
-      'source': source,
+      'source': food.source,
       'source_code': food.code,
       'name': name,
       'state': food.state,
@@ -119,34 +94,27 @@ CatalogBuild buildCatalog({
         key: _round(value),
       // Upstream's detail screen takes the default serving from these; the
       // meal resolver reads `portions`.
-      if (portion != null) ...{
-        'serving_size': portion.label,
-        'serving_gram_weight': portion.grams,
+      if (usual != null) ...{
+        'serving_size': usual.label,
+        'serving_gram_weight': usual.grams,
       },
-      'aliases': [
-        ...?(edit['aliases'] as List<dynamic>?)?.cast<String>(),
-        ...searchAliases(name, searchWords),
-      ],
+      'aliases': [...food.aliases, ...searchAliases(name, searchWords)],
       'portions': [
-        if (portion != null)
+        for (final portion in food.portions)
           {'label': portion.label, 'gram_weight': portion.grams},
       ],
     });
   }
 
-  return CatalogBuild(
-    {
-      'format': catalogFormat,
-      'version': release['version'],
-      'source': {
-        for (final key in catalogSourceFields) key: release[key],
-        'url': release['url'],
-      },
-      'foods': rows,
+  return CatalogBuild({
+    'format': catalogFormat,
+    'version': release['version'],
+    'source': {
+      for (final key in catalogSourceFields) key: release[key],
+      'url': release['url'],
     },
-    added.isEmpty ? lock : '${lock.trimRight()}\n${added.join('\n')}\n',
-    leftOut,
-  );
+    'foods': rows,
+  }, added.isEmpty ? lock : '${lock.trimRight()}\n${added.join('\n')}\n');
 }
 
 /// The other ways to write [name], from the groups in [searchWords].
