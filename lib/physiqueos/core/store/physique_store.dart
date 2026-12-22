@@ -1,5 +1,6 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
@@ -44,6 +45,14 @@ class PhysiqueStore {
   Box<String>? _profile;
   String? _openSuffix;
   bool _stale = false;
+  final _replaced = ValueNotifier(0);
+
+  /// Notifies after the active profile's data was cleared or restored from a
+  /// backup, for anything that keeps some of it in memory. A profile switch is
+  /// announced by upstream's [HiveDBProvider].
+  Listenable get replaced => _replaced;
+
+  void announceReplaced() => _replaced.value++;
 
   /// [activeBoxSuffix] returns the box suffix of the profile that is active
   /// at the moment it is called (upstream keeps the suffix private).
@@ -94,6 +103,7 @@ class PhysiqueStore {
       final boxes = await _openBoxes();
       await boxes.profile.clear();
     });
+    announceReplaced();
   }
 
   /// Deletes the PhysiqueOS box of a profile that is being deleted.

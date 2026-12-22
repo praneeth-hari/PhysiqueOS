@@ -31,6 +31,9 @@ class OfflineCatalog {
   final Map<String, String> source;
   final List<SpFoodDTO> foods;
   final Map<int, List<String>> aliases;
+
+  /// Food id → has dairy, for the foods that say.
+  final Map<int, bool> dairy;
   final Map<int, List<MealPortionEntity>> portions;
 
   const OfflineCatalog({
@@ -38,6 +41,7 @@ class OfflineCatalog {
     this.source = const {},
     required this.foods,
     required this.aliases,
+    this.dairy = const {},
     required this.portions,
   });
 
@@ -61,6 +65,7 @@ class OfflineCatalog {
     final foods = <SpFoodDTO>[];
     final aliases = <int, List<String>>{};
     final portions = <int, List<MealPortionEntity>>{};
+    final dairy = <int, bool>{};
     for (final row in (json['foods'] as List<dynamic>? ?? const [])) {
       final map = row as Map<String, dynamic>;
       final food = SpFoodDTO.fromJson(map);
@@ -72,6 +77,7 @@ class OfflineCatalog {
         throw FormatException('duplicate catalog food id: $id');
       }
       foods.add(food);
+      if (map['dairy'] case final bool hasDairy) dairy[id] = hasDairy;
       aliases[id] = [
         for (final alias in (map['aliases'] as List<dynamic>? ?? const []))
           alias as String,
@@ -94,6 +100,7 @@ class OfflineCatalog {
       },
       foods: foods,
       aliases: aliases,
+      dairy: dairy,
       portions: portions,
     );
   }

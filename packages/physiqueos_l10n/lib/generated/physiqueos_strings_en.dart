@@ -289,4 +289,83 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   @override
   String get targetsDayError =>
       'The day could not be changed. Please try again.';
+
+  @override
+  String get dietTitle => 'Diet';
+
+  @override
+  String get dietTileSubtitle => 'Mark or hide foods with dairy';
+
+  @override
+  String get dietAvoidDairy => 'I avoid dairy';
+
+  @override
+  String get dietAvoidDairyHelp =>
+      'Foods show whether they have dairy, as far as the app knows.';
+
+  @override
+  String get dietHideDairy => 'Hide foods with dairy';
+
+  @override
+  String get dietHideDairyHelp => 'Leaves them out when you add food.';
+
+  @override
+  String get dietHideDairyChip => 'Hide dairy';
+
+  @override
+  String get dietHiddenNote =>
+      'Foods with dairy are hidden. Foods with no information still show.';
+
+  @override
+  String get dietNoGuarantee =>
+      'This is a help, not a guarantee. The information can be missing or wrong. If you have an allergy, always read the label.';
+
+  @override
+  String get dietHowTitle => 'Where it comes from';
+
+  @override
+  String get dietHow =>
+      'Your own answer comes first. After that the app uses the food catalog, Open Food Facts, and the words in the food\'s name. When you open a packaged product, the app asks Open Food Facts about its ingredients.';
+
+  @override
+  String get dietContains => 'Contains dairy';
+
+  @override
+  String get dietMayContain => 'May contain dairy';
+
+  @override
+  String get dietLikelyFree => 'Probably no dairy';
+
+  @override
+  String get dietUnknown => 'Dairy: not known';
+
+  @override
+  String get dietFromUser => 'Your own answer';
+
+  @override
+  String get dietFromCatalog => 'From the food catalog';
+
+  @override
+  String get dietFromOff => 'From Open Food Facts';
+
+  @override
+  String get dietFromName => 'From the food\'s name';
+
+  @override
+  String get dietFromNone => 'The app has no information about this food.';
+
+  @override
+  String get dietCorrect => 'Is this wrong?';
+
+  @override
+  String get dietCorrectContains => 'Has dairy';
+
+  @override
+  String get dietCorrectFree => 'No dairy';
+
+  @override
+  String get dietCorrectAuto => 'Let the app decide';
+
+  @override
+  String get physiqueSaveError => 'That could not be saved. Please try again.';
 }

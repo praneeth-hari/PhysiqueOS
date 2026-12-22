@@ -27,6 +27,7 @@ import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_title_expanded.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/off_disclaimer.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/diet/presentation/diet_widgets.dart';
 
 class MealDetailScreen extends StatefulWidget {
   const MealDetailScreen({super.key});
@@ -494,6 +495,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     servingUnit: meal.servingUnit,
                     showMicronutrients: _showMicronutrients,
                   ),
+                  DietDetailCard(meal: meal), // PhysiqueOS seam: S7
                   const SizedBox(height: 32.0),
                   MealInfoButton(
                     url: meal.url,

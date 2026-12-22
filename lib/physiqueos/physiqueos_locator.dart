@@ -1,5 +1,7 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/repository/profile_repository.dart';
@@ -21,6 +23,9 @@ import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart'
 import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
+import 'package:opennutritracker/physiqueos/features/diet/data/diet_repository.dart';
+import 'package:opennutritracker/physiqueos/features/diet/data/off_dairy_data_source.dart';
+import 'package:opennutritracker/physiqueos/features/diet/domain/diet_service.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/catalog_attribution.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
@@ -60,11 +65,16 @@ Future<void> registerPhysiqueOS(
       locator(),
     ),
   );
+  locator.registerLazySingleton<DietRepository>(
+    () => DietRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<DietService>(() => _dietService(locator));
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
       FastingBackupContributor(locator()),
       TargetsBackupContributor(locator<TargetRepository>()),
+      locator<DietRepository>().backup,
     ]),
   );
 
@@ -127,6 +137,29 @@ Future<void> registerPhysiqueOS(
     TargetDayCapture(locator<TargetService>(), locator<HiveDBProvider>())
       ..start(),
   );
+}
+
+/// Created by the first widget that needs it. Its callbacks run in this zone:
+/// upstream announces a switch while it holds its lock, which is reentrant by
+/// zone, and the read must wait for the switch to end.
+DietService _dietService(GetIt locator) {
+  final service = DietService(
+    locator<DietRepository>(),
+    OffDairyDataSource(),
+    () async => switch (locator<SpFoodDataSource>()) {
+      final OfflineCatalogFoodDataSource source => (await source.catalog).dairy,
+      _ => const <int, bool>{},
+    },
+  );
+  final zone = Zone.root;
+  locator<HiveDBProvider>().addListener(
+    zone.bindCallbackGuarded(service.onProfileChanged),
+  );
+  locator<PhysiqueStore>().replaced.addListener(
+    zone.bindCallbackGuarded(service.reload),
+  );
+  zone.runGuarded(() => unawaited(service.reload()));
+  return service;
 }
 
 /// A failure does not stop the app: the next start records a later date,
