@@ -329,6 +329,6 @@ void main() {
         guarded++;
       }
     }
-    expect(guarded, 8);
+    expect(guarded, 12);
   });
 }
