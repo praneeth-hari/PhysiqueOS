@@ -47,6 +47,7 @@ import 'package:opennutritracker/physiqueos/features/targets/domain/target_servi
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
 
@@ -96,6 +97,9 @@ Future<void> registerPhysiqueOS(
       locator(),
       locator(),
     ),
+  );
+  locator.registerLazySingleton<ExerciseLibraryLoader>(
+    ExerciseLibraryLoader.new,
   );
   locator.registerLazySingleton<WorkoutRepository>(
     () => WorkoutRepository(locator<PhysiqueStore>()),

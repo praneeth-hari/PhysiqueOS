@@ -156,6 +156,7 @@ flutter:
     - assets/demo/meals/
     # PhysiqueOS seam: B7 — bundled offline food catalog (plan AD-6).
     - assets/physiqueos/catalog/indian_food_catalog.json
+    - assets/physiqueos/exercises/
 
   fonts:
     - family: CustomIcons
