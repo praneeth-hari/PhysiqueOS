@@ -23,6 +23,7 @@ import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
+import 'package:opennutritracker/physiqueos/core/store/json_records.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
@@ -104,6 +105,11 @@ GetIt _upstreamLocator({HiveDBProvider? hive}) => GetIt.asNewInstance()
   ..registerLazySingleton<FastingDataSource>(_Fasting.new)
   ..registerLazySingleton<TipStore>(_UpstreamTipStore.new);
 
+Object _nameOf(BackupContributor contributor) => switch (contributor) {
+  RecordsBackupContributor(:final fileName) => fileName,
+  _ => contributor.runtimeType,
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -130,10 +136,11 @@ void main() {
     await registerPhysiqueOS(locator, supabaseConfigured: false);
 
     expect(locator.isRegistered<PhysiqueStore>(), isTrue);
-    expect(locator<BackupContributors>().all.map((c) => c.runtimeType), [
+    expect(locator<BackupContributors>().all.map(_nameOf), [
       WaterIntakeBackupContributor,
       FastingBackupContributor,
       TargetsBackupContributor,
+      'physiqueos/diet.json',
     ]);
     // Both deletion usecases are replaced; resolving them would need the
     // whole upstream graph, so check the registration was swapped instead.
