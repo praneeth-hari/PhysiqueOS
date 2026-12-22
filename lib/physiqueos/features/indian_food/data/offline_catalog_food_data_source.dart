@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
@@ -25,12 +26,16 @@ const offlineCatalogMaxId = 919999999;
 /// aliases and household portions the DTO has no field for.
 class OfflineCatalog {
   final String version;
+
+  /// Where the foods come from: name, release, attribution, licence…
+  final Map<String, String> source;
   final List<SpFoodDTO> foods;
   final Map<int, List<String>> aliases;
   final Map<int, List<MealPortionEntity>> portions;
 
   const OfflineCatalog({
     required this.version,
+    this.source = const {},
     required this.foods,
     required this.aliases,
     required this.portions,
@@ -82,6 +87,11 @@ class OfflineCatalog {
     }
     return OfflineCatalog(
       version: '${json['version']}',
+      source: {
+        for (final MapEntry(:key, :value)
+            in (json['source'] as Map<String, dynamic>? ?? const {}).entries)
+          if (value is String) key: value,
+      },
       foods: foods,
       aliases: aliases,
       portions: portions,
@@ -120,7 +130,7 @@ class OfflineCatalogFoodDataSource implements SpFoodDataSource {
   }
 
   /// Foods whose name or an alias contains every word of [searchString],
-  /// best first: names starting with the query, then shorter names. At most
+  /// best first (see [_rank]), then shorter names. At most
   /// [SPConst.maxNumberOfItems], as upstream's backend search returns.
   /// [forResolution] is accepted for the interface; every catalog row has
   /// the same standing for the resolver.
@@ -134,29 +144,36 @@ class OfflineCatalogFoodDataSource implements SpFoodDataSource {
     if (words.isEmpty) return const [];
     final source = await catalog;
 
-    final matches = <(SpFoodDTO, String)>[];
+    final matches = <(SpFoodDTO, int)>[];
     for (final food in source.foods) {
-      final texts = [
-        _normalize(food.name ?? ''),
-        for (final alias in source.aliases[food.foodId] ?? const <String>[])
-          _normalize(alias),
+      final ranks = [
+        for (final text in [food.name ?? '', ...?source.aliases[food.foodId]])
+          ?_rank(text, query, words),
       ];
-      for (final text in texts) {
-        if (words.every(text.contains)) {
-          matches.add((food, text));
-          break;
-        }
-      }
+      if (ranks.isNotEmpty) matches.add((food, ranks.min));
     }
     matches.sort((a, b) {
-      final aPrefix = a.$2.startsWith(query) ? 0 : 1;
-      final bPrefix = b.$2.startsWith(query) ? 0 : 1;
-      if (aPrefix != bPrefix) return aPrefix - bPrefix;
-      return a.$2.length.compareTo(b.$2.length);
+      final byRank = a.$2 - b.$2;
+      if (byRank != 0) return byRank;
+      return (a.$1.name ?? '').length.compareTo((b.$1.name ?? '').length);
     });
     return [
       for (final match in matches.take(SPConst.maxNumberOfItems)) match.$1,
     ];
+  }
+
+  /// How well [text] matches, lower is better, or null when it lacks a word.
+  /// Whole words come before parts of words, so "dal" finds "Dal makhani"
+  /// before "Dalma"; and one of a food's own names, as in "Chapati/Roti",
+  /// comes before a longer name that contains it.
+  static int? _rank(String text, String query, List<String> words) {
+    final normalized = _normalize(text);
+    if (!words.every(normalized.contains)) return null;
+    if (text.split(RegExp('[/(),]')).map(_normalize).contains(query)) return 0;
+    if ('$normalized '.startsWith('$query ')) return 1;
+    if (' $normalized '.contains(' $query ')) return 2;
+    if (normalized.startsWith(query)) return 3;
+    return 4;
   }
 
   /// Catalog names are already English; there is nothing to translate.
