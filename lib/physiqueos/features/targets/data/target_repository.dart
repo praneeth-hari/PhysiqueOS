@@ -7,11 +7,13 @@ import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/target_snapshot.dart';
 
-/// Keeps the active profile's [TargetProfile], and the installation's cut-over
-/// date, as JSON in [PhysiqueStore].
+/// Keeps the active profile's [TargetProfile] and [TargetSnapshot]s, and the
+/// installation's cut-over date, as JSON in [PhysiqueStore].
 class TargetRepository {
   static const _profileKey = 'targetProfile';
+  static const _snapshotPrefix = 'targetSnapshot:';
   static const _cutOverKey = 'targetsCutOverDay';
 
   static final _log = Logger('TargetRepository');
@@ -55,6 +57,33 @@ class TargetRepository {
     }, startedOn: startedOn);
     return saved ?? false;
   }
+
+  /// The active profile's snapshot of the day whose row has the key [dayKey],
+  /// or null if it has none that can be read.
+  Future<TargetSnapshot?> getSnapshot(String dayKey) =>
+      _store.run<TargetSnapshot?>((boxes) async {
+        final stored = boxes.profile.get('$_snapshotPrefix$dayKey');
+        if (stored == null) return null;
+        try {
+          return TargetSnapshot.fromJson(
+            jsonDecode(stored) as Map<String, dynamic>,
+          );
+        } on Object catch (e, stack) {
+          _log.warning('Could not read the snapshot of $dayKey', e, stack);
+          return null;
+        }
+      });
+
+  Future<void> saveSnapshot(String dayKey, TargetSnapshot snapshot) =>
+      _store.run(
+        (boxes) => boxes.profile.put(
+          '$_snapshotPrefix$dayKey',
+          jsonEncode(snapshot.toJson()),
+        ),
+      );
+
+  Future<void> deleteSnapshot(String dayKey) =>
+      _store.run((boxes) => boxes.profile.delete('$_snapshotPrefix$dayKey'));
 
   /// Records today as the cut-over date unless one is stored already. One
   /// date for the installation: days before it are never given a snapshot,

@@ -68,9 +68,14 @@ Replaced so far:
 | `DeleteAllUserDataUsecase` | `PhysiqueDeleteAllUserDataUsecase` (also clears the active profile's PhysiqueOS box) | always |
 | `DeleteProfileUsecase` | `PhysiqueDeleteProfileUsecase` (also deletes that profile's PhysiqueOS box) | always |
 | `TipStore` | `NoopTipStore` (store never available; Play Billing never started) | always (M1) |
+| `GetKcalGoalUsecase` | `PhysiqueGetKcalGoalUsecase` | always (M3); calls upstream's while the profile has no targets of its own |
+| `GetMacroGoalUsecase` | `PhysiqueGetMacroGoalUsecase` | as above |
+| `AddTrackedDayUsecase` | `PhysiqueAddTrackedDayUsecase` | as above |
 
-The remaining replacements in plan AD-3 (the goal and tracked-day usecases)
-land in M3.
+The goal use cases must also be checked at every upstream sync for new code
+that writes a day's goals without them.
+`test/physiqueos/features/targets/upstream_goal_baseline_test.dart` runs the
+same tests against upstream's use cases and PhysiqueOS's with targets off.
 
 ## S6: backup contributors
 
