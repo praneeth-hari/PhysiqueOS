@@ -22,6 +22,7 @@
 //        ... --skip-generated   everything except the generated-files check
 //
 // Pure Dart (no Flutter imports), so `dart run` can execute it.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:get_it/get_it.dart';
@@ -550,25 +551,47 @@ Future<List<String>> checkDiReleaseMode({bool requireAssertsOff = true}) async {
 
 // ------------------------------------------------------ ignored own files
 
+const _exercisePack = 'assets/physiqueos/exercises/';
+
+Future<List<String>> _lsFiles(List<String> args) async {
+  final result = await Process.run('git', ['ls-files', ...args]);
+  if (result.exitCode != 0) {
+    throw StateError('git ls-files failed: ${result.stderr}');
+  }
+  return const LineSplitter().convert(result.stdout as String);
+}
+
 /// A PhysiqueOS file that `.gitignore` matches is silently left out of every
 /// commit (upstream ignores `*.lock`, for one), so CI would run without it.
-Future<List<String>> checkNothingOwnedIsIgnored() async {
-  final result = await Process.run('git', [
-    'ls-files',
-    '--others',
-    '--ignored',
-    '--exclude-standard',
-    '--',
-    ...ownedPrefixes,
-  ]);
-  if (result.exitCode != 0) return ['git ls-files failed: ${result.stderr}'];
-  final ignored = (result.stdout as String).trim();
-  return [
-    if (ignored.isNotEmpty)
-      'PhysiqueOS files are git-ignored and would not be committed: '
-          '${ignored.split('\n').join(', ')}',
-  ];
-}
+Future<List<String>> checkNothingOwnedIsIgnored() async => [
+  ...checkIgnoredFiles(
+    await _lsFiles([
+      '--others',
+      '--ignored',
+      '--exclude-standard',
+      '--',
+      ...ownedPrefixes,
+    ]),
+  ),
+  ...checkExercisePack(await _lsFiles(['--cached', '--', _exercisePack])),
+];
+
+/// The exercise pack is meant to be ignored.
+List<String> checkIgnoredFiles(List<String> ignored) => [
+  if (ignored.where((path) => !path.startsWith(_exercisePack)).toList()
+      case final files when files.isNotEmpty)
+    'PhysiqueOS files are git-ignored and would not be committed: '
+        '${files.join(', ')}',
+];
+
+/// RepDB's licence forbids publishing its files, and this repository is public.
+List<String> checkExercisePack(List<String> tracked) => [
+  for (final path in tracked)
+    if (!RegExp(
+      r'^(\.gitignore|README\.md|own-[a-z0-9-]+\.webp)$',
+    ).hasMatch(path.substring(_exercisePack.length)))
+      '$path must not be committed (docs/physiqueos/WORKOUTS.md)',
+];
 
 // ------------------------------------------------------- catalog ID lock
 
