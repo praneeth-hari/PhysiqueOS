@@ -97,6 +97,27 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get recompositionChoose => 'Choose this goal';
 
   @override
+  String get splashHi => 'Hi!';
+
+  @override
+  String splashHiName(String name) {
+    return 'Hi $name!';
+  }
+
+  @override
+  String get splashReady => 'Ready to train?';
+
+  @override
+  String creditDeveloper(String name) {
+    return 'Developed by $name';
+  }
+
+  @override
+  String creditUpstream(String name) {
+    return 'Based on $name, a free and open-source app';
+  }
+
+  @override
   String get settingsAppSounds => 'App sounds';
 
   @override
@@ -809,11 +830,28 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   }
 
   @override
-  String get gymPlans => 'Ready-made plans';
+  String get gymSplits => 'Workout splits';
 
   @override
-  String get gymPlansHelp =>
-      'Examples to start from. Adding one makes ordinary routines, which you can change or delete.';
+  String get gymLevelBeginner => 'Beginner';
+
+  @override
+  String get gymLevelIntermediate => 'Intermediate';
+
+  @override
+  String get gymLevelAdvanced => 'Advanced';
+
+  @override
+  String gymPlanDays(int count) {
+    return '$count days a week';
+  }
+
+  @override
+  String get gymPlanRunning =>
+      'Finish the running workout before you start another.';
+
+  @override
+  String get gymPlanAddHelp => 'Then you can change the exercises to suit you.';
 
   @override
   String get gymPlanAdd => 'Add to my routines';
@@ -826,25 +864,43 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get gymPlanFullBodyHelp =>
-      'Two workouts to take in turn, 2 or 3 days a week. Good to begin with.';
+      'New to the gym, or training for less than about 6 months. You train the whole body each time and learn the main lifts.';
+
+  @override
+  String get gymPlanFullBodyWeek =>
+      'For example: Monday A, Wednesday B, Friday A. Start the next week with B.';
 
   @override
   String get gymPlanUpperLower => 'Upper and lower body';
 
   @override
-  String get gymPlanUpperLowerHelp => 'Four workouts, 4 days a week.';
+  String get gymPlanUpperLowerHelp =>
+      'Training regularly for about 6 months to 2 years. Each muscle gets more work, twice a week.';
+
+  @override
+  String get gymPlanUpperLowerWeek =>
+      'For example: Monday upper A, Tuesday lower A, Thursday upper B, Friday lower B.';
 
   @override
   String get gymPlanPushPullLegs => 'Push, pull, legs';
 
   @override
-  String get gymPlanPushPullLegsHelp => 'Three workouts, 3 to 6 days a week.';
+  String get gymPlanPushPullLegsHelp =>
+      'Training regularly for 2 years or more, and used to hard training. Fewer days are fine too: just do the next workout in turn.';
+
+  @override
+  String get gymPlanPushPullLegsWeek =>
+      'For example: Monday to Saturday in the order below. Rest on Sunday.';
 
   @override
   String get gymPlanNoEquipment => 'At home, no equipment';
 
   @override
-  String get gymPlanNoEquipmentHelp => 'One workout, 3 days a week.';
+  String get gymPlanNoEquipmentHelp => 'One workout with your own body weight.';
+
+  @override
+  String get gymPlanNoEquipmentWeek =>
+      'For example: Monday, Wednesday and Friday.';
 
   @override
   String get gymPlanDayFullBodyA => 'Full body A';
@@ -865,13 +921,22 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get gymPlanDayLowerB => 'Lower body B';
 
   @override
-  String get gymPlanDayPush => 'Push';
+  String get gymPlanDayPush => 'Push A';
 
   @override
-  String get gymPlanDayPull => 'Pull';
+  String get gymPlanDayPull => 'Pull A';
 
   @override
-  String get gymPlanDayLegs => 'Legs';
+  String get gymPlanDayLegs => 'Legs A';
+
+  @override
+  String get gymPlanDayPushB => 'Push B';
+
+  @override
+  String get gymPlanDayPullB => 'Pull B';
+
+  @override
+  String get gymPlanDayLegsB => 'Legs B';
 
   @override
   String get gymPlanDayHome => 'At home';

@@ -3,7 +3,15 @@
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 
-enum WorkoutPlan { fullBody, upperLower, pushPullLegs, noEquipment }
+enum WorkoutPlan {
+  fullBody,
+  upperLower,
+  pushPullLegs,
+  noEquipment;
+
+  /// For beginners, intermediates and advanced lifters, in this order.
+  static const splits = [fullBody, upperLower, pushPullLegs];
+}
 
 enum PlanDay {
   fullBodyA(WorkoutPlan.fullBody, [
@@ -70,6 +78,28 @@ enum PlanDay {
     ('leg-press', 3, 10),
     ('leg-curl', 3, 12),
     ('calf-raise', 4, 12),
+  ]),
+  pushB(WorkoutPlan.pushPullLegs, [
+    ('incline-bench-press', 4, 8),
+    ('chest-press-machine', 3, 10),
+    ('cable-fly', 3, 12),
+    ('lateral-raise', 4, 15),
+    ('overhead-triceps-extension', 3, 12),
+  ]),
+  pullB(WorkoutPlan.pushPullLegs, [
+    ('pull-up', 4, 8),
+    ('dumbbell-row', 3, 10),
+    ('rear-delt-fly', 3, 15),
+    ('shrug', 3, 12),
+    ('hammer-curl', 3, 12),
+  ]),
+  legsB(WorkoutPlan.pushPullLegs, [
+    ('deadlift', 3, 5),
+    ('front-squat', 3, 8),
+    ('bulgarian-split-squat', 3, 10),
+    ('leg-extension', 3, 12),
+    ('leg-curl', 3, 12),
+    ('hanging-leg-raise', 3, 12),
   ]),
   home(WorkoutPlan.noEquipment, [
     ('bodyweight-squat', 3, 15),

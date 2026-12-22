@@ -13,6 +13,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dar
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_plan.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -191,15 +192,26 @@ void main() {
       expect(find.byType(ExerciseHistoryScreen), findsOneWidget);
     });
 
+    Future<void> addPlan(WidgetTester tester, String plan) async {
+      await tester.scrollUntilVisible(
+        find.bySemanticsIdentifier('plan-add-$plan'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tapId('plan-add-$plan');
+    }
+
     testWidgets('a plan becomes routines, once', (tester) async {
       Future<List<Routine>> routines() async =>
           (await tester.runAsync(workouts.getRoutines))!;
       await show(tester);
-      await tester.tapId('gym-plans');
-      await tester.tapId('plan-add-pushPullLegs');
-      expect((await routines()).map((r) => r.name), ['Legs', 'Pull', 'Push']);
+      await tester.tapId('gym-split-pushPullLegs');
+      await addPlan(tester, 'pushPullLegs');
+      expect((await routines()).map((r) => r.name), [
+        for (final day in ['Legs', 'Pull', 'Push']) ...['$day A', '$day B'],
+      ]);
       expect(find.text(_l10n.gymPlanAdded), findsOneWidget);
-      final push = (await routines()).last;
+      final push = (await routines()).firstWhere((r) => r.name == 'Push A');
       expect(push.exercises.first.exercise.id, 'bench-press');
       expect(push.exercises.first.sets.map((s) => s.count), [6, 6, 6, 6]);
       expect(push.exercises.first.sets.any((s) => s.isDone), isFalse);
@@ -213,9 +225,58 @@ void main() {
       });
       await tester.pageBack();
       await settleStorage(tester);
-      await tester.tapId('gym-plans');
-      await tester.tapId('plan-add-pushPullLegs');
-      expect((await routines()).map((r) => r.name), ['Legs', 'Mine', 'Pull']);
+      await tester.tapId('gym-split-pushPullLegs');
+      await addPlan(tester, 'pushPullLegs');
+      expect(
+        (await routines()).map((r) => r.name),
+        unorderedEquals([
+          'Legs A',
+          'Legs B',
+          'Mine',
+          'Pull A',
+          'Pull B',
+          'Push B',
+        ]),
+      );
+    });
+
+    testWidgets('the Gym tab offers a split for each level', (tester) async {
+      await show(tester);
+      for (final (plan, level, about) in [
+        ('fullBody', 'Beginner', 'Full body · 3 days a week'),
+        ('upperLower', 'Intermediate', 'Upper and lower body · 4 days a week'),
+        ('pushPullLegs', 'Advanced', 'Push, pull, legs · 6 days a week'),
+      ]) {
+        final split = find.bySemanticsIdentifier('gym-split-$plan');
+        for (final text in [level, about]) {
+          expect(
+            find.descendant(of: split, matching: find.text(text)),
+            findsOneWidget,
+          );
+        }
+      }
+    });
+
+    testWidgets('a workout of a plan starts with one tap', (tester) async {
+      await show(tester);
+      await tester.tapId('gym-split-fullBody');
+      expect(find.text(_l10n.gymPlanRunning), findsNothing);
+      await tester.tapId('plan-start-fullBodyA');
+      await settleStorage(tester);
+      expect(find.byType(WorkoutScreen), findsOneWidget);
+      final [session] = (await tester.runAsync(workouts.getSessions))!;
+      expect(session.name, 'Full body A');
+      expect(session.isFinished, isFalse);
+      expect(session.exercises.first.exercise.id, 'back-squat');
+      expect(session.exercises.first.sets.map((s) => s.count), [8, 8, 8]);
+      // It did not become a routine.
+      expect(await tester.runAsync(workouts.getRoutines), isEmpty);
+
+      // Only one workout runs at a time.
+      await tester.pageBack();
+      await settleStorage(tester);
+      expect(find.text(_l10n.gymPlanRunning), findsOneWidget);
+      expect(find.bySemanticsIdentifier('plan-start-fullBodyB'), findsNothing);
     });
 
     testWidgets('without the library the built-in exercises work', (
@@ -247,7 +308,7 @@ void main() {
       }
 
       await show(tester, size: const Size(320, 640), textScale: 2);
-      await scrollTo('gym-plans');
+      await scrollTo('gym-split-fullBody');
       await scrollTo('plan-fullBody-fullBodyA');
       await tester.pageBack();
       await settleStorage(tester);

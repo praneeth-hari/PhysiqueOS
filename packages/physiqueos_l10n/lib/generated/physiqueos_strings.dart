@@ -229,6 +229,36 @@ abstract class PhysiqueStrings {
   /// **'Choose this goal'**
   String get recompositionChoose;
 
+  /// No description provided for @splashHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi!'**
+  String get splashHi;
+
+  /// No description provided for @splashHiName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}!'**
+  String splashHiName(String name);
+
+  /// No description provided for @splashReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to train?'**
+  String get splashReady;
+
+  /// No description provided for @creditDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed by {name}'**
+  String creditDeveloper(String name);
+
+  /// No description provided for @creditUpstream.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {name}, a free and open-source app'**
+  String creditUpstream(String name);
+
   /// No description provided for @settingsAppSounds.
   ///
   /// In en, this message translates to:
@@ -1483,17 +1513,47 @@ abstract class PhysiqueStrings {
   /// **'Pictures of {name}. Tap to pause or play.'**
   String gymPictureOf(String name);
 
-  /// No description provided for @gymPlans.
+  /// No description provided for @gymSplits.
   ///
   /// In en, this message translates to:
-  /// **'Ready-made plans'**
-  String get gymPlans;
+  /// **'Workout splits'**
+  String get gymSplits;
 
-  /// No description provided for @gymPlansHelp.
+  /// No description provided for @gymLevelBeginner.
   ///
   /// In en, this message translates to:
-  /// **'Examples to start from. Adding one makes ordinary routines, which you can change or delete.'**
-  String get gymPlansHelp;
+  /// **'Beginner'**
+  String get gymLevelBeginner;
+
+  /// No description provided for @gymLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get gymLevelIntermediate;
+
+  /// No description provided for @gymLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get gymLevelAdvanced;
+
+  /// No description provided for @gymPlanDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days a week'**
+  String gymPlanDays(int count);
+
+  /// No description provided for @gymPlanRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the running workout before you start another.'**
+  String get gymPlanRunning;
+
+  /// No description provided for @gymPlanAddHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Then you can change the exercises to suit you.'**
+  String get gymPlanAddHelp;
 
   /// No description provided for @gymPlanAdd.
   ///
@@ -1516,8 +1576,14 @@ abstract class PhysiqueStrings {
   /// No description provided for @gymPlanFullBodyHelp.
   ///
   /// In en, this message translates to:
-  /// **'Two workouts to take in turn, 2 or 3 days a week. Good to begin with.'**
+  /// **'New to the gym, or training for less than about 6 months. You train the whole body each time and learn the main lifts.'**
   String get gymPlanFullBodyHelp;
+
+  /// No description provided for @gymPlanFullBodyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Monday A, Wednesday B, Friday A. Start the next week with B.'**
+  String get gymPlanFullBodyWeek;
 
   /// No description provided for @gymPlanUpperLower.
   ///
@@ -1528,8 +1594,14 @@ abstract class PhysiqueStrings {
   /// No description provided for @gymPlanUpperLowerHelp.
   ///
   /// In en, this message translates to:
-  /// **'Four workouts, 4 days a week.'**
+  /// **'Training regularly for about 6 months to 2 years. Each muscle gets more work, twice a week.'**
   String get gymPlanUpperLowerHelp;
+
+  /// No description provided for @gymPlanUpperLowerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Monday upper A, Tuesday lower A, Thursday upper B, Friday lower B.'**
+  String get gymPlanUpperLowerWeek;
 
   /// No description provided for @gymPlanPushPullLegs.
   ///
@@ -1540,8 +1612,14 @@ abstract class PhysiqueStrings {
   /// No description provided for @gymPlanPushPullLegsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Three workouts, 3 to 6 days a week.'**
+  /// **'Training regularly for 2 years or more, and used to hard training. Fewer days are fine too: just do the next workout in turn.'**
   String get gymPlanPushPullLegsHelp;
+
+  /// No description provided for @gymPlanPushPullLegsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Monday to Saturday in the order below. Rest on Sunday.'**
+  String get gymPlanPushPullLegsWeek;
 
   /// No description provided for @gymPlanNoEquipment.
   ///
@@ -1552,8 +1630,14 @@ abstract class PhysiqueStrings {
   /// No description provided for @gymPlanNoEquipmentHelp.
   ///
   /// In en, this message translates to:
-  /// **'One workout, 3 days a week.'**
+  /// **'One workout with your own body weight.'**
   String get gymPlanNoEquipmentHelp;
+
+  /// No description provided for @gymPlanNoEquipmentWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Monday, Wednesday and Friday.'**
+  String get gymPlanNoEquipmentWeek;
 
   /// No description provided for @gymPlanDayFullBodyA.
   ///
@@ -1594,20 +1678,38 @@ abstract class PhysiqueStrings {
   /// No description provided for @gymPlanDayPush.
   ///
   /// In en, this message translates to:
-  /// **'Push'**
+  /// **'Push A'**
   String get gymPlanDayPush;
 
   /// No description provided for @gymPlanDayPull.
   ///
   /// In en, this message translates to:
-  /// **'Pull'**
+  /// **'Pull A'**
   String get gymPlanDayPull;
 
   /// No description provided for @gymPlanDayLegs.
   ///
   /// In en, this message translates to:
-  /// **'Legs'**
+  /// **'Legs A'**
   String get gymPlanDayLegs;
+
+  /// No description provided for @gymPlanDayPushB.
+  ///
+  /// In en, this message translates to:
+  /// **'Push B'**
+  String get gymPlanDayPushB;
+
+  /// No description provided for @gymPlanDayPullB.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull B'**
+  String get gymPlanDayPullB;
+
+  /// No description provided for @gymPlanDayLegsB.
+  ///
+  /// In en, this message translates to:
+  /// **'Legs B'**
+  String get gymPlanDayLegsB;
 
   /// No description provided for @gymPlanDayHome.
   ///
