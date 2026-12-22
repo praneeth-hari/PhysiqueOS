@@ -88,6 +88,17 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
   });
 
+  testWidgets('a permission taken back later says so too', (tester) async {
+    await show(tester);
+    await tester.tap(find.byType(Switch));
+    await settleStorage(tester);
+    expect(find.text(_l10n.stepsPhoneHelp), findsOneWidget);
+    h.phone.allowed = false;
+    await tester.runAsync(h.service.refresh);
+    await settleStorage(tester);
+    expect(find.text(_l10n.stepsPhoneDenied), findsOneWidget);
+  });
+
   testWidgets('no phone counter, no switch; Health Connect only where it is '
       'declared', (tester) async {
     final harness = StepHarness(healthConnect: true)..phone.supported = false;

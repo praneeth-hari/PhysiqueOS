@@ -54,6 +54,7 @@ import 'package:opennutritracker/features/settings/presentation/widgets/accent_c
 import 'package:opennutritracker/features/settings/presentation/widgets/health_sync_screen.dart';
 import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/config/crash_reporting_config.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -148,7 +149,11 @@ Future<void> _bootstrapApp() async {
 
   // If the user has accepted anonymous data collection, run the app with
   // sentry enabled, else run without it
-  if (kReleaseMode && hasAcceptedAnonymousData) {
+  // PhysiqueOS seam: S11 — Sentry throws on a placeholder address and the app
+  // would never start.
+  if (kReleaseMode &&
+      hasAcceptedAnonymousData &&
+      isCrashReportingConfigured(Env.sentryDns)) {
     log.info('Starting App with Sentry enabled ...');
     _runAppWithSentryReporting(
       isUserInitialized,

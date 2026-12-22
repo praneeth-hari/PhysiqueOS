@@ -115,6 +115,20 @@ class TargetRepository {
         );
       });
 
+  /// Every day the active profile gave a type, by day key.
+  Future<Map<String, TargetDayType>> getDayMarks() async =>
+      await _store.run((boxes) async {
+        final marks = <String, TargetDayType>{};
+        for (final key in boxes.profile.keys.cast<String>()) {
+          if (!key.startsWith(_markPrefix)) continue;
+          final dayKey = key.substring(_markPrefix.length);
+          final type = await getDayMark(dayKey);
+          if (type != null) marks[dayKey] = type;
+        }
+        return marks;
+      }) ??
+      const {};
+
   Future<void> saveDayMark(String dayKey, TargetDayType type) => _store.run(
     (boxes) => boxes.profile.put('$_markPrefix$dayKey', type.name),
   );

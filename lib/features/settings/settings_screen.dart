@@ -562,14 +562,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsGroup(
                 palette: palette,
                 tiles: [
-                  SettingsTile(
-                    identifier: 'settings-food-sources',
-                    palette: palette,
-                    icon: Icons.travel_explore_rounded,
-                    title: S.of(context).settingsFoodSourcesLabel,
-                    subtitle: S.of(context).settingsFoodSourcesSubtitle,
-                    onTap: () => _openFoodSourcesScreen(context),
-                  ),
+                  // PhysiqueOS seam: S4 — nothing to switch without a backend.
+                  if (PhysiqueOSSettingsRows.showsFoodSources(locator))
+                    SettingsTile(
+                      identifier: 'settings-food-sources',
+                      palette: palette,
+                      icon: Icons.travel_explore_rounded,
+                      title: S.of(context).settingsFoodSourcesLabel,
+                      subtitle: S.of(context).settingsFoodSourcesSubtitle,
+                      onTap: () => _openFoodSourcesScreen(context),
+                    ),
                   SettingsTile(
                     identifier: 'settings-health-sync',
                     palette: palette,

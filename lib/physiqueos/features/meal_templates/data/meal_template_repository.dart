@@ -20,8 +20,15 @@ class MealTemplateRepository {
         toJson: (template) => template.toJson(),
       );
 
-  RecordsBackupContributor get backup =>
-      RecordsBackupContributor(backupFileName, [_templates]);
+  /// With the photos: the meal a template was made from may be gone.
+  RecordsBackupContributor get backup => RecordsBackupContributor(
+    backupFileName,
+    [_templates],
+    photos: () async => [
+      for (final template in await getAll())
+        for (final item in template.items) ?item.meal.localImagePath,
+    ],
+  );
 
   /// By name.
   Future<List<MealTemplate>> getAll() async => (await _templates.getAll())

@@ -71,5 +71,6 @@ Not done yet; it cannot be tested without a device. On Android 12, 13, 14 and
 | Walk 100 steps with the app closed, open it: about 100 more | |
 | Walk with the app in the background for an hour, then open it | |
 | Restart the phone, walk, open the app: nothing negative, nothing doubled | |
+| Turn the permission off in Android's settings, open Steps: it says so | |
 | Leave the app closed overnight | |
 | A phone without the sensor says so within a few seconds | |
