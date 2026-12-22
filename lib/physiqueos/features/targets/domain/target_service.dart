@@ -39,9 +39,13 @@ class TargetService {
   /// profile has targets of its own. Null means "not handled, do what
   /// upstream does": targets are off, a profile switch is under way, or
   /// [operation] returned null itself.
+  ///
+  /// [startedOn] is for a user's action: it must not land in another profile
+  /// than the one they were looking at.
   Future<T?> whenActive<T extends Object>(
-    Future<T?> Function(ActiveTargets targets) operation,
-  ) => withTrackedDayLockOnProfile<T?>(() async {
+    Future<T?> Function(ActiveTargets targets) operation, {
+    ProfileStamp? startedOn,
+  }) => withTrackedDayLockOnProfile<T?>(() async {
     final TargetProfile? profile;
     try {
       profile = await _targets.getProfile();
@@ -54,7 +58,44 @@ class TargetService {
     return operation(
       ActiveTargets._(this, profile, await _configs.getConfig()),
     );
+  }, startedOn: startedOn);
+
+  /// Today and the day types to choose from, or null while the user has no
+  /// targets.
+  Future<TargetToday?> today() => whenActive<TargetToday>((targets) async {
+    final key = targets.todayKey;
+    return (
+      day: DateTime.parse(key),
+      types: targets.types,
+      type: await targets.upstreamDay(key) == null
+          ? targets.offered(await targets.dayTypeOf(key))
+          : null,
+    );
   });
+
+  /// The most recent [limit] days that can be given a type, newest first,
+  /// today included. Null while the user has no targets.
+  Future<TargetDays?> recentDays({int limit = 90}) =>
+      whenActive<TargetDays>((targets) async {
+        final today = targets.todayKey;
+        final keys = {
+          today,
+          for (final row in await _trackedDays.getAllTrackedDaysDBO())
+            targets.keyOf(row.day),
+        }.sorted((a, b) => b.compareTo(a)).take(limit);
+        final user = await _users.getUserData();
+        return (
+          today: DateTime.parse(today),
+          base: {
+            for (final type in targets.types)
+              type: await targets.baseFor(type, user: user),
+          },
+          days: [
+            for (final key in keys)
+              if (!await targets.isBeforeCutOver(key)) await targets.dayOf(key),
+          ],
+        );
+      });
 
   /// Where today's goal comes from, or null when it is upstream's
   /// calculation.
@@ -106,6 +147,24 @@ class TargetService {
     }
   }
 }
+
+/// Null `type`: today keeps a goal that did not come from the targets.
+typedef TargetToday = ({
+  DateTime day,
+  List<TargetDayType> types,
+  TargetDayType? type,
+});
+
+/// `base` holds what each type gives before activity, from today's settings.
+typedef TargetDays = ({
+  DateTime today,
+  Map<TargetDayType, BaseTargets> base,
+  List<TargetDay> days,
+});
+
+/// Null `kcalGoal`: nothing is logged on the day yet. Null `type`: its goal
+/// did not come from the targets.
+typedef TargetDay = ({DateTime day, double? kcalGoal, TargetDayType? type});
 
 /// What [TargetService.explainToday] found.
 sealed class TodayGoal {
@@ -180,9 +239,46 @@ class ActiveTargets {
     return (row: row);
   }
 
-  /// The type [key] was given when it was created, or its scheduled one.
+  /// The types that have targets of their own.
+  List<TargetDayType> get types => [
+    TargetDayType.standard,
+    if (_profile.training != null) TargetDayType.training,
+    if (_profile.rest != null) TargetDayType.rest,
+  ];
+
+  /// A type without targets of its own uses the standard ones.
+  TargetDayType offered(TargetDayType type) =>
+      types.contains(type) ? type : TargetDayType.standard;
+
+  /// What the list of days shows for [key]: its goal as stored.
+  Future<TargetDay> dayOf(String key) async {
+    final day = DateTime.parse(key);
+    final row = await _service._trackedDays.getTrackedDay(day);
+    if (row == null) {
+      return (day: day, kcalGoal: null, type: offered(await dayTypeOf(key)));
+    }
+    final snapshot = await _service._targets.getSnapshot(key);
+    // A CSV import replaces the row and leaves the snapshot, which then says
+    // nothing about the goal the day has now.
+    final matches =
+        snapshot != null &&
+        snapshot.baseKnown &&
+        (row.calorieGoal - await burnedOn(key) - snapshot.kcal).abs() < 1;
+    return (
+      day: day,
+      kcalGoal: row.calorieGoal,
+      type: matches ? snapshot.dayType : null,
+    );
+  }
+
+  Future<void> markDay(String key, TargetDayType type) =>
+      _service._targets.saveDayMark(key, type);
+
+  /// The type [key] was given when it was created, else the one the user
+  /// marked it with, else its scheduled one.
   Future<TargetDayType> dayTypeOf(String key) async =>
       (await _service._targets.getSnapshot(key))?.dayType ??
+      await _service._targets.getDayMark(key) ??
       _profile.scheduledTypeOf(DateTime.parse(key));
 
   /// The goals of a day of [type] before activity, from today's settings and

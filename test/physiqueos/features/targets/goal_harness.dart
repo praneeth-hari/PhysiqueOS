@@ -484,6 +484,7 @@ class GoalHarness {
   void registerForScreens() => GetIt.instance
     ..registerSingleton<TargetRepository>(targets)
     ..registerSingleton<TargetService>(service)
+    ..registerSingleton<AddTrackedDayUsecase>(addTrackedDay)
     ..registerSingleton<GetUserUsecase>(getUser)
     ..registerSingleton<GetConfigUsecase>(
       GetConfigUsecase(ConfigRepository(configDataSource)),

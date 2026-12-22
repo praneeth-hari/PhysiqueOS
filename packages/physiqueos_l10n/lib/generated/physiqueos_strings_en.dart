@@ -146,7 +146,7 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get targetsWeekHelp =>
-      'A day that has already started keeps its type. Changes here apply from the next day.';
+      'A day that has already started keeps its type. Changes here apply from the next day. To change today, use the day type card on Home.';
 
   @override
   String get targetsHowItWorks => 'How targets work';
@@ -157,7 +157,7 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get targetsHelpHistory =>
-      'Saving updates today and the days after it. Past days keep the goals they had.';
+      'Saving updates today and the days after it. Past days keep the goals they had, unless you change one yourself.';
 
   @override
   String get targetsSaveError =>
@@ -244,4 +244,49 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get targetsReset => 'Go back to calculated targets';
+
+  @override
+  String get targetsTodayTitle => 'Today\'s day type';
+
+  @override
+  String get targetsTodayKept =>
+      'Today keeps a goal that did not come from your targets.';
+
+  @override
+  String get targetsTodayKeptChoose => 'Choose a day type to use them.';
+
+  @override
+  String get targetsUseMine => 'Use my targets';
+
+  @override
+  String get targetsDays => 'Single days';
+
+  @override
+  String get targetsDaysHelp =>
+      'Change the day type of one day, or use your targets on a day that has another goal.';
+
+  @override
+  String get targetsDaysOpen => 'Change a day';
+
+  @override
+  String get targetsDaysSaveFirst => 'Save your changes first.';
+
+  @override
+  String get targetsDaysKept => 'Not from your targets';
+
+  @override
+  String get targetsDaysToday => 'Today';
+
+  @override
+  String get targetsDaysApplyHelp =>
+      'The day gets your targets and weight as they are now, plus its logged activity. Only this day changes.';
+
+  @override
+  String targetsDaysBase(String energy) {
+    return '$energy before activity';
+  }
+
+  @override
+  String get targetsDayError =>
+      'The day could not be changed. Please try again.';
 }

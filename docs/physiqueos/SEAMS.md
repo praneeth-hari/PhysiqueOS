@@ -26,7 +26,7 @@ a comma-separated list of repository paths in backticks.
 |---|---|---|---|---|
 | S1 | active | `lib/core/utils/locator.dart` | `await registerPhysiqueOS(...)` after the last upstream registration (`HealthService`) and before `ensureConfigInitialized`; the import block's last lines | M0b |
 | S2 | active | `lib/core/presentation/main_screen.dart` | the page list, app-bar list and nav items come from `physiqueOSShellTabs(context)` (`lib/physiqueos/features/shell/`) instead of hard-coded lists; the notch gap sits after `shellTabsLeftOfFab(n)` tabs; nav labels get `maxLines: 1` and an ellipsis. M2 returns upstream's four tabs unchanged (`nav-home`, `nav-diary`, `nav-trends`, `nav-you`). New tabs are added by the module that owns them, never as placeholders | M2 |
-| S3 | active | `lib/features/home/home_page.dart` | one `...physiqueOSTodayCards(context)` between the calorie dashboard and the empty-day hint (`lib/physiqueos/features/home/physiqueos_today_cards.dart`). Empty in M2, so Today shows exactly upstream's cards | M2 |
+| S3 | active | `lib/features/home/home_page.dart` | one `...physiqueOSTodayCards(context)` between the calorie dashboard and the empty-day hint (`lib/physiqueos/features/home/physiqueos_today_cards.dart`). M3 adds the day type card (`lib/physiqueos/features/targets/presentation/day_type_card.dart`), which takes no space until the user has targets to choose between. Every upstream card stays | M2 / M3 |
 | S4 | active | `lib/features/settings/settings_screen.dart` | guarded settings rows: `PhysiqueOSSettingsRows` (`lib/physiqueos/features/settings/physiqueos_settings_rows.dart`, registered by `registerPhysiqueOS`) decides which upstream rows show; without it every row shows, so upstream's tests run unchanged. M1 hides the Support row (the tip jar, and rating, sharing and translating upstream's app). M3 wraps the Goals rows in `physiqueOSGoalTiles` (`lib/physiqueos/features/targets/presentation/targets_settings_tiles.dart`): it adds the Targets row, and the kcal-adjustment and macro-split rows open Targets once no day uses them | M1 / M3 |
 | S5 | active | `lib/features/settings/presentation/widgets/kcal_goal_info_screen.dart` | `TargetsGoalInfo` around the screen's body (`lib/physiqueos/features/targets/presentation/targets_goal_info.dart`): explains today's goal from the user's own targets, and shows upstream's explanation while they have none and in onboarding. The wrapped code keeps upstream's indentation | M3 |
 | S6 | active | `lib/features/settings/domain/usecase/export_data_usecase.dart`, `lib/features/settings/domain/usecase/import_data_usecase.dart`, `lib/core/utils/locator.dart` | optional `backupContributors` parameter; export adds their files inside the JSON branch; import validates them with the rest before any write and runs their writes inside upstream's import lock; the locator passes the registered contributors (water and fasting in M0b, targets in M3) | M0b |
@@ -83,7 +83,8 @@ profile, a day-boundary move, an import. `TargetDayCapture`
 days' goals once the app has started, after a profile switch and on every
 resume. It relies on `HiveDBProvider` notifying its listeners after the swap,
 and on upstream never moving a row to another day or removing one (#1440);
-check both at every sync.
+check both at every sync. How targets behave is described in
+[TARGETS.md](TARGETS.md).
 
 ## S6: backup contributors
 
@@ -126,7 +127,9 @@ It is not an upsert by id. The targets are replaced, as upstream replaces its
 goal settings. A snapshot follows its day row: for every day in the archive the
 device's snapshot is replaced or, when the archive has none, dropped. The
 cut-over day only ever moves back. A CSV import has no contributors, so the
-snapshots of the past days it replaces stay as they were.
+snapshots of the past days it replaces stay as they were; `ActiveTargets.dayOf`
+therefore believes a snapshot only when it adds up to the row's goal. A day
+type marked for a day with nothing logged yet is not in the backup.
 
 ## S10: Supabase guard
 

@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
@@ -9,11 +10,12 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_snapshot.dart';
 
-/// Keeps the active profile's [TargetProfile] and [TargetSnapshot]s, and the
-/// installation's cut-over date, as JSON in [PhysiqueStore].
+/// Keeps the active profile's [TargetProfile], [TargetSnapshot]s and day marks,
+/// and the installation's cut-over date, as JSON in [PhysiqueStore].
 class TargetRepository {
   static const _profileKey = 'targetProfile';
   static const _snapshotPrefix = 'targetSnapshot:';
+  static const _markPrefix = 'targetDayMark:';
   static const _cutOverKey = 'targetsCutOverDay';
 
   static final _log = Logger('TargetRepository');
@@ -102,6 +104,20 @@ class TargetRepository {
 
   Future<void> deleteSnapshot(String dayKey) =>
       _store.run((boxes) => boxes.profile.delete('$_snapshotPrefix$dayKey'));
+
+  /// The type the user gave the day [dayKey], or null. A mark also holds for a
+  /// day that has no row yet, so it is kept apart from the snapshot.
+  Future<TargetDayType?> getDayMark(String dayKey) =>
+      _store.run<TargetDayType?>((boxes) async {
+        final stored = boxes.profile.get('$_markPrefix$dayKey');
+        return TargetDayType.values.firstWhereOrNull(
+          (type) => type.name == stored,
+        );
+      });
+
+  Future<void> saveDayMark(String dayKey, TargetDayType type) => _store.run(
+    (boxes) => boxes.profile.put('$_markPrefix$dayKey', type.name),
+  );
 
   /// Records today as the cut-over date unless one is stored already. One
   /// date for the installation: days before it are never given a snapshot,

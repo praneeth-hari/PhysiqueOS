@@ -12,7 +12,10 @@ import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/home/physiqueos_today_cards.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
+import 'package:opennutritracker/physiqueos/features/targets/presentation/day_type_card.dart';
+import 'package:opennutritracker/physiqueos/features/targets/presentation/target_days_screen.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/targets_screen.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/targets_settings_tiles.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -25,8 +28,8 @@ import 'goal_harness.dart';
 
 final _strings = physiqueStringsFor(const Locale('en'));
 
-/// The Targets screen, its Settings rows (S4) and the goal explanation (S5)
-/// over real storage and upstream's real blocs.
+/// The Targets screens, Home's card (S3), the Settings rows (S4) and the goal
+/// explanation (S5) over real storage and upstream's real blocs.
 void main() {
   final today = GoalHarness.day; // a Wednesday
   late GoalHarness h;
@@ -135,6 +138,18 @@ void main() {
 
   Future<TargetProfile?> saved(WidgetTester tester) async =>
       tester.runAsync<TargetProfile?>(() => h.targets.getProfile());
+
+  TrackedDayDBO upstreamRow(DateTime day) => TrackedDayDBO(
+    day: day,
+    calorieGoal: 1900,
+    caloriesTracked: 0,
+    carbsGoal: 190,
+    carbsTracked: 0,
+    fatGoal: 60,
+    fatTracked: 0,
+    proteinGoal: 120,
+    proteinTracked: 0,
+  );
 
   final isClosed = find.text('open');
 
@@ -572,20 +587,7 @@ void main() {
         tester,
         const KcalGoalInfoScreen(),
         arrange: () async {
-          await h.db.trackedDayBox.put(
-            '2026-10-14',
-            TrackedDayDBO(
-              day: today,
-              calorieGoal: 1900,
-              caloriesTracked: 0,
-              carbsGoal: 190,
-              carbsTracked: 0,
-              fatGoal: 60,
-              fatTracked: 0,
-              proteinGoal: 120,
-              proteinTracked: 0,
-            ),
-          );
+          await h.db.trackedDayBox.put('2026-10-14', upstreamRow(today));
           await h.targets.saveProfile(fixed(2200));
         },
       );
@@ -626,6 +628,214 @@ void main() {
         arrange: () async => h.storageBroken = true,
       );
       expect(find.text(l10nEn.kcalGoalInfoTdeeSection), findsOneWidget);
+    });
+  });
+
+  group("Home's day type card (S3)", () {
+    Widget home() => Scaffold(
+      body: Builder(
+        builder: (context) => ListView(children: physiqueOSTodayCards(context)),
+      ),
+    );
+    final training = fixed(2600).standard;
+
+    bool selected(WidgetTester tester, String id) => tester
+        .widget<ChoiceChip>(
+          find.descendant(of: byId(id), matching: find.byType(ChoiceChip)),
+        )
+        .selected;
+
+    testWidgets('is not there without targets', (tester) async {
+      await show(tester, home());
+      final card = find.byType(DayTypeCard, skipOffstage: false);
+      expect(tester.getSize(card).height, 0);
+    });
+
+    testWidgets('is not there with the same targets every day', (tester) async {
+      await show(
+        tester,
+        home(),
+        arrange: () => h.targets.saveProfile(fixed(2200)),
+      );
+      expect(find.text(_strings.targetsTodayTitle), findsNothing);
+    });
+
+    testWidgets('shows the type and changes it', (tester) async {
+      await show(
+        tester,
+        home(),
+        arrange: () async {
+          await h.targets.saveProfile(fixed(2200, training: training));
+          await h.logActivity(100);
+        },
+      );
+      expect(selected(tester, 'home-day-type-standard'), isTrue);
+      expect(byId('home-day-type-rest'), findsNothing);
+
+      await tap(tester, 'home-day-type-training');
+
+      expect(selected(tester, 'home-day-type-training'), isTrue);
+      expect(selected(tester, 'home-day-type-standard'), isFalse);
+      expect(h.stored(today).kcal, 2700);
+    });
+
+    testWidgets('offers the targets on a day that does not use them', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        home(),
+        arrange: () async {
+          await h.db.trackedDayBox.put('2026-10-14', upstreamRow(today));
+          await h.targets.saveProfile(fixed(2200));
+        },
+      );
+      expect(find.text(_strings.targetsTodayKept), findsOneWidget);
+      expect(h.stored(today).kcal, 1900);
+
+      await tap(tester, 'home-day-type-apply');
+
+      expect(h.stored(today).kcal, 2200);
+      expect(find.text(_strings.targetsTodayKept), findsNothing);
+    });
+
+    testWidgets('says so when the day could not be changed', (tester) async {
+      await show(
+        tester,
+        home(),
+        arrange: () => h.targets.saveProfile(fixed(2200, training: training)),
+      );
+      await tester.runAsync(() async {
+        h.storageBroken = true;
+        await h.db.switchProfile('', '');
+      });
+      await tap(tester, 'home-day-type-training');
+      expect(find.text(_strings.targetsDayError), findsOneWidget);
+    });
+
+    testWidgets('fits a narrow phone with twice the text size', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await show(
+        tester,
+        home(),
+        size: const Size(320, 700),
+        textScale: 2,
+        arrange: () async {
+          await h.db.trackedDayBox.put('2026-10-14', upstreamRow(today));
+          await h.targets.saveProfile(fixed(2200, training: training));
+        },
+      );
+      expect(byId('home-day-type-training'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      semantics.dispose();
+    });
+  });
+
+  group('Change a day', () {
+    Future<void> tapTile(WidgetTester tester, String id) async {
+      await tester.tap(
+        find.descendant(of: byId(id), matching: find.byType(ListTile)),
+      );
+      await settle(tester);
+    }
+
+    testWidgets('puts a type on a past day, and only on that', (tester) async {
+      await show(
+        tester,
+        const TargetsScreen(),
+        arrange: () async {
+          await h.db.trackedDayBox.put(
+            '2026-10-13',
+            upstreamRow(GoalHarness.yesterday),
+          );
+          await h.targets.saveProfile(
+            fixed(2200, training: fixed(2600).standard),
+          );
+          await h.logMeal(today);
+        },
+      );
+      await tap(tester, 'targets-change-day');
+      expect(
+        find.text('${_strings.targetsDaysKept} · 1900 kcal'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('${_strings.targetsStandardDay} · 2200 kcal'),
+        findsOneWidget,
+      );
+
+      await tapTile(tester, 'target-day-2026-10-13');
+      expect(find.text('2600 kcal before activity'), findsOneWidget);
+      await tapTile(tester, 'target-day-apply-training');
+
+      expect(
+        find.text('${_strings.targetsTrainingDay} · 2600 kcal'),
+        findsOneWidget,
+      );
+      expect(h.stored(GoalHarness.yesterday).kcal, 2600);
+      expect(h.stored(today).kcal, 2200);
+    });
+
+    testWidgets('dismissing the sheet changes nothing', (tester) async {
+      await show(
+        tester,
+        const TargetDaysScreen(),
+        arrange: () async {
+          await h.db.trackedDayBox.put('2026-10-14', upstreamRow(today));
+          await h.targets.saveProfile(fixed(2200));
+        },
+      );
+      await tapTile(tester, 'target-day-2026-10-14');
+      await tester.tapAt(const Offset(10, 10));
+      await settle(tester);
+      expect(h.stored(today).kcal, 1900);
+    });
+
+    testWidgets('is not offered without saved targets', (tester) async {
+      await show(tester, const TargetsScreen());
+      await tap(tester, 'targets-standard-calories-fixed');
+      expect(byId('targets-change-day'), findsNothing);
+    });
+
+    testWidgets('waits for unsaved changes', (tester) async {
+      await show(
+        tester,
+        const TargetsScreen(),
+        arrange: () => h.targets.saveProfile(fixed(2200)),
+      );
+      await type(tester, 'targets-standard-calories', '2300');
+      expect(find.text(_strings.targetsDaysSaveFirst), findsOneWidget);
+      await tap(tester, 'targets-change-day');
+      expect(find.byType(TargetDaysScreen), findsNothing);
+    });
+
+    testWidgets('a failed load can be retried', (tester) async {
+      await show(
+        tester,
+        const TargetDaysScreen(),
+        arrange: () async {
+          await h.targets.saveProfile(fixed(2200));
+          h.storageBroken = true;
+          await h.db.switchProfile('', '');
+        },
+      );
+      expect(find.text(_strings.targetsLoadError), findsOneWidget);
+      h.storageBroken = false;
+      await tap(tester, 'target-days-retry');
+      expect(find.text(_strings.targetsDaysToday), findsOneWidget);
+    });
+
+    testWidgets('fits a narrow phone with twice the text size', (tester) async {
+      await show(
+        tester,
+        const TargetDaysScreen(),
+        size: const Size(320, 600),
+        textScale: 2,
+        arrange: () =>
+            h.targets.saveProfile(fixed(2200, training: fixed(2600).standard)),
+      );
+      await tapTile(tester, 'target-day-2026-10-14');
+      expect(byId('target-day-apply-training'), findsOneWidget);
     });
   });
 
