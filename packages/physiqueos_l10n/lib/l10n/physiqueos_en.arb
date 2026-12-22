@@ -148,5 +148,30 @@
       }
     }
   },
-  "targetsDayError": "The day could not be changed. Please try again."
+  "targetsDayError": "The day could not be changed. Please try again.",
+  "dietTitle": "Diet",
+  "dietTileSubtitle": "Mark or hide foods with dairy",
+  "dietAvoidDairy": "I avoid dairy",
+  "dietAvoidDairyHelp": "Foods show whether they have dairy, as far as the app knows.",
+  "dietHideDairy": "Hide foods with dairy",
+  "dietHideDairyHelp": "Leaves them out when you add food.",
+  "dietHideDairyChip": "Hide dairy",
+  "dietHiddenNote": "Foods with dairy are hidden. Foods with no information still show.",
+  "dietNoGuarantee": "This is a help, not a guarantee. The information can be missing or wrong. If you have an allergy, always read the label.",
+  "dietHowTitle": "Where it comes from",
+  "dietHow": "Your own answer comes first. After that the app uses the food catalog, Open Food Facts, and the words in the food's name. When you open a packaged product, the app asks Open Food Facts about its ingredients.",
+  "dietContains": "Contains dairy",
+  "dietMayContain": "May contain dairy",
+  "dietLikelyFree": "Probably no dairy",
+  "dietUnknown": "Dairy: not known",
+  "dietFromUser": "Your own answer",
+  "dietFromCatalog": "From the food catalog",
+  "dietFromOff": "From Open Food Facts",
+  "dietFromName": "From the food's name",
+  "dietFromNone": "The app has no information about this food.",
+  "dietCorrect": "Is this wrong?",
+  "dietCorrectContains": "Has dairy",
+  "dietCorrectFree": "No dairy",
+  "dietCorrectAuto": "Let the app decide",
+  "physiqueSaveError": "That could not be saved. Please try again."
 }

@@ -5,12 +5,15 @@ import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/settings_rows.dart';
+import 'package:opennutritracker/physiqueos/features/diet/domain/diet_service.dart';
+import 'package:opennutritracker/physiqueos/features/diet/presentation/diet_screen.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/targets_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
-/// The rows of Settings → Goals (seam S4): Targets first, then [upstream]'s.
+/// The rows of Settings → Goals (seam S4): Targets and Diet first, then
+/// [upstream]'s.
 ///
 /// Upstream's kcal adjustment and macro split do nothing once every day has
 /// targets that ignore them. Their rows then say so and open Targets. Where
@@ -31,6 +34,18 @@ List<Widget> physiqueOSGoalTiles(AppPalette palette, List<Widget> upstream) {
         onTap: () => TargetsScreen.open(context),
       ),
     ),
+    if (locator.isRegistered<DietService>())
+      Builder(
+        builder: (context) => SettingsTile(
+          identifier: 'settings-diet',
+          palette: palette,
+          icon: Icons.no_food_rounded,
+          title: physiqueStringsOf(context).dietTitle,
+          subtitle: physiqueStringsOf(context).dietTileSubtitle,
+          showChevron: true,
+          onTap: () => DietScreen.open(context),
+        ),
+      ),
     for (final tile in upstream)
       switch (tile) {
         SettingsTile(identifier: 'settings-kcal-adjustment') =>

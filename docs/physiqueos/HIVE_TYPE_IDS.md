@@ -18,17 +18,17 @@ phones may still hold records written with it. Add a row before declaring a
 type, and keep removed types in the table as `retired`.
 
 No Hive types are declared so far: the PhysiqueOS store keeps JSON strings
-(`Box<String>`), which need no adapter. M3 stores targets that way as well, so
-200–202 stay unused.
+(`Box<String>`), which need no adapter. Every milestone so far stores its data
+that way.
 
 | ID | Type | Status | Milestone |
 |---|---|---|---|
 | 200 | TargetProfile | unused (stored as JSON) | M3 |
 | 201 | DayTargetProfile | unused (stored as JSON) | M3 |
 | 202 | TargetSnapshot | unused (stored as JSON) | M3 |
-| 203 | DietProfile | reserved | M5 |
-| 204 | DietOverride | reserved | M5 |
-| 205 | OffDietInfoCache | reserved | M5 |
+| 203 | DietProfile | unused (stored as JSON) | M5 |
+| 204 | DietOverride | unused (stored as JSON) | M5 |
+| 205 | OffDietInfoCache | unused (stored as JSON) | M5 |
 | 206 | MealTemplate | reserved | M6 |
 | 207 | TemplateItem | reserved | M6 |
 | 208 | DayTemplate | reserved | M6 |
