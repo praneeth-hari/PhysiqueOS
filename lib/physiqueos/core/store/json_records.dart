@@ -18,7 +18,7 @@ class JsonRecords<T> {
 
   final PhysiqueStore store;
   final String prefix;
-  final T Function(Map<String, dynamic> json) fromJson;
+  final T Function(String id, Map<String, dynamic> json) fromJson;
   final Map<String, dynamic> Function(T record) toJson;
 
   const JsonRecords(
@@ -33,7 +33,7 @@ class JsonRecords<T> {
   /// Null when there is none, it cannot be read, or a profile switch overtook
   /// the call.
   Future<T?> get(String id, {ProfileStamp? startedOn}) => store.run<T?>(
-    (boxes) async => _read(_key(id), boxes.profile.get(_key(id))),
+    (boxes) async => _read(id, boxes.profile.get(_key(id))),
     startedOn: startedOn,
   );
 
@@ -42,7 +42,7 @@ class JsonRecords<T> {
     final stored = await _raw(startedOn: startedOn);
     return {
       for (final MapEntry(key: id, :value) in stored.entries)
-        id: ?_read(_key(id), value),
+        id: ?_read(id, value),
     };
   }
 
@@ -70,7 +70,7 @@ class JsonRecords<T> {
 
   /// Reads [json], and returns the write that stores it.
   Future<void> Function() import(String id, Map<String, dynamic> json) {
-    final record = fromJson(json);
+    final record = fromJson(id, json);
     return () => put(id, record);
   }
 
@@ -85,15 +85,23 @@ class JsonRecords<T> {
       }, startedOn: startedOn) ??
       const {};
 
-  T? _read(String key, String? stored) {
+  T? _read(String id, String? stored) {
     if (stored == null) return null;
     try {
-      return fromJson(jsonDecode(stored) as Map<String, dynamic>);
+      return fromJson(id, jsonDecode(stored) as Map<String, dynamic>);
     } on Object catch (e, stack) {
       // Kept as it is: a newer build may be able to read it.
-      _log.warning('Could not read $key', e, stack);
+      _log.warning('Could not read ${_key(id)}', e, stack);
       return null;
     }
+  }
+}
+
+extension SavedOrThrow on Future<bool> {
+  /// For a user's action: fails where [JsonRecords] says it wrote nothing, so
+  /// the screen can say so.
+  Future<void> get orThrow async {
+    if (!await this) throw StateError('The profile changed meanwhile');
   }
 }
 

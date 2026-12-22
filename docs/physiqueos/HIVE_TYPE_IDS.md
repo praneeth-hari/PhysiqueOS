@@ -29,9 +29,9 @@ that way.
 | 203 | DietProfile | unused (stored as JSON) | M5 |
 | 204 | DietOverride | unused (stored as JSON) | M5 |
 | 205 | OffDietInfoCache | unused (stored as JSON) | M5 |
-| 206 | MealTemplate | reserved | M6 |
-| 207 | TemplateItem | reserved | M6 |
-| 208 | DayTemplate | reserved | M6 |
+| 206 | MealTemplate | unused (stored as JSON) | M6 |
+| 207 | TemplateItem | unused (stored as JSON) | M6 |
+| 208 | DayTemplate | unused (stored as JSON) | M6 |
 | 209 | Exercise | reserved | M7a |
 | 210 | Routine | reserved | M7a |
 | 211 | RoutineExercise | reserved | M7a |

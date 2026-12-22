@@ -82,6 +82,7 @@ import 'package:opennutritracker/features/settings/domain/usecase/import_data_us
 import 'package:opennutritracker/features/settings/presentation/bloc/export_import_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
+import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup.dart';
@@ -346,6 +347,7 @@ class GoalHarness {
 
   late final GoalHarnessHive db;
   late final ConfigDataSource configDataSource;
+  late final PhysiqueStore store;
   late final TargetRepository targets;
   late final TargetService service;
   late final AddConfigUsecase addConfig;
@@ -359,6 +361,11 @@ class GoalHarness {
   late final SettingsBloc settingsBloc;
   late final ProfileBloc profileBloc;
   late final MealDetailBloc mealDetailBloc;
+
+  /// What the backup has besides upstream's files.
+  late final List<BackupContributor> contributors = [
+    TargetsBackupContributor(targets),
+  ];
 
   GoalHarness._();
 
@@ -392,9 +399,8 @@ class GoalHarness {
     );
     final trackedDayRepository = TrackedDayRepository(TrackedDayDataSource(db));
 
-    targets = TargetRepository(
-      PhysiqueStore(db, activeBoxSuffix: () => db.suffix),
-    );
+    store = PhysiqueStore(db, activeBoxSuffix: () => db.suffix);
+    targets = TargetRepository(store);
     service = TargetService(
       targets,
       userRepository,
@@ -574,7 +580,7 @@ class GoalHarness {
     CustomActivityTemplateRepository(CustomActivityTemplateDataSource(db)),
     ConfigRepository(configDataSource),
     _favourites,
-    backupContributors: [TargetsBackupContributor(targets)],
+    backupContributors: contributors,
   );
 
   FavouriteMealRepository get _favourites => FavouriteMealRepository(
@@ -624,7 +630,7 @@ class GoalHarness {
             importedActivities: importedActivities,
             keyedByOffsetMinutes: keyedByOffsetMinutes,
           ),
-      backupContributors: [TargetsBackupContributor(targets)],
+      backupContributors: contributors,
     ).importData(
       ExportImportBloc.userActivityJsonFileName,
       ExportImportBloc.userIntakeJsonFileName,

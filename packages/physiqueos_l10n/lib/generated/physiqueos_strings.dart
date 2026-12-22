@@ -738,6 +738,120 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'That could not be saved. Please try again.'**
   String get physiqueSaveError;
+
+  /// No description provided for @physiqueLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be loaded.'**
+  String get physiqueLoadError;
+
+  /// No description provided for @templatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal templates'**
+  String get templatesTitle;
+
+  /// No description provided for @templatesAddSheetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a saved meal or day at once'**
+  String get templatesAddSheetHelp;
+
+  /// No description provided for @templatesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Save foods you eat together, then log them all at once.'**
+  String get templatesEmpty;
+
+  /// No description provided for @templatesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New from logged food'**
+  String get templatesNew;
+
+  /// No description provided for @templatesNewWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What to save'**
+  String get templatesNewWhat;
+
+  /// No description provided for @templatesNewDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole day'**
+  String get templatesNewDay;
+
+  /// No description provided for @templatesNewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is logged there yet.'**
+  String get templatesNewEmpty;
+
+  /// No description provided for @templatesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get templatesName;
+
+  /// No description provided for @templatesFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 food} other{{count} foods}}'**
+  String templatesFoods(int count);
+
+  /// No description provided for @templatesRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get templatesRename;
+
+  /// No description provided for @templatesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template'**
+  String get templatesDelete;
+
+  /// No description provided for @templatesDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”? Food you already logged with it stays.'**
+  String templatesDeleteAsk(String name);
+
+  /// No description provided for @templatesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get templatesAmount;
+
+  /// No description provided for @templatesRemoveFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from template'**
+  String get templatesRemoveFood;
+
+  /// No description provided for @templatesLogAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Log as'**
+  String get templatesLogAs;
+
+  /// No description provided for @templatesLogFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Log for {day}'**
+  String templatesLogFor(String day);
+
+  /// No description provided for @templatesCopyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A template keeps its own copy of each food. Later changes to a food do not change it.'**
+  String get templatesCopyHelp;
+
+  /// No description provided for @templatesLogError.
+  ///
+  /// In en, this message translates to:
+  /// **'The food could not be logged. Nothing was added. Please try again.'**
+  String get templatesLogError;
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {

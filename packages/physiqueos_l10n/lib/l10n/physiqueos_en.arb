@@ -173,5 +173,45 @@
   "dietCorrectContains": "Has dairy",
   "dietCorrectFree": "No dairy",
   "dietCorrectAuto": "Let the app decide",
-  "physiqueSaveError": "That could not be saved. Please try again."
+  "physiqueSaveError": "That could not be saved. Please try again.",
+  "physiqueLoadError": "This could not be loaded.",
+  "templatesTitle": "Meal templates",
+  "templatesAddSheetHelp": "Log a saved meal or day at once",
+  "templatesEmpty": "Save foods you eat together, then log them all at once.",
+  "templatesNew": "New from logged food",
+  "templatesNewWhat": "What to save",
+  "templatesNewDay": "Whole day",
+  "templatesNewEmpty": "Nothing is logged there yet.",
+  "templatesName": "Template name",
+  "templatesFoods": "{count, plural, one{1 food} other{{count} foods}}",
+  "@templatesFoods": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templatesRename": "Rename",
+  "templatesDelete": "Delete template",
+  "templatesDeleteAsk": "Delete “{name}”? Food you already logged with it stays.",
+  "@templatesDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesAmount": "Amount",
+  "templatesRemoveFood": "Remove from template",
+  "templatesLogAs": "Log as",
+  "templatesLogFor": "Log for {day}",
+  "@templatesLogFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesCopyHelp": "A template keeps its own copy of each food. Later changes to a food do not change it.",
+  "templatesLogError": "The food could not be logged. Nothing was added. Please try again."
 }
