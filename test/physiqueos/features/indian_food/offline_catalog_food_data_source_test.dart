@@ -100,6 +100,26 @@ void main() {
     expect(await names('  '), isEmpty);
   });
 
+  test(
+    'a food\'s own name comes first, and whole words before parts',
+    () async {
+      final foods = _catalog([
+        _food(910000001, 'Dalma'),
+        _food(910000002, 'Mixed dal'),
+        _food(910000003, 'Dal makhani'),
+        _food(910000004, 'Soya roti'),
+        _food(910000005, 'Chapati/Roti', aliases: ['phulka']),
+      ]);
+      Future<List<String?>> search(String query) async => [
+        for (final food in await source(foods).fetchSearchWordResults(query))
+          food.name,
+      ];
+      expect(await search('dal'), ['Dal makhani', 'Mixed dal', 'Dalma']);
+      expect(await search('roti'), ['Chapati/Roti', 'Soya roti']);
+      expect(await search('phulka'), ['Chapati/Roti']);
+    },
+  );
+
   test('returns at most 20 rows', () async {
     final many = _catalog([
       for (var i = 0; i < 30; i++) _food(910000100 + i, 'Idli $i'),

@@ -1,0 +1,62 @@
+{
+  "ASC056": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "ASC120": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "ASC126": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "ASC127": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "ASC130": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "ASC131": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "ASC467": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "BFP044": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "BFP147": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "BFP161": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "BFP162": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "BFP278": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "BFP279": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "BFP439": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "BFP554": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "BFP577": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "BFP578": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "BFP579": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  },
+  "OSR105": {
+    "exclude": "counts cooking water that is thrown away, so the values are too low"
+  },
+  "OSR155": {
+    "exclude": "leaves out the cooking water, so the values are for the dry ingredients"
+  }
+}

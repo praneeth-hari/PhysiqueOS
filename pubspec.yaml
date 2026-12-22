@@ -126,6 +126,10 @@ dev_dependencies:
   # can verify ShareParams at the plugin boundary.
   share_plus_platform_interface: ^7.2.0
   plugin_platform_interface: ^2.1.8
+  # PhysiqueOS seam: B7 — read by the catalog builder (tool/physiqueos/catalog)
+  # only; already locked through other packages.
+  crypto: ^3.0.0
+  xml: ^6.0.0
 
 flutter:
   generate: true
