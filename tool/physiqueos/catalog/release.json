@@ -1,16 +1,21 @@
 {
-  "source": "indb",
-  "name": "Indian Nutrient Databank (INDB)",
-  "version": "indb-2024.11",
-  "release": "INDB 2024.11, commit fbdb62bec519c6e2468582a799fb47e194b42558",
-  "url": "https://www.anuvaad.org.in/indian-nutrient-databank/",
+  "name": "USDA FoodData Central",
+  "version": "usda-2024.10",
+  "release": "FNDDS Survey Foods 2021-2023 (October 2024) and SR Legacy (April 2018)",
+  "url": "https://fdc.nal.usda.gov/",
   "files": {
-    "INDB.xlsx": "65f91911de09ebdb4b80c4a3dc3ff372a35420e05444239d8df8a42e8b5b9ecf",
-    "recipes.xlsx": "5cc0e914c2660b165f25b539e12e7cfba092379a76504d8f068c0f23f7b64aff"
+    "fdc_survey": {
+      "name": "FoodData_Central_survey_food_csv_2024-10-31.zip",
+      "sha256": "5ccc25ec2777a8982fbb61378a42f415316173eb11e48c9a8ba4cb19f5a4f29c"
+    },
+    "fdc_sr_legacy": {
+      "name": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+      "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+    }
   },
-  "attribution": "Vijayakumar A, Dubasi HB, Awasthi A, Jaacks LM. Development of an Indian Food Composition Database. Current Developments in Nutrition. 2024;8(7):103790. https://doi.org/10.1016/j.cdnut.2024.103790",
-  "changes": "Foods with unreliable values are left out. Serving weights are calculated from INDB's energy per serving. Units are converted, values rounded, and search words added.",
-  "licence": null,
-  "licence_url": null,
-  "permission": null
+  "attribution": "U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. FoodData Central. Available from https://fdc.nal.usda.gov/.",
+  "changes": "A selection of foods, renamed for Indian users. Values are rounded, portions that are not household measures are left out, and search words are added. USDA does not endorse PhysiqueOS.",
+  "licence": "CC0 1.0 Universal (public domain)",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "permission": "https://fdc.nal.usda.gov/ (Licensing), read 2026-12-22: the data are in the public domain, not copyrighted and published under CC0 1.0; no permission is needed for their use."
 }

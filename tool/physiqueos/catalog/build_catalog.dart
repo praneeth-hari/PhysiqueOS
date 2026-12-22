@@ -4,7 +4,7 @@
 // docs/physiqueos/CATALOG.md. Run from the repository root:
 //
 //   dart run tool/physiqueos/catalog/build_catalog.dart --from <dir> --preview <dir>
-//       writes the catalog, ID lock and a report outside the repository
+//       writes the catalog and ID lock outside the repository
 //   dart run tool/physiqueos/catalog/build_catalog.dart --from <dir> --publish
 //       writes the app's assets; refused until release.json states the licence
 import 'dart:convert';
@@ -14,8 +14,7 @@ import 'package:crypto/crypto.dart';
 
 import 'catalog_builder.dart';
 import 'catalog_checks.dart';
-import 'indb_source.dart';
-import 'xlsx.dart';
+import 'usda_source.dart';
 
 const _here = 'tool/physiqueos/catalog';
 const _assets = 'assets/physiqueos/catalog';
@@ -83,31 +82,39 @@ String run(List<String> args, Directory root) {
     }
   }
 
-  final files = <String, List<int>>{};
-  for (final MapEntry(key: name, value: expected)
+  final archives = <String, List<int>>{};
+  for (final MapEntry(key: source, value: pinned)
       in (release['files'] as Map<String, dynamic>).entries) {
+    final {'name': String name, 'sha256': String expected} =
+        pinned as Map<String, dynamic>;
     final file = File('$from/$name');
     if (!file.existsSync()) throw CatalogToolException('$name is not in $from');
     final bytes = file.readAsBytesSync();
     if ('${sha256.convert(bytes)}' != expected) {
       throw CatalogToolException('$name is not the pinned release');
     }
-    files[name] = bytes;
+    archives[source] = bytes;
   }
 
-  final build = buildCatalog(
-    release: release,
-    foods: readIndb(
-      readXlsx(files['INDB.xlsx']!),
-      readXlsx(files['recipes.xlsx']!),
-    ),
-    curation: jsonDecode(read('$_here/curation.json')) as Map<String, dynamic>,
-    searchWords: [
-      for (final group in jsonDecode(read('$_here/search_words.json')) as List)
-        (group as List).cast<String>(),
-    ],
-    lock: read('$_assets/$lockFile'),
-  );
+  final CatalogBuild build;
+  try {
+    build = buildCatalog(
+      release: release,
+      foods: readUsda(
+        archives,
+        (jsonDecode(read('$_here/foods.json')) as List)
+            .cast<Map<String, dynamic>>(),
+      ),
+      searchWords: [
+        for (final group
+            in jsonDecode(read('$_here/search_words.json')) as List)
+          (group as List).cast<String>(),
+      ],
+      lock: read('$_assets/$lockFile'),
+    );
+  } on FormatException catch (e) {
+    throw CatalogToolException(e.message);
+  }
   final json = '${const JsonEncoder.withIndent(' ').convert(build.catalog)}\n';
   final errors = [
     ...checkCatalog(json, build.lock),
@@ -123,17 +130,7 @@ String run(List<String> args, Directory root) {
 
   File('${out.path}/$catalogFile').writeAsStringSync(json);
   File('${out.path}/$lockFile').writeAsStringSync(build.lock);
-  if (!publish) {
-    File('${out.path}/left_out.txt').writeAsStringSync(
-      [
-        for (final MapEntry(key: code, value: reason) in build.leftOut.entries)
-          '$code\t$reason',
-        '',
-      ].join('\n'),
-    );
-  }
   final count = (build.catalog['foods'] as List).length;
-  return '$count foods written to ${out.path}, '
-      '${build.leftOut.length} left out.'
+  return '$count foods written to ${out.path}.'
       '${errors.isEmpty ? '' : '\nNot publishable yet: ${errors.join('; ')}'}';
 }

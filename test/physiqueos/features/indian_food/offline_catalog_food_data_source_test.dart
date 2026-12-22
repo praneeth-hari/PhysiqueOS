@@ -9,7 +9,7 @@ import 'package:opennutritracker/features/add_meal/data/data_sources/off_data_so
 import 'package:opennutritracker/features/add_meal/data/repository/products_repository.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 
-/// Test-only rows: shaped like real catalog rows, values not from INDB.
+/// Test-only rows: shaped like real catalog rows, values made up.
 Map<String, dynamic> _food(
   int id,
   String name, {
@@ -17,7 +17,7 @@ Map<String, dynamic> _food(
   List<Map<String, dynamic>> portions = const [],
 }) => {
   'food_id': id,
-  'source': 'indb',
+  'source': 'fdc_survey',
   'source_code': 'TEST$id',
   'name': name,
   'energy_kcal_100': 100.0,
@@ -88,6 +88,26 @@ void main() {
     );
     for (final food in catalog.foods) {
       expect(lock, contains(food.foodId));
+    }
+  });
+
+  test('everyday Indian foods are found in the bundled catalog', () async {
+    final bundled = OfflineCatalogFoodDataSource();
+    for (final MapEntry(key: query, value: name) in {
+      'roti': 'Roti / Chapati',
+      'phulka': 'Roti / Chapati',
+      'idly': 'Idli',
+      'dal': 'Dal, cooked with ghee',
+      'arhar dal': 'Toor dal (pigeon peas), raw',
+      'curd': 'Curd / Dahi (plain yogurt), low fat',
+      'chole': 'Chickpeas (chole / kabuli chana), boiled',
+      'bhindi': 'Okra (bhindi), raw',
+      'atta': 'Atta (whole wheat flour)',
+      'chai': 'Chai (tea with milk and sugar)',
+      'chicken breast raw': 'Chicken breast, without skin, raw',
+    }.entries) {
+      final found = await bundled.fetchSearchWordResults(query);
+      expect(found.firstOrNull?.name, name, reason: query);
     }
   });
 
