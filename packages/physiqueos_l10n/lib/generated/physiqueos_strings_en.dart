@@ -740,4 +740,115 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   @override
   String get stepsInfo =>
       'Steps do not change your calorie goal: your activity level already covers everyday walking.';
+
+  @override
+  String get progress => 'Progress';
+
+  @override
+  String progressDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressRange(String from, String to) {
+    return '$from – $to. Today is added when it is over.';
+  }
+
+  @override
+  String progressLogged(int logged, int days) {
+    return '$logged of $days days logged';
+  }
+
+  @override
+  String progressCard(int logged) {
+    return 'Last 7 days: $logged logged';
+  }
+
+  @override
+  String get progressNothing => 'Nothing logged on these days.';
+
+  @override
+  String get progressFood => 'Food';
+
+  @override
+  String get progressAverage => 'Average eaten';
+
+  @override
+  String get progressGoal => 'Average goal';
+
+  @override
+  String get progressOnTarget => 'Days within 10% of the goal';
+
+  @override
+  String progressOf(int part, int whole) {
+    return '$part of $whole';
+  }
+
+  @override
+  String progressEatenOfGoal(String eaten, String goal) {
+    return '$eaten of $goal';
+  }
+
+  @override
+  String get progressProtein => 'Average protein';
+
+  @override
+  String get progressCarbs => 'Average carbs';
+
+  @override
+  String get progressFat => 'Average fat';
+
+  @override
+  String get progressDayTypes => 'By day type';
+
+  @override
+  String get progressWeight => 'Weight';
+
+  @override
+  String progressWeightRange(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get progressChange => 'Change';
+
+  @override
+  String get progressLatest => 'Weighed once';
+
+  @override
+  String get progressWorkouts => 'Workouts';
+
+  @override
+  String get progressCount => 'Finished';
+
+  @override
+  String get progressTime => 'Time';
+
+  @override
+  String get progressRecords => 'New records';
+
+  @override
+  String get progressStepsAverage => 'Average on days with steps';
+
+  @override
+  String get progressStepsDays => 'Days with steps';
+
+  @override
+  String get progressStepsPartial => 'Days counted by the phone only (partial)';
+
+  @override
+  String progressBefore(String value) {
+    return 'before: $value';
+  }
+
+  @override
+  String progressCardFood(String energy) {
+    return '$energy a day';
+  }
 }

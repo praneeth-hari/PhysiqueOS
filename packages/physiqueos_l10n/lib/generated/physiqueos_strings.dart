@@ -1386,6 +1386,180 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Steps do not change your calorie goal: your activity level already covers everyday walking.'**
   String get stepsInfo;
+
+  /// No description provided for @progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progress;
+
+  /// No description provided for @progressDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{1 day} other{{days} days}}'**
+  String progressDays(int days);
+
+  /// No description provided for @progressRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}. Today is added when it is over.'**
+  String progressRange(String from, String to);
+
+  /// No description provided for @progressLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'{logged} of {days} days logged'**
+  String progressLogged(int logged, int days);
+
+  /// No description provided for @progressCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days: {logged} logged'**
+  String progressCard(int logged);
+
+  /// No description provided for @progressNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged on these days.'**
+  String get progressNothing;
+
+  /// No description provided for @progressFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get progressFood;
+
+  /// No description provided for @progressAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average eaten'**
+  String get progressAverage;
+
+  /// No description provided for @progressGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Average goal'**
+  String get progressGoal;
+
+  /// No description provided for @progressOnTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Days within 10% of the goal'**
+  String get progressOnTarget;
+
+  /// No description provided for @progressOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{part} of {whole}'**
+  String progressOf(int part, int whole);
+
+  /// No description provided for @progressEatenOfGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} of {goal}'**
+  String progressEatenOfGoal(String eaten, String goal);
+
+  /// No description provided for @progressProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Average protein'**
+  String get progressProtein;
+
+  /// No description provided for @progressCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Average carbs'**
+  String get progressCarbs;
+
+  /// No description provided for @progressFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Average fat'**
+  String get progressFat;
+
+  /// No description provided for @progressDayTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'By day type'**
+  String get progressDayTypes;
+
+  /// No description provided for @progressWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get progressWeight;
+
+  /// No description provided for @progressWeightRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String progressWeightRange(String from, String to);
+
+  /// No description provided for @progressChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get progressChange;
+
+  /// No description provided for @progressLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighed once'**
+  String get progressLatest;
+
+  /// No description provided for @progressWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get progressWorkouts;
+
+  /// No description provided for @progressCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get progressCount;
+
+  /// No description provided for @progressTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get progressTime;
+
+  /// No description provided for @progressRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'New records'**
+  String get progressRecords;
+
+  /// No description provided for @progressStepsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average on days with steps'**
+  String get progressStepsAverage;
+
+  /// No description provided for @progressStepsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with steps'**
+  String get progressStepsDays;
+
+  /// No description provided for @progressStepsPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Days counted by the phone only (partial)'**
+  String get progressStepsPartial;
+
+  /// No description provided for @progressBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'before: {value}'**
+  String progressBefore(String value);
+
+  /// No description provided for @progressCardFood.
+  ///
+  /// In en, this message translates to:
+  /// **'{energy} a day'**
+  String progressCardFood(String energy);
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {

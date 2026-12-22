@@ -2,6 +2,8 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/physiqueos/features/progress/domain/progress_service.dart';
+import 'package:opennutritracker/physiqueos/features/progress/presentation/progress_card.dart';
 import 'package:opennutritracker/physiqueos/features/steps/domain/step_service.dart';
 import 'package:opennutritracker/physiqueos/features/steps/presentation/steps_card.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_service.dart';
@@ -14,7 +16,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/presentation/runni
 ///
 /// Upstream's own cards all stay (plan R3). A module adds its card here only
 /// once its data exists: the day type (M3), a running workout (M7a), steps
-/// (M7b), a progress snapshot (M8). Empty where PhysiqueOS is not
+/// (M7b), the last week (M8). Empty where PhysiqueOS is not
 /// registered (upstream's own tests).
 List<Widget> physiqueOSTodayCards(BuildContext context) => [
   // Not const: it reads today again whenever Home rebuilds.
@@ -24,4 +26,6 @@ List<Widget> physiqueOSTodayCards(BuildContext context) => [
   if (locator.isRegistered<WorkoutRepository>()) RunningWorkoutCard(),
   // ignore: prefer_const_constructors
   if (locator.isRegistered<StepService>()) StepsCard(),
+  // ignore: prefer_const_constructors
+  if (locator.isRegistered<ProgressService>()) ProgressCard(),
 ];

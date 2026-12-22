@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:health/health.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/physiqueos/features/progress/domain/progress_service.dart';
 import 'package:opennutritracker/physiqueos/features/steps/data/health_connect_steps.dart';
 import 'package:opennutritracker/physiqueos/features/steps/data/phone_step_counter.dart';
 import 'package:opennutritracker/physiqueos/features/steps/data/step_repository.dart';
@@ -118,6 +119,17 @@ Future<void> registerPhysiqueOS(
       locator<StepRepository>(),
       const SensorStepCounter(),
       HealthConnectSteps(Health()),
+      locator(),
+    ),
+  );
+  locator.registerLazySingleton<ProgressService>(
+    () => ProgressService(
+      locator(),
+      locator(),
+      locator(),
+      locator<TargetRepository>(),
+      locator<WorkoutRepository>(),
+      locator<StepRepository>(),
       locator(),
     ),
   );
