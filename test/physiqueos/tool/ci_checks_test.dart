@@ -305,6 +305,24 @@ void main() {
     },
   );
 
+  test('only the exercise pack may be ignored, and never committed', () {
+    const folder = 'assets/physiqueos/exercises';
+    expect(checkIgnoredFiles(['$folder/squat-start.webp']), isEmpty);
+    expect(checkIgnoredFiles(['lib/physiqueos/a.lock']), hasLength(1));
+    expect(
+      checkExercisePack([
+        '$folder/.gitignore',
+        '$folder/README.md',
+        '$folder/own-overhead-press-start.webp',
+      ]),
+      isEmpty,
+    );
+    expect(
+      checkExercisePack(['$folder/library.json', '$folder/squat-start.webp']),
+      hasLength(2),
+    );
+  });
+
   test('the repository passes every static check', () {
     expect(runStaticChecks(RepoFiles.load(Directory.current)), isEmpty);
   });
