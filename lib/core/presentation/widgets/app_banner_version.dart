@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:opennutritracker/core/presentation/widgets/dynamic_ont_logo.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+// PhysiqueOS seam: B4
+import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 
 class AppBannerVersion extends StatelessWidget {
   final String versionNumber;
@@ -11,7 +12,8 @@ class AppBannerVersion extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const SizedBox(height: 70, child: DynamicOntLogo()),
+        // PhysiqueOS seam: B4
+        const SizedBox(height: 70, child: PhysiqueOSLogo()),
         Text(
           S.of(context).appTitle,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(

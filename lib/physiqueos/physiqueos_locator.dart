@@ -18,6 +18,7 @@ import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.da
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
+import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 
 /// The single PhysiqueOS DI entry point, called once from `initLocator` at
 /// seam S1: after upstream's last registration and before its startup steps
@@ -65,6 +66,10 @@ Future<void> registerPhysiqueOS(
   );
   // The tip jar is off: no store, and no Play Billing (seam B3a).
   await replaceLazySingleton<TipStore>(locator, NoopTipStore.new);
+  // The Support row, which leads to the tip jar, is hidden (seam S4).
+  locator.registerSingleton<PhysiqueOSSettingsRows>(
+    const PhysiqueOSSettingsRows(),
+  );
   if (!supabaseConfigured) {
     await replaceLazySingleton<SpFoodDataSource>(
       locator,

@@ -59,7 +59,10 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.opennutritracker.ont.opennutritracker"
+        // PhysiqueOS seam: B1 — its own Android app ID, so it installs alongside
+        // OpenNutriTracker. `namespace`, the Kotlin package and the manifests'
+        // `package` stay upstream's (plan D1, R1).
+        applicationId "com.praneethhari.physiqueos"
         // The health package's Health Connect client requires API 26; Flutter's
         // default is 24, so the floor is pinned here.
         //

@@ -244,7 +244,7 @@ lib/
       entity/       # Plain domain models (suffixed Entity)
       usecase/      # Business logic operations
     presentation/
-      main_screen.dart  # Bottom nav shell (Home / Diary / Profile)
+      main_screen.dart  # Bottom nav shell (Home / Diary / Trends / You)
       widgets/          # Shared UI components
     styles/       # Color schemes, typography
     utils/        # locator.dart (DI), hive_db_provider.dart, env.dart, calc/, etc.
@@ -278,7 +278,7 @@ Each feature follows the same three-layer structure:
 
 ### Navigation
 
-Named routes are defined in `NavigationOptions` and registered in `main.dart`. The three main tabs (Home / Diary / Profile) share a single `MainScreen` shell with `NavigationBar`; all other screens are pushed onto the route stack.
+Named routes are defined in `NavigationOptions` and registered in `main.dart`. The four main tabs (Home / Diary / Trends / You, listed in `lib/physiqueos/features/shell/physiqueos_shell_tabs.dart`) share a single `MainScreen` shell with a `BottomAppBar` around the centre Add button; all other screens are pushed onto the route stack.
 
 ### State management
 
@@ -347,7 +347,7 @@ Issue forms and the PR template live under `.github/`:
 | `.github/ISSUE_TEMPLATE/bug_report.yml` | Structured bug reports (repro steps, platform, app/OS version, feature area, logs) |
 | `.github/ISSUE_TEMPLATE/feature_request.yml` | Feature proposals (problem, solution, alternatives, area/platform) |
 | `.github/ISSUE_TEMPLATE/question.yml` | Usage / contributor questions |
-| `.github/ISSUE_TEMPLATE/config.yml` | Disables blank issues; contact links (privacy, Open Food Facts, Discussions) |
+| `.github/ISSUE_TEMPLATE/config.yml` | Disables blank issues; one contact link (Open Food Facts) |
 | `.github/PULL_REQUEST_TEMPLATE.md` | PR checklist: summary, type, test plan, semantics IDs, l10n, codegen, no secrets |
 
 When filing issues or opening PRs, prefer these templates. Product/food-database data errors belong on Open Food Facts (or the backend repo), not app bug reports — the forms call this out in their checklists.

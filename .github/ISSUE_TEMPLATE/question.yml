@@ -1,5 +1,6 @@
 name: Question
-description: Ask a question about using or contributing to OpenNutriTracker
+# PhysiqueOS seam: B5 — branded for the fork; warns that questions are public.
+description: Ask a question about using or contributing to PhysiqueOS
 title: "[Question]: "
 labels: ["question"]
 body:
@@ -8,6 +9,9 @@ body:
       value: |
         Use this form for usage questions, contributor onboarding, or clarifying how something works.
         For bugs or new features, please open a Bug report or Feature request instead.
+
+        > **GitHub questions are public.** Anyone can read what you post here, and edits and deleted comments may still be visible in the history.
+        > Do **not** share personal health information (weight, measurements, food diary, goals, medical details), personal identifiers (name, email address, phone number, location) or unredacted logs, screenshots or backup files. Describe your question in general terms, or redact the details first.
 
   - type: textarea
     id: question
@@ -64,4 +68,6 @@ body:
         - label: I have checked the README and existing issues for an answer
           required: true
         - label: This is a question, not a bug report or feature request
+          required: true
+        - label: I understand this question is public, and I have not included personal health information, personal identifiers or unredacted logs
           required: true

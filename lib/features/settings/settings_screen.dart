@@ -44,7 +44,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/diary_day_boundary_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_adjustment_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
@@ -53,6 +52,10 @@ import 'package:opennutritracker/features/settings/presentation/widgets/nutrient
 import 'package:opennutritracker/features/settings/presentation/widgets/per_meal_kcal_share_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:opennutritracker/features/settings/presentation/support/support_screen.dart';
+// PhysiqueOS seam: B4
+import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
+// PhysiqueOS seam: S4
+import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 
 /// What the settings route was opened *for*.
 ///
@@ -635,17 +638,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsGroup(
                 palette: palette,
                 tiles: [
-                  SettingsTile(
-                    identifier: 'settings-support',
-                    palette: palette,
-                    icon: Icons.favorite_rounded,
-                    title: S.of(context).settingsSupportLabel,
-                    subtitle: S.of(context).settingsSupportSubtitle,
-                    showChevron: true,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SupportScreen()),
+                  // PhysiqueOS seam: S4 — hidden in PhysiqueOS (M1).
+                  if (PhysiqueOSSettingsRows.showsSupport(locator))
+                    SettingsTile(
+                      identifier: 'settings-support',
+                      palette: palette,
+                      icon: Icons.favorite_rounded,
+                      title: S.of(context).settingsSupportLabel,
+                      subtitle: S.of(context).settingsSupportSubtitle,
+                      showChevron: true,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SupportScreen()),
+                      ),
                     ),
-                  ),
                   SettingsTile(
                     palette: palette,
                     icon: Icons.policy_rounded,
@@ -1421,17 +1426,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _reportError(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = S.of(context).errorOpeningEmail;
-
-    // Cannot open email app: show error snackbar.
-    if (await tryLaunchExternalUrl(
-      "mailto:${AppConst.reportErrorEmail}?subject=Report_Error",
-      mode: LaunchMode.platformDefault,
-    )) {
-      return;
-    }
-    messenger.showSnackBar(SnackBar(content: Text(errorText)));
+    // PhysiqueOS seam: B5 — the issue tracker, not upstream's email address.
+    // Cannot open the browser: show the error snackbar.
+    await openUrlOrShowError(context, AppConst.newIssueUrl);
   }
 
   void _showPrivacyDialog(
@@ -1511,13 +1508,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       showAboutDialog(
         context: context,
         applicationName: S.of(context).appTitle,
-        applicationIcon: SizedBox(
+        // PhysiqueOS seam: B4
+        applicationIcon: const SizedBox(
           width: 40,
-          child: Image.asset(
-            Theme.of(context).brightness == Brightness.dark
-                ? 'assets/icon/ont_logo_square_color_white_1024x1024.png'
-                : 'assets/icon/ont_logo_square_color_back_1024x1024.png',
-          ),
+          height: 40,
+          child: PhysiqueOSLogo(),
         ),
         applicationVersion: packageInfo.version,
         applicationLegalese: S.of(context).appLicenseLabel,

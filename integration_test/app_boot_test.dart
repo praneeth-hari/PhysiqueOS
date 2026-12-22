@@ -84,8 +84,9 @@ void main() {
       // English ARB entry, so a wording change has to be made here too. CI
       // runs English, which is where this half earns its keep.
       if (S.of(introContext).localeName.startsWith('en')) {
+        // PhysiqueOS seam: B6 — the English copy after the rebrand.
         const appDescriptionEn =
-            'OpenNutriTracker is a free and open-source calorie and '
+            'PhysiqueOS is a free and open-source calorie and '
             'nutrient tracker that respects your privacy.';
         expect(localizedDescription, appDescriptionEn,
             reason: 'the English appDescription copy changed');

@@ -58,11 +58,13 @@
         </intent>
     </queries>
 
+   <!-- PhysiqueOS seam: B4 — the PhysiqueOS launcher icon
+        (mipmap-anydpi-v26/ic_launcher_physiqueos.xml). -->
    <application
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher_physiqueos"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules">

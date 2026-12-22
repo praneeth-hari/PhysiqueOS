@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:opennutritracker/core/presentation/widgets/dynamic_ont_logo.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+// PhysiqueOS seam: B4
+import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 
 class HomeAppbar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppbar({super.key});
@@ -10,7 +11,8 @@ class HomeAppbar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       title: Row(
         children: [
-          const SizedBox(width: 40, child: DynamicOntLogo()),
+          // PhysiqueOS seam: B4
+          const SizedBox(width: 40, height: 32, child: PhysiqueOSLogo()),
           Expanded(
             child: RichText(
               text: TextSpan(
