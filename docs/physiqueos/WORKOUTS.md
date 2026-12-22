@@ -45,7 +45,15 @@ app has the built-in exercises, without pictures; everything else works.
   GPL-3.0 app is all right with them.
 
 The ready-made plans (`workout_plan.dart`) are our own and use built-in
-exercises only. Adding one makes ordinary routines with fixed ids, so adding it
+exercises only. The Gym tab starts with one split for each level, the usual
+choice of training guides: full body for beginners (3 days a week), upper and
+lower body for intermediates (4), push, pull, legs for advanced lifters (6). A
+study review found no real difference between splits when the weekly sets are
+the same ([Ramos-Campo et al. 2024](https://pubmed.ncbi.nlm.nih.gov/38595233/)),
+so the level mainly decides how much work there is. A plan without equipment is
+further down.
+
+A plan's workout starts with one tap. Adding a plan makes ordinary routines with fixed ids, so adding it
 again brings back a deleted routine and leaves a changed one alone.
 
 ## In the diary

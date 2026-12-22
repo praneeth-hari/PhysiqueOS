@@ -56,6 +56,32 @@
   "recompositionCareful": "Ask a doctor first",
   "recompositionCarefulText": "If you have kidney disease, are pregnant or breastfeeding, are under 18, or have had an eating disorder, talk to a doctor or dietitian before you choose this goal.",
   "recompositionChoose": "Choose this goal",
+  "splashHi": "Hi!",
+  "splashHiName": "Hi {name}!",
+  "@splashHiName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splashReady": "Ready to train?",
+  "creditDeveloper": "Developed by {name}",
+  "@creditDeveloper": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "creditUpstream": "Based on {name}, a free and open-source app",
+  "@creditUpstream": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAppSounds": "App sounds",
   "settingsAppSoundsHint": "Quiet sounds for taps and finished sets. Silent when your phone is.",
   "backupCsvNote": "CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.",
@@ -430,27 +456,46 @@
       }
     }
   },
-  "gymPlans": "Ready-made plans",
-  "gymPlansHelp": "Examples to start from. Adding one makes ordinary routines, which you can change or delete.",
+  "gymSplits": "Workout splits",
+  "gymLevelBeginner": "Beginner",
+  "gymLevelIntermediate": "Intermediate",
+  "gymLevelAdvanced": "Advanced",
+  "gymPlanDays": "{count} days a week",
+  "@gymPlanDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gymPlanRunning": "Finish the running workout before you start another.",
+  "gymPlanAddHelp": "Then you can change the exercises to suit you.",
   "gymPlanAdd": "Add to my routines",
   "gymPlanAdded": "In your routines",
   "gymPlanFullBody": "Full body",
-  "gymPlanFullBodyHelp": "Two workouts to take in turn, 2 or 3 days a week. Good to begin with.",
+  "gymPlanFullBodyHelp": "New to the gym, or training for less than about 6 months. You train the whole body each time and learn the main lifts.",
+  "gymPlanFullBodyWeek": "For example: Monday A, Wednesday B, Friday A. Start the next week with B.",
   "gymPlanUpperLower": "Upper and lower body",
-  "gymPlanUpperLowerHelp": "Four workouts, 4 days a week.",
+  "gymPlanUpperLowerHelp": "Training regularly for about 6 months to 2 years. Each muscle gets more work, twice a week.",
+  "gymPlanUpperLowerWeek": "For example: Monday upper A, Tuesday lower A, Thursday upper B, Friday lower B.",
   "gymPlanPushPullLegs": "Push, pull, legs",
-  "gymPlanPushPullLegsHelp": "Three workouts, 3 to 6 days a week.",
+  "gymPlanPushPullLegsHelp": "Training regularly for 2 years or more, and used to hard training. Fewer days are fine too: just do the next workout in turn.",
+  "gymPlanPushPullLegsWeek": "For example: Monday to Saturday in the order below. Rest on Sunday.",
   "gymPlanNoEquipment": "At home, no equipment",
-  "gymPlanNoEquipmentHelp": "One workout, 3 days a week.",
+  "gymPlanNoEquipmentHelp": "One workout with your own body weight.",
+  "gymPlanNoEquipmentWeek": "For example: Monday, Wednesday and Friday.",
   "gymPlanDayFullBodyA": "Full body A",
   "gymPlanDayFullBodyB": "Full body B",
   "gymPlanDayUpperA": "Upper body A",
   "gymPlanDayLowerA": "Lower body A",
   "gymPlanDayUpperB": "Upper body B",
   "gymPlanDayLowerB": "Lower body B",
-  "gymPlanDayPush": "Push",
-  "gymPlanDayPull": "Pull",
-  "gymPlanDayLegs": "Legs",
+  "gymPlanDayPush": "Push A",
+  "gymPlanDayPull": "Pull A",
+  "gymPlanDayLegs": "Legs A",
+  "gymPlanDayPushB": "Push B",
+  "gymPlanDayPullB": "Pull B",
+  "gymPlanDayLegsB": "Legs B",
   "gymPlanDayHome": "At home",
   "gymPlanSets": "{sets} × {count}",
   "@gymPlanSets": {

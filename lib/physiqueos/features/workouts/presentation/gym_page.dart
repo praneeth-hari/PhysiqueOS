@@ -6,18 +6,17 @@ import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
-import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
-import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
-import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_plan.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picker.dart';
-import 'package:opennutritracker/physiqueos/features/workouts/presentation/plans_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/plan_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/routine_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/start_workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -41,7 +40,7 @@ class _GymPageState extends State<GymPage> {
     locator<HiveDBProvider>(),
     locator<PhysiqueStore>().replaced,
   ]);
-  bool _starting = false;
+  final _starter = WorkoutStarter();
 
   Future<_Gym> _load() async {
     final workouts = locator<WorkoutRepository>();
@@ -52,23 +51,11 @@ class _GymPageState extends State<GymPage> {
     );
   }
 
-  Future<void> _start(Routine? routine) async {
-    if (_starting) return;
-    _starting = true;
-    final session = WorkoutSession(
-      id: IdGenerator.getUniqueID(),
-      name: routine?.name ?? physiqueStringsOf(context).gymWorkout,
-      start: DateTime.now(),
-      exercises: routine?.exercises ?? const [],
-    );
-    final stamp = ProfileStamp.now();
-    final saved = await saveOrTell(
-      context,
-      () => locator<WorkoutRepository>().saveSession(session, startedOn: stamp),
-    );
-    _starting = false;
-    if (saved && mounted) await WorkoutScreen.open(context, session);
-  }
+  Future<void> _start(Routine? routine) => _starter.start(
+    context,
+    name: routine?.name ?? physiqueStringsOf(context).gymWorkout,
+    exercises: routine?.exercises ?? const [],
+  );
 
   @override
   Widget build(BuildContext context) => LoadOrRetry<_Gym>(
@@ -81,10 +68,19 @@ class _GymPageState extends State<GymPage> {
         for (final session in gym.sessions)
           if (session.isFinished) session,
       ];
+      final splits = [
+        _header(context, l10n.gymSplits),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: Dimens.spacing16),
+          child: WorkoutSplits(),
+        ),
+      ];
       return ListView(
         // Room for the docked Add button.
         padding: const EdgeInsets.only(bottom: 88),
         children: [
+          // A running workout comes first; else the splits do.
+          if (running == null) ...splits,
           Padding(
             padding: const EdgeInsets.all(Dimens.spacing16),
             child: running == null
@@ -115,6 +111,7 @@ class _GymPageState extends State<GymPage> {
                     ],
                   ),
           ),
+          if (running != null) ...splits,
           _header(context, l10n.gymRoutines),
           if (gym.routines.isEmpty) _hint(l10n.gymRoutineHelp),
           for (final (index, routine) in gym.routines.indexed)
@@ -150,12 +147,12 @@ class _GymPageState extends State<GymPage> {
             ),
           ),
           Semantics(
-            identifier: 'gym-plans',
+            identifier: 'gym-plan-home',
             child: ListTile(
-              leading: const Icon(Icons.auto_awesome_motion_rounded),
-              title: Text(l10n.gymPlans),
+              leading: const Icon(Icons.home_rounded),
+              title: Text(l10n.gymPlanNoEquipment),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => PlansScreen.open(context),
+              onTap: () => PlanScreen.open(context, WorkoutPlan.noEquipment),
             ),
           ),
           Semantics(
