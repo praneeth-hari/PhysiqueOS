@@ -21,6 +21,9 @@ void main() {
     'Butter beans': null,
     'Butternut squash': null,
     'Tofu paneer': null,
+    'Soybean curd': null,
+    'Cream of wheat': null,
+    'Cream of mushroom soup': true,
     'Buttercup lettuce': null,
     'Chena (elephant foot yam)': null,
     // These often have casein.

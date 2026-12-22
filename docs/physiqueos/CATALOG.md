@@ -11,17 +11,24 @@ unchanged, through the same interface. It never opens a network connection.
 A configured self-hosted backend keeps upstream's data source; the catalog is
 then not used.
 
-## Status in M4
+## Source
 
-The builder, checks, search and attribution are in place. **The bundled
-catalog is still empty**, because the licence of the intended source, Anuvaad's
-Indian Nutrient Databank (INDB), is not confirmed. Its
-[page](https://www.anuvaad.org.in/indian-nutrient-databank/) says
-"open-access" and names no licence; neither do its spreadsheet and GitHub
-repository. Do not commit INDB data, a preview or a catalog built from it to
-this public repository until `release.json` can state the licence and where it
-was confirmed. Open Food Facts search, custom meals, recipes and recent foods
-do not depend on the catalog.
+The foods come from [USDA FoodData Central](https://fdc.nal.usda.gov/), which
+states that its data are in the public domain and published under CC0 1.0. Two
+releases are used:
+
+| Source code | Release | Used for |
+|---|---|---|
+| `fdc_survey` | FNDDS Survey Foods 2021-2023, October 2024 | Dishes and cooked foods, with household portions |
+| `fdc_sr_legacy` | SR Legacy, April 2018 | Raw pulses, grains, flours, oils, meat and vegetables |
+
+These are American data. A dish has the values of USDA's recipe, not of an
+Indian kitchen or shop, and its portions are cups rather than katoris. The
+catalog has 254 foods; many regional dishes are not in it. Open Food Facts
+search, custom meals and recipes cover the rest.
+
+Anuvaad's Indian Nutrient Databank (INDB) was considered first and is not used,
+because it names no licence. Do not commit INDB data to this repository.
 
 ## Files
 
@@ -31,22 +38,23 @@ do not depend on the catalog.
 | `assets/physiqueos/catalog/catalog_ids.txt` | Every food ID ever shipped, one `<food_id> <source> <source_code>` line each. Append-only. Not bundled |
 | `tool/physiqueos/catalog/build_catalog.dart` | Builds both files from a downloaded release |
 | `tool/physiqueos/catalog/release.json` | The pinned release: SHA-256 of each file, attribution, licence, and where the licence was confirmed (`permission`) |
-| `tool/physiqueos/catalog/curation.json` | Reviewed decisions per source code: `exclude` or `include` with the reason, `name`, `aliases` |
+| `tool/physiqueos/catalog/foods.json` | The reviewed foods, one line each: source, code, USDA's description, our name and state, and optionally `serving` (the portion shown first) and `aliases` |
+| `tool/physiqueos/catalog/usda_source.dart` | Reads those foods from USDA's CSV downloads |
 | `tool/physiqueos/catalog/search_words.json` | Groups of spellings and names that mean the same, such as roti and chapati |
 | `tool/physiqueos/catalog/catalog_checks.dart` | The rules below, used by the builder and by CI |
 
 ## Building
 
-1. Download `INDB.xlsx` and `recipes.xlsx` of the pinned release into a folder
-   outside the repository.
-2. Look at a preview, which also lists every food left out and why:
+1. Download the two zips named in `release.json` from
+   [FoodData Central](https://fdc.nal.usda.gov/download-datasets/) into a
+   folder outside the repository. Do not unpack them.
+2. Look at a preview:
 
    ```bash
    dart run tool/physiqueos/catalog/build_catalog.dart --from <folder> --preview <folder outside the repository>
    ```
 
-3. Fill in `licence`, `licence_url` and `permission` in `release.json` once
-   they are confirmed, then write the app's files:
+3. Write the app's files:
 
    ```bash
    dart run tool/physiqueos/catalog/build_catalog.dart --from <folder> --publish
@@ -55,28 +63,37 @@ do not depend on the catalog.
 The tool refuses files that are not the pinned release, a preview inside the
 repository, and publishing without a stated licence.
 
-### What is left out
+### Adding a food
 
-- A recipe with one oil entry of 100 g or more. INDB counts frying oil as
-  eaten, so a samosa comes to several times its real energy. This also drops
-  some cakes and pickles that do contain that much; `include` brings one back.
-- Values that cannot be right: energy more than 20% (and 25 kcal) away from
-  the macros, negative values, more than 100 g of macros in 100 g.
-- Recipes that `curation.json` excludes, mostly because cooking water that is
-  thrown away was counted, or water that is absorbed was not.
+Add a line to `foods.json` and build. The build fails when the code's USDA
+description is not the one on the line, when `serving` is not one of its
+portions, and when its values cannot be right: energy more than 20% (and
+25 kcal) away from the macros, negative values, more than 100 g of macros in
+100 g. Check by eye as well:
 
-INDB gives a serving's energy, not its weight, so the weight is calculated from
-it. Servings that are a whole container or dish, or weigh more than 450 g
-(150 g for a "piece"), are dropped and the food is logged by weight.
+- **The ingredients** (`input_food.csv`). The name must say what is in it: USDA's
+  "Tea, hot, with milk" has sugar, and "fat added" is often a mix of oil and
+  butter.
+- **Water.** Left out for this reason: "Cheese, paneer" (whole milk that was
+  never drained, 22 g of carbohydrate) and "Pakora" (batter water that would
+  boil off, 125 kcal). Paneer is best logged from a product's label.
+- **The species.** Atlantic mackerel is not sold as bangda, so it does not say
+  so.
 
-INDB's free sugars are not total sugars, so sugars stay unknown.
+Dairy is read from the names of the food and all its ingredients. Portions that
+are areas, ounces or packages are left out; the first one is USDA's usual
+amount unless `serving` says otherwise.
+
+A survey food gets a new code in each USDA release. Moving to a new release
+therefore gives it a new ID here; the old ID stays reserved, and foods already
+in the diary keep their own copy of the values.
 
 ## Format 1
 
 ```json
 {
   "format": 1,
-  "version": "2026.1",
+  "version": "usda-2024.10",
   "source": {
     "name": "…", "release": "…", "url": "…", "attribution": "…",
     "changes": "…", "licence": "…", "licence_url": "…", "permission": "…"
@@ -84,19 +101,19 @@ INDB's free sugars are not total sugars, so sugars stay unknown.
   "foods": [
     {
       "food_id": 910000001,
-      "source": "indb",
-      "source_code": "ASC001",
-      "name": "Dal, toor, cooked",
+      "source": "fdc_survey",
+      "source_code": "2707715",
+      "name": "Paratha, plain",
       "state": "cooked",
       "dairy": false,
-      "energy_kcal_100": 100,
-      "proteins_100": 6.8,
-      "carbohydrates_100": 15.1,
-      "fat_100": 1.2,
-      "serving_size": "1 katori",
-      "serving_gram_weight": 150,
-      "aliases": ["arhar dal", "tuvar dal"],
-      "portions": [{ "label": "1 katori", "gram_weight": 150 }]
+      "energy_kcal_100": 326,
+      "proteins_100": 6.36,
+      "carbohydrates_100": 45.35,
+      "fat_100": 13.2,
+      "serving_size": "1 paratha",
+      "serving_gram_weight": 70,
+      "aliases": ["parantha plain", "parotta plain"],
+      "portions": [{ "label": "1 paratha", "gram_weight": 70 }]
     }
   ]
 }
@@ -106,7 +123,7 @@ Each food row uses the same snake_case keys as upstream's `SpFoodDTO`, plus
 these catalog-only fields:
 
 - `state`: `raw`, `cooked` or `prepared`;
-- `dairy`: whether an ingredient is dairy. Nothing reads it yet;
+- `dairy`: whether an ingredient is dairy, for the dairy badge ([DIET.md](DIET.md));
 - `aliases`: extra names that search matches (regional and transliterated);
 - `portions`: household portions. The food's detail screen takes its serving
   from `serving_size` and `serving_gram_weight`; the AI meal resolver reads
@@ -125,7 +142,7 @@ names first among equals. It returns at most upstream's page size (20).
 The All tab merges these with Open Food Facts using upstream's ranking, which
 reads only the name. A food found through an alias alone is still listed there,
 but below products whose name has the word. Put a food's common names in its
-name ("Chapati/Roti") so that both rank well.
+name ("Roti / Chapati") so that both rank well.
 
 ## Attribution
 

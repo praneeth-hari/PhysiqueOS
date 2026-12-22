@@ -11,107 +11,133 @@ import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_ca
 import '../../../../tool/physiqueos/catalog/build_catalog.dart';
 import '../../../../tool/physiqueos/catalog/catalog_builder.dart';
 import '../../../../tool/physiqueos/catalog/catalog_checks.dart';
-import '../../../../tool/physiqueos/catalog/indb_source.dart';
-import '../../../../tool/physiqueos/catalog/xlsx.dart';
+import '../../../../tool/physiqueos/catalog/usda_source.dart';
 
-// Every food and value here is made up; none is from INDB.
+// Every food and value here is made up; none is from USDA.
 
-/// A workbook with [rows] on its first sheet. Text goes to the shared
-/// strings, as in INDB's files.
-List<int> _xlsx(List<List<Object?>> rows) {
-  final strings = <String>[];
-  String escape(String s) => const HtmlEscape().convert(s);
-  final sheet = StringBuffer('<worksheet xmlns="x"><sheetData>');
-  for (final (r, row) in rows.indexed) {
-    sheet.write('<row r="${r + 1}">');
-    for (final (c, value) in row.indexed) {
-      if (value == null) continue;
-      final ref = '${String.fromCharCode(65 + c)}${r + 1}';
-      if (value is num) {
-        sheet.write('<c r="$ref"><v>$value</v></c>');
-      } else {
-        strings.add('$value');
-        sheet.write('<c r="$ref" t="s"><v>${strings.length - 1}</v></c>');
-      }
-    }
-    sheet.write('</row>');
-  }
-  sheet.write('</sheetData></worksheet>');
-  final shared =
-      '<sst xmlns="x">'
-      '${strings.map((s) => '<si><t>${escape(s)}</t></si>').join()}</sst>';
+List<int> _zip(Map<String, String> tables) {
   final archive = Archive();
-  for (final (name, content) in [
-    ('xl/sharedStrings.xml', shared),
-    ('xl/worksheets/sheet1.xml', '$sheet'),
-  ]) {
-    final bytes = utf8.encode(content);
-    archive.addFile(ArchiveFile(name, bytes.length, bytes));
+  for (final MapEntry(key: name, value: text) in tables.entries) {
+    final bytes = utf8.encode(text);
+    archive.addFile(ArchiveFile('release/$name', bytes.length, bytes));
   }
   return ZipEncoder().encode(archive);
 }
 
-const _foodHeader = [
-  'food_code',
-  'food_name',
-  'energy_kcal',
-  'protein_g',
-  'carb_g',
-  'fat_g',
-  'sfa_mg',
-  'servings_unit',
-  'unit_serving_energy_kcal',
-];
-const _recipeHeader = [
-  'recipe_code',
-  'ingredient_name_org',
-  'food_code',
-  'food_name',
-  'amount',
-  'unit',
-];
+/// `food_nutrient.csv`: food code → nutrient → amount.
+String _values(Map<String, Map<String, num>> foods) => [
+  'id,fdc_id,nutrient_id,amount',
+  for (final MapEntry(key: code, value: values) in foods.entries)
+    for (final MapEntry(:key, :value) in values.entries) '1,$code,$key,$value',
+].join('\n');
 
-final _foods = _xlsx([
-  _foodHeader,
-  ['T2', 'Test dal  (Plain & simple )', 100, 6, 14, 2, 500, 'katori', 150],
-  ['T1', 'Test roti', 200, 7, 34, 4, 900, 'roti', 80],
-  ['T3', 'Test samosa', 300, 5, 30, 18, 900, 'samosa', 300],
-  ['T4', 'Test soup', 90, 1, 2, 1, 10, 'bowl', 90],
-  ['T5', 'Test sweet', 200, 7, 34, 4, 900, 'piece', 700],
-]);
-final _recipes = _xlsx([
-  _recipeHeader,
-  ['T1', 'Atta', 'A1', 'Wheat flour', 100, 'g'],
-  ['T1', 'Fat', 'T9', 'Ghee', 1, 'tsp'],
-  ['T2', 'Dal', 'B1', 'Lentils', 50, 'g'],
-  ['T2', 'Coconut milk', 'H1', 'Coconut milk', 50, 'ml'],
-  ['T2', 'Oil', 'T1', 'Oil', 1, 'tbsp'],
-  ['T3', 'Oil', 'T1', 'Oil', 1, 'cup'],
-  ['T4', 'Water', 'K1', 'Water', 900, 'ml'],
-  ['T5', 'Milk', 'L1', 'Milk', 900, 'ml'],
-]);
+/// Shaped like the survey release: nutrients by number, whole portion labels,
+/// and ingredients.
+final _survey = _zip({
+  'food.csv': '''
+"fdc_id","data_type","description"
+"1","survey_fndds_food","Test bread, ""flat"""
+"2","survey_fndds_food","Test curry"
+"3","survey_fndds_food","Test sauce"
+"4","survey_fndds_food","Test soup"
+"5","survey_fndds_food","Test beans, with coconut milk"
+''',
+  'survey_fndds_food.csv': '''
+fdc_id,food_code
+1,11111111
+2,22222222
+3,33333333
+''',
+  'input_food.csv': '''
+fdc_id,sr_code,sr_description
+1,20080,"Flour, whole wheat"
+2,11282,"Onions, raw"
+2,33333333,Test sauce
+3,1001,"Butter, stick"
+5,12118,"Nuts, coconut milk"
+''',
+  'nutrient.csv': 'id,name,nutrient_nbr\n1008,Energy,208\n',
+  'food_nutrient.csv': _values({
+    '1': {'208': 200, '203': 7, '205': 34, '204': 4, '606': 1.23456, '999': 9},
+    '2': {'208': 100, '203': 6, '205': 14, '204': 2},
+    '4': {'208': 90, '203': 1, '205': 2, '204': 1},
+    '5': {'208': 100, '203': 6, '205': 14, '204': 2},
+  }),
+  'food_portion.csv': '''
+fdc_id,seq_num,amount,measure_unit_id,portion_description,modifier,gram_weight
+1,3,,9999,"1 large (8"")",1,52
+1,1,,9999,1 small,1,27
+1,2,,9999,1 medium,1,40
+1,4,,9999,Quantity not specified,1,40
+1,5,,9999,1 surface inch,1,1
+1,6,,9999,1 fl oz,1,28.35
+2,1,,9999,"1 cup, NS as to form",1,240
+''',
+});
+
+/// Shaped like SR Legacy: nutrients by id, and portions in parts.
+final _legacy = _zip({
+  'food.csv': 'fdc_id,data_type,description\n7,sr_legacy_food,"Test, raw"\n',
+  'nutrient.csv': '''
+id,name,nutrient_nbr
+1008,Energy,208
+1003,Protein,203
+1005,Carbohydrate,205
+1004,Fat,204
+''',
+  'food_nutrient.csv': _values({
+    '7': {'1008': 350, '1003': 24, '1005': 62, '1004': 1},
+  }),
+  'measure_unit.csv': 'id,name\n1000,cup\n9999,undetermined\n',
+  'food_portion.csv': '''
+fdc_id,seq_num,amount,measure_unit_id,portion_description,modifier,gram_weight
+7,1,1.0,1000,,,192
+7,2,0.5,1000,,sliced,90
+7,3,3.0,9999,,pods,30
+''',
+});
+
+Map<String, dynamic> _pick(
+  String code,
+  String usda,
+  String name, {
+  String source = 'fdc_survey',
+  String? serving,
+}) => {
+  'source': source,
+  'code': code,
+  'usda': usda,
+  'name': name,
+  'state': 'cooked',
+  'serving': ?serving,
+};
+
+final _bread = _pick('1', 'Test bread, "flat"', 'Test  roti');
+final _curry = _pick('2', 'Test curry', 'Test dal (plain)');
+final _raw = _pick('7', 'Test, raw', 'Test raw', source: 'fdc_sr_legacy');
 
 const _release = {
-  'source': 'indb',
   'name': 'Test source',
   'version': 'test-1',
   'release': 'Test release 1',
   'url': 'https://example.com',
   'attribution': 'Somebody',
   'changes': 'Rounded',
-  'licence': 'CC BY 4.0',
+  'licence': 'CC0 1.0',
   'licence_url': 'https://example.com/licence',
   'permission': 'Test',
 };
 
 CatalogBuild _build({
-  Map<String, dynamic> curation = const {},
+  List<Map<String, dynamic>>? selection,
   String lock = '# header\n',
   List<List<String>> searchWords = const [],
 }) => buildCatalog(
   release: _release,
-  foods: readIndb(readXlsx(_foods), readXlsx(_recipes)),
-  curation: curation,
+  foods: readUsda({
+    'fdc_survey': _survey,
+    'fdc_sr_legacy': _legacy,
+  }, selection ?? [_bread, _curry, _raw]),
   searchWords: searchWords,
   lock: lock,
 );
@@ -121,104 +147,122 @@ Map<String, dynamic> _food(CatalogBuild build, String code) =>
       (f) => f['source_code'] == code,
     );
 
+Matcher _fails(String text) => throwsA(
+  isA<FormatException>().having((e) => e.message, 'message', contains(text)),
+);
+
 void main() {
-  test('reads text, numbers and gaps from a workbook', () {
-    expect(
-      readXlsx(
-        _xlsx([
-          ['a', 'b', 'c'],
-          ['x & y', null, 1.5],
-          [null, null, null],
-        ]),
-      ),
-      [
-        {'a': 'x & y', 'c': '1.5'},
-      ],
-    );
+  test('reads quotes, commas, line breaks and gaps from a CSV', () {
+    expect(readCsv('a,b,c\r\n"x, ""y""\nz",,1.5\r\n"","2",'), [
+      {'a': 'x, "y"\nz', 'b': '', 'c': '1.5'},
+      {'a': '', 'b': '2', 'c': ''},
+    ]);
   });
 
-  group('building from INDB', () {
-    test('keeps sound foods with units, dairy, state and portion', () {
+  group('building from USDA', () {
+    test('takes the values, state, name and portions of a survey food', () {
       final build = _build();
-      final dal = _food(build, 'T2');
-      expect(dal['name'], 'Test dal (Plain & simple)');
-      expect(dal['state'], 'prepared');
-      // Coconut milk is not dairy; ghee is.
-      expect(dal['dairy'], false);
-      expect(_food(build, 'T1')['dairy'], true);
-      // Milligrams of saturated fat become grams.
-      expect(dal['saturated_fat_100'], 0.5);
-      // 150 kcal a serving at 100 kcal per 100 g.
-      expect(dal['serving_size'], '1 katori');
-      expect(dal['serving_gram_weight'], 150);
-      expect(dal['portions'], [
-        {'label': '1 katori', 'gram_weight': 150},
+      final bread = _food(build, '1');
+      expect(bread['source'], 'fdc_survey');
+      expect(bread['name'], 'Test roti');
+      expect(bread['state'], 'cooked');
+      expect(bread['energy_kcal_100'], 200);
+      expect(bread['saturated_fat_100'], 1.235);
+      // The usual amount first, then USDA's order; no areas or ounces.
+      expect(bread['serving_size'], '1 medium');
+      expect(bread['serving_gram_weight'], 40);
+      expect(bread['portions'], [
+        {'label': '1 medium', 'gram_weight': 40},
+        {'label': '1 small', 'gram_weight': 27},
+        {'label': '1 large (8")', 'gram_weight': 52},
       ]);
+      expect(_food(build, '2')['serving_size'], '1 cup');
       expect(checkCatalog(jsonEncode(build.catalog), build.lock), isEmpty);
     });
 
-    test('leaves out frying oil and energy that does not add up', () {
-      expect(_build().leftOut, {
-        'T3': 'counts frying oil as eaten',
-        'T4': 'has energy that does not match its macros',
-      });
+    test('takes nutrient ids and portions in parts from SR Legacy', () {
+      final raw = _food(_build(), '7');
+      expect(raw['proteins_100'], 24);
+      expect(raw['portions'], [
+        {'label': '1 cup', 'gram_weight': 192},
+        {'label': '1/2 cup sliced', 'gram_weight': 90},
+        {'label': '3 pods', 'gram_weight': 30},
+      ]);
     });
 
-    test('drops a "piece" that is a whole serving', () {
-      expect(_food(_build(), 'T5')['portions'], isEmpty);
-      expect(_food(_build(), 'T5'), isNot(contains('serving_gram_weight')));
-    });
-
-    test('curation excludes, includes and renames; a typo fails', () {
+    test('finds dairy in an ingredient of an ingredient', () {
       final build = _build(
-        curation: {
-          'T1': {'exclude': 'made of dust'},
-          'T3': {'include': 'checked'},
-          'T2': {
-            'name': 'Better dal',
-            'aliases': ['varan'],
-          },
-        },
+        selection: [
+          _bread,
+          _curry,
+          _pick('5', 'Test beans, with coconut milk', 'Test beans'),
+        ],
       );
-      expect(build.leftOut['T1'], 'made of dust');
-      expect(_food(build, 'T3')['name'], 'Test samosa');
-      expect(_food(build, 'T2')['name'], 'Better dal');
-      expect(_food(build, 'T2')['aliases'], ['varan']);
+      expect(_food(build, '1')['dairy'], false);
+      expect(_food(build, '2')['dairy'], true);
+      expect(_food(build, '5')['dairy'], false);
+    });
+
+    test('a chosen serving comes first, and must exist', () {
+      Map<String, dynamic> bread(String serving) =>
+          _pick('1', 'Test bread, "flat"', 'Test roti', serving: serving);
+      final build = _build(selection: [bread('1 small')]);
+      expect(_food(build, '1')['serving_gram_weight'], 27);
+      expect(_food(build, '1')['portions'], hasLength(3));
       expect(
-        () => _build(
-          curation: {
-            'T99': {'exclude': 'x'},
-          },
-        ),
-        throwsFormatException,
+        () => _build(selection: [bread('1 huge')]),
+        _fails('has no portion "1 huge"'),
+      );
+    });
+
+    test('refuses a code that is another food, or comes twice', () {
+      expect(
+        () => _build(selection: [_pick('2', 'Test bread', 'Test')]),
+        _fails('fdc_survey 2 is "Test curry", not "Test bread"'),
+      );
+      expect(
+        () => _build(selection: [_pick('99', 'Test', 'Test')]),
+        _fails('fdc_survey 99'),
+      );
+      expect(
+        () => _build(selection: [_pick('1', 'Test', 'Test', source: 'x')]),
+        _fails('no release for x'),
+      );
+      expect(
+        () => _build(selection: [_bread, _bread]),
+        _fails('selected twice'),
+      );
+    });
+
+    test('refuses values that cannot be right', () {
+      expect(
+        () => _build(selection: [_pick('4', 'Test soup', 'Test soup')]),
+        _fails('has energy that does not match its macros'),
+      );
+      expect(
+        () => _build(selection: [_pick('3', 'Test sauce', 'Test sauce')]),
+        _fails('has no energy_kcal_100'),
       );
     });
   });
 
   group('ids', () {
     test('a rebuild keeps every id, and new foods come after the last', () {
-      final first = _build(
-        curation: {
-          'T1': {'exclude': 'not yet'},
-        },
+      final first = _build(selection: [_curry, _raw]);
+      expect(
+        first.lock,
+        '# header\n910000001 fdc_survey 2\n910000002 fdc_sr_legacy 7\n',
       );
-      expect(first.lock, startsWith('# header\n910000001 indb T2\n'));
       final second = _build(lock: first.lock);
-      expect(second.lock, startsWith(first.lock));
-      expect(_food(second, 'T2')['food_id'], 910000001);
-      expect(_food(second, 'T1')['food_id'], 910000003);
+      expect(second.lock, '${first.lock}910000003 fdc_survey 1\n');
+      expect(_food(second, '2')['food_id'], 910000001);
+      expect(_food(second, '1')['food_id'], 910000003);
       expect(_build(lock: second.lock).lock, second.lock);
     });
 
     test('a food that leaves the catalog keeps its id reserved', () {
       final first = _build();
-      final without = _build(
-        lock: first.lock,
-        curation: {
-          'T5': {'exclude': 'gone'},
-        },
-      );
-      expect(without.lock, first.lock);
+      expect(_build(lock: first.lock, selection: [_raw]).lock, first.lock);
     });
   });
 
@@ -234,7 +278,7 @@ void main() {
     );
     for (final query in ['dal', 'daal', 'test daal', 'sada dal', 'sada daal']) {
       final found = await source.fetchSearchWordResults(query);
-      expect(found.map((f) => f.sourceCode), ['T2'], reason: query);
+      expect(found.map((f) => f.sourceCode), ['2'], reason: query);
     }
   });
 
@@ -253,13 +297,13 @@ void main() {
       ]) {
         Directory('${root.path}/$path').createSync(recursive: true);
       }
-      File('${download.path}/INDB.xlsx').writeAsBytesSync(_foods);
-      File('${download.path}/recipes.xlsx').writeAsBytesSync(_recipes);
+      File('${download.path}/survey.zip').writeAsBytesSync(_survey);
+      File('${download.path}/legacy.zip').writeAsBytesSync(_legacy);
       File(
         '${root.path}/assets/physiqueos/catalog/$lockFile',
       ).writeAsStringSync('# header\n');
       for (final (name, content) in [
-        ('curation.json', '{}'),
+        ('foods.json', jsonEncode([_bread, _curry, _raw])),
         ('search_words.json', '[]'),
       ]) {
         File(
@@ -281,8 +325,14 @@ void main() {
           jsonEncode({
             ..._release,
             'files': {
-              'INDB.xlsx': '${sha256.convert(_foods)}',
-              'recipes.xlsx': '${sha256.convert(_recipes)}',
+              'fdc_survey': {
+                'name': 'survey.zip',
+                'sha256': '${sha256.convert(_survey)}',
+              },
+              'fdc_sr_legacy': {
+                'name': 'legacy.zip',
+                'sha256': '${sha256.convert(_legacy)}',
+              },
             },
             ...changes,
           }),
@@ -303,7 +353,7 @@ void main() {
       run(['--from', download.path, '--publish'], root);
       final json = File('${root.path}/$published').readAsStringSync();
       expect(OfflineCatalog.parse(json).foods, hasLength(3));
-      expect(OfflineCatalog.parse(json).source['licence'], 'CC BY 4.0');
+      expect(OfflineCatalog.parse(json).source['licence'], 'CC0 1.0');
     });
 
     test('refuses to publish without a licence, but still previews', () {
@@ -339,10 +389,10 @@ void main() {
 
     test('refuses files that are not the pinned release', () {
       release();
-      File('${download.path}/INDB.xlsx').writeAsBytesSync([..._foods, 0]);
+      File('${download.path}/survey.zip').writeAsBytesSync([..._survey, 0]);
       expect(
         () => run(['--from', download.path, '--publish'], root),
-        refuses('INDB.xlsx is not the pinned release'),
+        refuses('survey.zip is not the pinned release'),
       );
     });
   });
