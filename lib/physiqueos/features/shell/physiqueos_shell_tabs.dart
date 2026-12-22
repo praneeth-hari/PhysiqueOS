@@ -3,18 +3,22 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/presentation/widgets/home_appbar.dart';
 import 'package:opennutritracker/core/presentation/widgets/main_appbar.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/diary/diary_page.dart';
 import 'package:opennutritracker/features/home/home_page.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/features/shell/shell_tab.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// The tabs of the main screen, in bar order (seam S2).
 ///
-/// M2 returns exactly upstream's four tabs, with the same identifiers, icons,
-/// labels and app bars. A module adds its tab here when its feature exists
-/// (Gym in M7a, Progress in M8); there are no placeholder tabs.
+/// Upstream's four tabs, with the same identifiers, icons, labels and app bars,
+/// and Gym in the middle (M7a). Only upstream's where PhysiqueOS is not
+/// registered (upstream's own tests).
 List<ShellTab> physiqueOSShellTabs(BuildContext context) {
   final l10n = S.of(context);
   return [
@@ -35,6 +39,18 @@ List<ShellTab> physiqueOSShellTabs(BuildContext context) {
       appBar: (context) =>
           MainAppbar(title: l10n.diaryLabel, iconData: Icons.book),
     ),
+    if (locator.isRegistered<WorkoutRepository>())
+      ShellTab(
+        id: 'nav-gym',
+        icon: Icons.fitness_center_outlined,
+        selectedIcon: Icons.fitness_center_rounded,
+        label: (context) => physiqueStringsOf(context).gymTab,
+        page: const GymPage(),
+        appBar: (context) => MainAppbar(
+          title: physiqueStringsOf(context).gymTab,
+          iconData: Icons.fitness_center,
+        ),
+      ),
     ShellTab(
       id: 'nav-trends',
       icon: Icons.insights_outlined,

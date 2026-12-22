@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/repository/profile_repository.dart';
@@ -19,7 +20,9 @@ import 'package:opennutritracker/features/settings/data/tip_store.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/tip_jar_cubit.dart';
 import 'package:opennutritracker/physiqueos/core/backup/backup_contributor.dart';
 import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dart';
+import 'package:opennutritracker/physiqueos/core/catch_up.dart';
 import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart';
+import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
@@ -37,7 +40,8 @@ import 'package:opennutritracker/physiqueos/features/targets/domain/target_servi
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
-import 'package:opennutritracker/physiqueos/features/targets/target_day_capture.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
 
 /// The single PhysiqueOS DI entry point, called once from `initLocator` at
 /// seam S1: after upstream's last registration and before its startup steps
@@ -86,6 +90,21 @@ Future<void> registerPhysiqueOS(
       locator(),
     ),
   );
+  locator.registerLazySingleton<WorkoutRepository>(
+    () => WorkoutRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<WorkoutActivityLinker>(
+    () => WorkoutActivityLinker(
+      locator<WorkoutRepository>(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
+  );
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
@@ -93,6 +112,7 @@ Future<void> registerPhysiqueOS(
       TargetsBackupContributor(locator<TargetRepository>()),
       locator<DietRepository>().backup,
       locator<MealTemplateRepository>().backup,
+      locator<WorkoutRepository>().backup,
     ]),
   );
 
@@ -151,10 +171,19 @@ Future<void> registerPhysiqueOS(
 
   // Before upstream's startup steps, which can create day rows.
   await _recordCutOverDay(locator);
-  locator.registerSingleton<TargetDayCapture>(
-    TargetDayCapture(locator<TargetService>(), locator<HiveDBProvider>())
-      ..start(),
-  );
+  CatchUp(
+    locator<HiveDBProvider>(),
+    () => locator<TargetService>().captureUpstreamDays(),
+  ).start();
+  final changes = Listenable.merge([
+    locator<HiveDBProvider>(),
+    locator<PhysiqueStore>().replaced,
+  ]);
+  CatchUp(changes, () async {
+    if (await locator<WorkoutActivityLinker>().reconcile()) {
+      refreshLoggedDays();
+    }
+  }).start();
 }
 
 /// Created by the first widget that needs it. Its callbacks run in the root

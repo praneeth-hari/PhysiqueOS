@@ -1,0 +1,334 @@
+// PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
+
+import 'package:collection/collection.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
+import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picker.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
+
+/// The exercises and sets of a workout or a routine, as a list to edit.
+class ExercisesEditor extends StatefulWidget {
+  final List<SessionExercise> initial;
+  final LiftUnit unit;
+
+  /// What was done last time, by exercise id: shown where a value is missing,
+  /// and taken over when the set is ticked.
+  final Map<String, List<WorkoutSet>> last;
+
+  /// Whether sets can be ticked: in a workout, not in a routine.
+  final bool canTick;
+  final void Function(List<SessionExercise> exercises) onChanged;
+
+  const ExercisesEditor({
+    super.key,
+    required this.initial,
+    required this.unit,
+    required this.onChanged,
+    this.last = const {},
+    this.canTick = false,
+  });
+
+  @override
+  State<ExercisesEditor> createState() => _ExercisesEditorState();
+}
+
+class _Entry {
+  final key = UniqueKey();
+  final Exercise exercise;
+  final List<({Key key, WorkoutSet set})> sets;
+
+  _Entry(this.exercise, Iterable<WorkoutSet> sets)
+    : sets = [for (final set in sets) (key: UniqueKey(), set: set)];
+}
+
+class _ExercisesEditorState extends State<ExercisesEditor> {
+  late final List<_Entry> _entries = [
+    for (final exercise in widget.initial)
+      _Entry(exercise.exercise, exercise.sets),
+  ];
+
+  void _change(VoidCallback change) {
+    setState(change);
+    widget.onChanged([
+      for (final entry in _entries)
+        SessionExercise(entry.exercise, [
+          for (final row in entry.sets) row.set,
+        ]),
+    ]);
+  }
+
+  Future<void> _addExercise() async {
+    final exercise = await ExercisePicker.open(context);
+    if (exercise == null || !mounted) return;
+    final last = widget.last[exercise.id];
+    _change(
+      () => _entries.add(
+        _Entry(exercise, [
+          for (var i = 0; i < (last?.length ?? 3).clamp(1, 10); i++)
+            WorkoutSet(isWarmUp: last?.elementAtOrNull(i)?.isWarmUp ?? false),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = physiqueStringsOf(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, entry) in _entries.indexed)
+          Padding(
+            key: entry.key,
+            padding: const EdgeInsets.only(bottom: Dimens.spacing12),
+            child: _card(context, l10n, index, entry),
+          ),
+        Semantics(
+          identifier: 'workout-add-exercise',
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.add_rounded),
+            label: Text(l10n.gymAddExercise),
+            onPressed: _addExercise,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    PhysiqueStrings l10n,
+    int index,
+    _Entry entry,
+  ) => AppCard(
+    padding: const EdgeInsets.all(Dimens.spacing12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                entry.exercise.name,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Semantics(
+              identifier: 'workout-remove-exercise-${index + 1}',
+              child: IconButton(
+                tooltip: l10n.gymRemoveExercise,
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => _change(() => _entries.remove(entry)),
+              ),
+            ),
+          ],
+        ),
+        for (final (setIndex, row) in entry.sets.indexed)
+          _SetRow(
+            key: row.key,
+            id: '${index + 1}-${setIndex + 1}',
+            number: setIndex + 1,
+            kind: entry.exercise.kind,
+            unit: widget.unit,
+            set: row.set,
+            last: widget.last[entry.exercise.id]?.elementAtOrNull(setIndex),
+            canTick: widget.canTick,
+            onChanged: (set) => _change(
+              () => entry.sets[entry.sets.indexWhere((r) => r.key == row.key)] =
+                  (key: row.key, set: set),
+            ),
+            onRemoved: () =>
+                _change(() => entry.sets.removeWhere((r) => r.key == row.key)),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Semantics(
+            identifier: 'workout-add-set-${index + 1}',
+            child: TextButton.icon(
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.gymAddSet),
+              onPressed: () => _change(
+                () => entry.sets.add((
+                  key: UniqueKey(),
+                  set: WorkoutSet(
+                    weightKg: entry.sets.lastOrNull?.set.weightKg,
+                    count: entry.sets.lastOrNull?.set.count,
+                  ),
+                )),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SetRow extends StatefulWidget {
+  final String id;
+  final int number;
+  final ExerciseKind kind;
+  final LiftUnit unit;
+  final WorkoutSet set;
+  final WorkoutSet? last;
+  final bool canTick;
+  final void Function(WorkoutSet set) onChanged;
+  final VoidCallback onRemoved;
+
+  const _SetRow({
+    super.key,
+    required this.id,
+    required this.number,
+    required this.kind,
+    required this.unit,
+    required this.set,
+    required this.last,
+    required this.canTick,
+    required this.onChanged,
+    required this.onRemoved,
+  });
+
+  @override
+  State<_SetRow> createState() => _SetRowState();
+}
+
+class _SetRowState extends State<_SetRow> {
+  late final _weight = TextEditingController(text: _weightOf(widget.set) ?? '');
+  late final _count = TextEditingController(
+    text: widget.set.count?.toString() ?? '',
+  );
+
+  String? _weightOf(WorkoutSet? set) => switch (set?.weightKg) {
+    final kg? => widget.unit.number(kg),
+    null => null,
+  };
+
+  @override
+  void dispose() {
+    _weight.dispose();
+    _count.dispose();
+    super.dispose();
+  }
+
+  void _weightChanged(String text) {
+    final value = parseNumber(text);
+    widget.onChanged(
+      widget.set.copyWith(
+        weightKg: () =>
+            value == null || value < 0 ? null : widget.unit.toKg(value),
+      ),
+    );
+  }
+
+  void _countChanged(String text) =>
+      widget.onChanged(widget.set.copyWith(count: () => int.tryParse(text)));
+
+  void _tick(bool done) {
+    var set = widget.set.copyWith(isDone: done);
+    if (done) {
+      final last = widget.last;
+      if (set.weightKg == null &&
+          last?.weightKg != null &&
+          _weight.text.isEmpty) {
+        set = set.copyWith(weightKg: () => last!.weightKg);
+        _weight.text = _weightOf(last)!;
+      }
+      if (set.count == null && last?.count != null && _count.text.isEmpty) {
+        set = set.copyWith(count: () => last!.count);
+        _count.text = '${last!.count}';
+      }
+    }
+    widget.onChanged(set);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = physiqueStringsOf(context);
+    final colors = Theme.of(context).colorScheme;
+    final timed = widget.kind == ExerciseKind.timed;
+    final unit = widget.unit.label(context);
+    return Row(
+      children: [
+        Semantics(
+          identifier: 'workout-warm-up-${widget.id}',
+          child: IconButton(
+            tooltip: l10n.gymWarmUpToggle,
+            onPressed: () => widget.onChanged(
+              widget.set.copyWith(isWarmUp: !widget.set.isWarmUp),
+            ),
+            icon: widget.set.isWarmUp
+                ? Icon(Icons.local_fire_department_rounded, color: colors.error)
+                : Text('${widget.number}'),
+          ),
+        ),
+        if (!timed) ...[
+          Expanded(
+            child: Semantics(
+              identifier: 'workout-weight-${widget.id}',
+              child: TextField(
+                controller: _weight,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  LengthLimitingTextInputFormatter(7),
+                ],
+                decoration: InputDecoration(
+                  labelText: widget.kind == ExerciseKind.bodyweight
+                      ? l10n.gymAddedWeight(unit)
+                      : unit,
+                  hintText: _weightOf(widget.last),
+                ),
+                onChanged: _weightChanged,
+              ),
+            ),
+          ),
+          const SizedBox(width: Dimens.spacing8),
+        ],
+        Expanded(
+          child: Semantics(
+            identifier: 'workout-count-${widget.id}',
+            child: TextField(
+              controller: _count,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(5),
+              ],
+              decoration: InputDecoration(
+                labelText: timed ? l10n.gymSeconds : l10n.gymReps,
+                hintText: widget.last?.count?.toString(),
+              ),
+              onChanged: _countChanged,
+            ),
+          ),
+        ),
+        if (widget.canTick)
+          Semantics(
+            identifier: 'workout-done-${widget.id}',
+            label: l10n.gymSetDone,
+            child: Checkbox(
+              value: widget.set.isDone,
+              onChanged: (done) => _tick(done!),
+            ),
+          ),
+        Semantics(
+          identifier: 'workout-remove-set-${widget.id}',
+          child: IconButton(
+            tooltip: l10n.gymRemoveSet,
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: widget.onRemoved,
+          ),
+        ),
+      ],
+    );
+  }
+}

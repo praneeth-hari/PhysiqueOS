@@ -36,7 +36,7 @@ Future<List<ShellTab>> _pumpTabs(WidgetTester tester, {Locale? locale}) async {
 }
 
 void main() {
-  testWidgets('M2 returns exactly upstream\'s four tabs, in order', (
+  testWidgets('without PhysiqueOS, exactly upstream\'s four tabs, in order', (
     tester,
   ) async {
     final tabs = await _pumpTabs(tester);
@@ -83,5 +83,15 @@ void main() {
     expect(shellTabsLeftOfFab(5), 3);
     expect(shellTabsLeftOfFab(3), 2);
     expect(shellTabsLeftOfFab(2), 1);
+  });
+
+  test('both sides of the FAB get the same width', () {
+    for (var count = 2; count <= 6; count++) {
+      final left = shellTabsLeftOfFab(count);
+      int sum(int from, int to) => [
+        for (var i = from; i < to; i++) shellTabFlex(i, count),
+      ].fold(0, (a, b) => a + b);
+      expect(sum(0, left), sum(left, count));
+    }
   });
 }
