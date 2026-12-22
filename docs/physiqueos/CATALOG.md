@@ -27,6 +27,8 @@ Indian kitchen or shop, and its portions are cups rather than katoris. The
 catalog has 254 foods; many regional dishes are not in it. Open Food Facts
 search, custom meals and recipes cover the rest.
 
+The gaps are listed under [Known gaps](#known-gaps).
+
 Anuvaad's Indian Nutrient Databank (INDB) was considered first and is not used,
 because it names no licence. Do not commit INDB data to this repository.
 
@@ -164,3 +166,28 @@ in every catalog version:
 another food, when a lock line that is on the branch being merged into was
 changed, moved or removed, and when a catalog with foods does not state its
 source and licence.
+
+## Known gaps
+
+Foods an Indian user may well look for and will not find. None can be filled by
+estimating: each needs a source with a licence that allows it, and a check
+against USDA's or another lab's values.
+
+| Kind | Missing |
+|---|---|
+| Left out on purpose | paneer and pakora: USDA has no entry that is clearly the Indian food |
+| South | vada, uttapam, appam, idiyappam, puttu, pongal, rasam, avial, lemon rice, curd rice, bisi bele bath, coconut chutney |
+| North | chole bhature, kulcha, tandoori roti, stuffed parathas, dal makhani, butter chicken, tandoori chicken, kadhi, aloo gobi, sarson ka saag, raita |
+| West | poha, pav bhaji, vada pav, misal pav, dhokla, thepla, khandvi, thalipeeth, puran poli |
+| East | litti chokha, macher jhol, luchi, chura, pitha, momos |
+| Sweets | gulab jamun, rasgulla, jalebi, ladoo, halwa, kheer, sandesh, rasmalai, kulfi, chikki |
+| Street food and snacks | pani puri, bhel puri, sev, namkeen, chaat, murukku, makhana, rusk |
+| Drinks | lassi, chaas with spices, filter coffee, nimbu pani, sugar-cane juice, thandai |
+| Grains and flours | ragi and bajra on their own (only mixed millets are there), sattu, vermicelli |
+| Portions | katori, roti by diameter, ladle. Six foods have grams only: coconut water, desiccated coconut, raw mutton, raw tuna, raw and cooked prawns |
+
+Not every food has every nutrient: USDA's entries leave some out, most often
+sugars and vitamin D. The app shows those as unknown, never as zero.
+
+Until then: packaged foods through Open Food Facts, the rest as the user's own
+foods or recipes.
