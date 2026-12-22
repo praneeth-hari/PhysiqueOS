@@ -11,6 +11,7 @@ import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
+import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
@@ -100,6 +101,7 @@ class _FinishWorkoutSheetState extends State<FinishWorkoutSheet> {
       if (mounted) setState(() => _saving = false);
       return;
     }
+    AppSounds.instance?.play(AppSound.workoutDone);
     if (count) {
       try {
         await locator<WorkoutActivityLinker>().link(

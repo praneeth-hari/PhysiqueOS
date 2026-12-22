@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
+import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
@@ -254,6 +255,7 @@ class _SetRowState extends State<_SetRow> {
   void _tick(bool done) {
     var set = widget.set.copyWith(isDone: done);
     if (done) {
+      AppSounds.instance?.play(AppSound.setDone);
       final last = widget.last;
       if (set.weightKg == null &&
           last?.weightKg != null &&

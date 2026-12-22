@@ -125,7 +125,7 @@ class RepoFiles {
         if (entity is! File) continue;
         final p = entity.path.replaceAll(r'\', '/');
         if (p.contains('/build/') || p.contains('/.gradle/')) continue;
-        if (RegExp(r'\.(dart|ya?ml|gradle|kts|xml)$').hasMatch(p)) add(entity);
+        if (RegExp(r'\.(dart|ya?ml|gradle|kts?|xml)$').hasMatch(p)) add(entity);
       }
     }
     for (final path in [

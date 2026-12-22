@@ -12,6 +12,13 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   PhysiqueStringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get settingsAppSounds => 'App sounds';
+
+  @override
+  String get settingsAppSoundsHint =>
+      'Quiet sounds for taps and finished sets. Silent when your phone is.';
+
+  @override
   String get backupCsvNote =>
       'CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.';
 
