@@ -6,10 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
+import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/profile_repository.dart';
+import 'package:opennutritracker/core/data/repository/tracked_day_repository.dart';
+import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
+import 'package:opennutritracker/core/data/repository/user_repository.dart';
 import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
+import 'package:opennutritracker/core/domain/usecase/add_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
 import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
@@ -21,6 +28,9 @@ import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
 
 class _UpstreamDeleteAll extends Fake implements DeleteAllUserDataUsecase {}
@@ -34,6 +44,20 @@ class _Water extends Fake implements WaterIntakeDataSource {}
 class _Fasting extends Fake implements FastingDataSource {}
 
 class _UpstreamTipStore extends Fake implements TipStore {}
+
+class _UpstreamKcalGoal extends Fake implements GetKcalGoalUsecase {}
+
+class _UpstreamMacroGoal extends Fake implements GetMacroGoalUsecase {}
+
+class _UpstreamTrackedDay extends Fake implements AddTrackedDayUsecase {}
+
+class _Users extends Fake implements UserRepository {}
+
+class _Configs extends Fake implements ConfigRepository {}
+
+class _Activities extends Fake implements UserActivityRepository {}
+
+class _TrackedDays extends Fake implements TrackedDayRepository {}
 
 class _MemoryHive extends HiveDBProvider {
   @override
@@ -65,6 +89,13 @@ class _Profiles extends Fake implements ProfileRepository {
 GetIt _upstreamLocator({HiveDBProvider? hive}) => GetIt.asNewInstance()
   ..registerSingleton<HiveDBProvider>(hive ?? _MemoryHive())
   ..registerLazySingleton<ProfileRepository>(_Profiles.new)
+  ..registerLazySingleton<UserRepository>(_Users.new)
+  ..registerLazySingleton<ConfigRepository>(_Configs.new)
+  ..registerLazySingleton<UserActivityRepository>(_Activities.new)
+  ..registerLazySingleton<TrackedDayRepository>(_TrackedDays.new)
+  ..registerLazySingleton<GetKcalGoalUsecase>(_UpstreamKcalGoal.new)
+  ..registerLazySingleton<GetMacroGoalUsecase>(_UpstreamMacroGoal.new)
+  ..registerLazySingleton<AddTrackedDayUsecase>(_UpstreamTrackedDay.new)
   ..registerLazySingleton<DeleteAllUserDataUsecase>(_UpstreamDeleteAll.new)
   ..registerLazySingleton<DeleteProfileUsecase>(_UpstreamDeleteProfile.new)
   ..registerLazySingleton<SpFoodDataSource>(_UpstreamSpFood.new)
@@ -110,6 +141,19 @@ void main() {
       );
     },
   );
+
+  test('replaces the three goal use cases', () async {
+    final locator = _upstreamLocator();
+
+    await registerPhysiqueOS(locator, supabaseConfigured: false);
+
+    expect(locator<GetKcalGoalUsecase>(), isA<PhysiqueGetKcalGoalUsecase>());
+    expect(locator<GetMacroGoalUsecase>(), isA<PhysiqueGetMacroGoalUsecase>());
+    expect(
+      locator<AddTrackedDayUsecase>(),
+      isA<PhysiqueAddTrackedDayUsecase>(),
+    );
+  });
 
   test('records the cut-over day before startup goes on', () async {
     final locator = _upstreamLocator();

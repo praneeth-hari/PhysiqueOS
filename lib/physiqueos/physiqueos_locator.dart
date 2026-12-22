@@ -3,8 +3,11 @@
 import 'package:get_it/get_it.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/repository/profile_repository.dart';
+import 'package:opennutritracker/core/domain/usecase/add_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
@@ -21,6 +24,10 @@ import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/target_service.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
 
 /// The single PhysiqueOS DI entry point, called once from `initLocator` at
 /// seam S1: after upstream's last registration and before its startup steps
@@ -40,6 +47,15 @@ Future<void> registerPhysiqueOS(
   );
   locator.registerLazySingleton<TargetRepository>(
     () => TargetRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<TargetService>(
+    () => TargetService(
+      locator<TargetRepository>(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
   );
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
@@ -68,6 +84,24 @@ Future<void> registerPhysiqueOS(
       locator(),
       locator<PhysiqueStore>(),
     ),
+  );
+  // The user's own targets; upstream's goals while they have none (AD-7).
+  await replaceLazySingleton<GetKcalGoalUsecase>(
+    locator,
+    () => PhysiqueGetKcalGoalUsecase(
+      locator(),
+      locator(),
+      locator(),
+      locator<TargetService>(),
+    ),
+  );
+  await replaceLazySingleton<GetMacroGoalUsecase>(
+    locator,
+    () => PhysiqueGetMacroGoalUsecase(locator(), locator<TargetService>()),
+  );
+  await replaceLazySingleton<AddTrackedDayUsecase>(
+    locator,
+    () => PhysiqueAddTrackedDayUsecase(locator(), locator<TargetService>()),
   );
   // The tip jar is off: no store, and no Play Billing (seam B3a).
   await replaceLazySingleton<TipStore>(locator, NoopTipStore.new);
