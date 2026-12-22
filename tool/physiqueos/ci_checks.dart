@@ -13,6 +13,8 @@
 //   DI release mode  replaceLazySingleton still throws with asserts disabled
 //   generated files  `just build` output equals the committed *.g.dart
 //   strings          packages/physiqueos_l10n's generated files equal its ARB
+//   food catalog     assets/physiqueos/catalog/ is valid, states its source and
+//                    licence, and its ID lock only gains lines
 //   ignored files    no PhysiqueOS file is matched by .gitignore
 //
 // Run from the repository root, with asserts off as in a release build:
@@ -24,6 +26,8 @@ import 'dart:io';
 
 import 'package:get_it/get_it.dart';
 import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart';
+
+import 'catalog/catalog_checks.dart';
 
 const upstreamRepository = 'simonoppowa/OpenNutriTracker';
 const repositoryGuard = "github.repository == '$upstreamRepository'";
@@ -52,6 +56,9 @@ const gatedReleaseJobs = [
   'github-release',
 ];
 
+const _catalogPath = 'assets/physiqueos/catalog/indian_food_catalog.json';
+const _catalogLockPath = 'assets/physiqueos/catalog/catalog_ids.txt';
+
 const physiqueOSTypeIdMin = 200;
 const physiqueOSTypeIdMax = 223;
 
@@ -75,6 +82,7 @@ Future<void> main(List<String> args) async {
     ...runStaticChecks(RepoFiles.load(Directory.current)),
     ...await checkDiReleaseMode(),
     ...await checkNothingOwnedIsIgnored(),
+    ...await checkCatalogIdsKept(),
     if (!args.contains('--skip-generated')) ...[
       ...await checkGeneratedFiles(),
       ...await checkGeneratedStrings(),
@@ -129,6 +137,8 @@ class RepoFiles {
       'integration_test/app_boot_test.dart',
       'docs/physiqueos/SEAMS.md',
       'docs/physiqueos/HIVE_TYPE_IDS.md',
+      _catalogPath,
+      _catalogLockPath,
     ]) {
       final file = File('${root.path}/$path');
       if (file.existsSync()) add(file);
@@ -146,6 +156,7 @@ List<String> runStaticChecks(RepoFiles repo) => [
   ...checkNoAssert(repo.files),
   ...checkSupabaseReferences(repo.files),
   ...checkWorkflowGuards(repo.files),
+  ...checkCatalog(repo.read(_catalogPath), repo.read(_catalogLockPath)),
 ];
 
 // ---------------------------------------------------------------- type IDs
@@ -554,6 +565,37 @@ Future<List<String>> checkNothingOwnedIsIgnored() async {
       'PhysiqueOS files are git-ignored and would not be committed: '
           '${ignored.split('\n').join(', ')}',
   ];
+}
+
+// ------------------------------------------------------- catalog ID lock
+
+/// The ID lock must keep every line of the lock on the branch being merged
+/// into. A pull request's checkout has only its own commit, so CI fetches
+/// that branch first; elsewhere the last fetched `origin/main` is used.
+Future<List<String>> checkCatalogIdsKept({
+  String? baseBranch,
+  String directory = '.',
+}) async {
+  Future<ProcessResult> git(List<String> args) =>
+      Process.run('git', args, workingDirectory: directory);
+
+  final base = baseBranch ?? Platform.environment['GITHUB_BASE_REF'] ?? '';
+  var ref = 'origin/main';
+  if (base.isNotEmpty) {
+    final fetch = await git(['fetch', '--quiet', '--depth=1', 'origin', base]);
+    if (fetch.exitCode != 0) {
+      return ['cannot fetch $base to compare catalog ids: ${fetch.stderr}'];
+    }
+    ref = 'FETCH_HEAD';
+  } else if ((await git(['rev-parse', '--verify', '-q', ref])).exitCode != 0) {
+    return const []; // No base to compare with; the pull request's run has.
+  }
+  final before = await git(['show', '$ref:$_catalogLockPath']);
+  if (before.exitCode != 0) return const []; // Not on the base branch yet.
+  return checkLockAppendOnly(
+    before.stdout as String,
+    File('$directory/$_catalogLockPath').readAsStringSync(),
+  );
 }
 
 // --------------------------------------------------------- generated files

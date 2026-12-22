@@ -21,6 +21,7 @@ import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart'
 import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
+import 'package:opennutritracker/physiqueos/features/indian_food/data/catalog_attribution.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
@@ -117,6 +118,7 @@ Future<void> registerPhysiqueOS(
       locator,
       OfflineCatalogFoodDataSource.new,
     );
+    registerCatalogAttribution(() => locator<SpFoodDataSource>());
   }
 
   // Before upstream's startup steps, which can create day rows.

@@ -1,0 +1,16 @@
+{
+  "source": "indb",
+  "name": "Indian Nutrient Databank (INDB)",
+  "version": "indb-2024.11",
+  "release": "INDB 2024.11, commit fbdb62bec519c6e2468582a799fb47e194b42558",
+  "url": "https://www.anuvaad.org.in/indian-nutrient-databank/",
+  "files": {
+    "INDB.xlsx": "65f91911de09ebdb4b80c4a3dc3ff372a35420e05444239d8df8a42e8b5b9ecf",
+    "recipes.xlsx": "5cc0e914c2660b165f25b539e12e7cfba092379a76504d8f068c0f23f7b64aff"
+  },
+  "attribution": "Vijayakumar A, Dubasi HB, Awasthi A, Jaacks LM. Development of an Indian Food Composition Database. Current Developments in Nutrition. 2024;8(7):103790. https://doi.org/10.1016/j.cdnut.2024.103790",
+  "changes": "Foods with unreliable values are left out. Serving weights are calculated from INDB's energy per serving. Units are converted, values rounded, and search words added.",
+  "licence": null,
+  "licence_url": null,
+  "permission": null
+}

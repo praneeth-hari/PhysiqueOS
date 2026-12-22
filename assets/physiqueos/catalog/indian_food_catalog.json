@@ -2,11 +2,7 @@
   "format": 1,
   "version": "0",
   "source": {
-    "name": "Anuvaad Indian Nutrient Databank (INDB)",
-    "licence": "CC BY 4.0",
-    "url": "https://www.anuvaad.org.in",
-    "release": null,
-    "note": "Empty until milestone M4 builds the catalog from a pinned, checksummed INDB release."
+    "note": "Empty: the food data's licence is not confirmed yet. See docs/physiqueos/CATALOG.md."
   },
   "foods": []
 }
