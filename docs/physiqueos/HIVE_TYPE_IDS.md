@@ -17,14 +17,15 @@ An ID is never reused, even after its type is deleted: old boxes on users'
 phones may still hold records written with it. Add a row before declaring a
 type, and keep removed types in the table as `retired`.
 
-M0b declares no Hive types: the PhysiqueOS store keeps JSON strings
-(`Box<String>`), which need no adapter.
+No Hive types are declared so far: the PhysiqueOS store keeps JSON strings
+(`Box<String>`), which need no adapter. M3 stores targets that way as well, so
+200–202 stay unused.
 
 | ID | Type | Status | Milestone |
 |---|---|---|---|
-| 200 | TargetProfile | reserved | M3 |
-| 201 | DayTargetProfile | reserved | M3 |
-| 202 | TargetSnapshot | reserved | M3 |
+| 200 | TargetProfile | unused (stored as JSON) | M3 |
+| 201 | DayTargetProfile | unused (stored as JSON) | M3 |
+| 202 | TargetSnapshot | unused (stored as JSON) | M3 |
 | 203 | DietProfile | reserved | M5 |
 | 204 | DietOverride | reserved | M5 |
 | 205 | OffDietInfoCache | reserved | M5 |
