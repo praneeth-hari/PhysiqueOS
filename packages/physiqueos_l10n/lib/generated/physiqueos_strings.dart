@@ -97,6 +97,18 @@ abstract class PhysiqueStrings {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
+  /// No description provided for @settingsAppSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'App sounds'**
+  String get settingsAppSounds;
+
+  /// No description provided for @settingsAppSoundsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet sounds for taps and finished sets. Silent when your phone is.'**
+  String get settingsAppSoundsHint;
+
   /// No description provided for @backupCsvNote.
   ///
   /// In en, this message translates to:

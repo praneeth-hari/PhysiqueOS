@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
+  "settingsAppSounds": "App sounds",
+  "settingsAppSoundsHint": "Quiet sounds for taps and finished sets. Silent when your phone is.",
   "backupCsvNote": "CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.",
   "targetsTitle": "Targets",
   "targetsTileCalculated": "Calculated for you",

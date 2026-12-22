@@ -55,6 +55,7 @@ import 'package:opennutritracker/features/settings/presentation/widgets/health_s
 import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/config/crash_reporting_config.dart';
+import 'package:opennutritracker/physiqueos/core/sound/physique_binding.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -69,7 +70,8 @@ Future<void> _refreshDailyReminder(Locale? locale) =>
     locator<DailyReminderScheduler>().refresh(locale: locale);
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // PhysiqueOS seam: S13
+  PhysiqueBinding.ensureInitialized();
   LoggerConfig.intiLogger();
   await _bootstrapApp();
 }

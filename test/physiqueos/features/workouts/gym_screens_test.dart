@@ -1,10 +1,12 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/home/physiqueos_today_cards.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
@@ -65,7 +67,25 @@ void main() {
       (await tester.runAsync(workouts.getSessions))!;
 
   testWidgets('an empty workout, from start to history', (tester) async {
-    await show(tester);
+    final played = <String>[];
+    const channel = MethodChannel('physiqueos/sounds');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      played.add(call.method);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    await show(
+      tester,
+      arrange: () async =>
+          locator.registerSingleton<AppSounds>(AppSounds(h.store)),
+    );
     expect(find.text(_l10n.gymHistoryEmpty), findsOneWidget);
     await tester.tapId('gym-start-empty');
 
@@ -96,6 +116,7 @@ void main() {
     await tester.tapId('workout-finish-save');
     expect(find.byType(SessionScreen), findsOneWidget);
     expect(find.text(_l10n.gymLinked), findsOneWidget);
+    expect(played, ['setDone', 'workoutDone']);
 
     final [finished] = await sessions(tester);
     expect(finished.minutes, 45);

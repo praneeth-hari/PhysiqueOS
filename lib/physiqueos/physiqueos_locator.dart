@@ -30,6 +30,7 @@ import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dar
 import 'package:opennutritracker/physiqueos/core/catch_up.dart';
 import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart';
 import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
+import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
@@ -66,6 +67,9 @@ Future<void> registerPhysiqueOS(
       locator<HiveDBProvider>(),
       activeBoxSuffix: () => _activeBoxSuffix(locator),
     ),
+  );
+  locator.registerLazySingleton<AppSounds>(
+    () => AppSounds(locator<PhysiqueStore>()),
   );
   locator.registerLazySingleton<TargetRepository>(
     () => TargetRepository(locator<PhysiqueStore>()),
@@ -204,6 +208,8 @@ Future<void> registerPhysiqueOS(
     );
     registerCatalogAttribution(() => locator<SpFoodDataSource>());
   }
+
+  unawaited(locator<AppSounds>().load());
 
   // Before upstream's startup steps, which can create day rows.
   await _recordCutOverDay(locator);
