@@ -1,5 +1,7 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
@@ -7,6 +9,8 @@ import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle_recovery.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/personal_records.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -50,6 +54,42 @@ extension MuscleGroupLabel on MuscleGroup {
   };
 }
 
+extension MuscleLabel on Muscle {
+  String label(PhysiqueStrings l10n) => switch (this) {
+    Muscle.chest => l10n.gymMuscleChest,
+    Muscle.frontDelts => l10n.muscleFrontDelts,
+    Muscle.sideDelts => l10n.muscleSideDelts,
+    Muscle.rearDelts => l10n.muscleRearDelts,
+    Muscle.biceps => l10n.muscleBiceps,
+    Muscle.triceps => l10n.muscleTriceps,
+    Muscle.forearms => l10n.muscleForearms,
+    Muscle.upperBack => l10n.muscleUpperBack,
+    Muscle.lats => l10n.muscleLats,
+    Muscle.lowerBack => l10n.muscleLowerBack,
+    Muscle.abs => l10n.muscleAbs,
+    Muscle.obliques => l10n.muscleObliques,
+    Muscle.quads => l10n.muscleQuads,
+    Muscle.hamstrings => l10n.muscleHamstrings,
+    Muscle.glutes => l10n.muscleGlutes,
+    Muscle.calves => l10n.muscleCalves,
+  };
+}
+
+extension TrainedMusclesLabel on TrainedMuscles {
+  /// "Chest, Triceps, Front shoulders", the main ones first.
+  String describe(PhysiqueStrings l10n) =>
+      [...main, ...helping].map((muscle) => muscle.label(l10n)).join(', ');
+}
+
+extension MuscleStatusLabel on MuscleStatus {
+  String label(PhysiqueStrings l10n) => switch (this) {
+    MuscleStatus.recentlyTrained => l10n.muscleRecent,
+    MuscleStatus.trainAgainSoon => l10n.muscleSoon,
+    MuscleStatus.potentiallyRecovered => l10n.muscleRecovered,
+    MuscleStatus.insufficientData => l10n.muscleNoData,
+  };
+}
+
 extension ExerciseKindLabel on ExerciseKind {
   String label(PhysiqueStrings l10n) => switch (this) {
     ExerciseKind.weighted => l10n.gymKindWeighted,
@@ -74,6 +114,25 @@ extension RecordKindLabel on RecordKind {
           '${value.round()} ${physiqueStringsOf(context).gymReps}',
         RecordKind.time => _seconds(value.round()),
       };
+}
+
+extension NewRecordLabel on NewRecord {
+  /// "Heaviest set", "Most reps with 30 kg"
+  String label(BuildContext context, LiftUnit unit) {
+    final l10n = physiqueStringsOf(context);
+    return switch (weightKg) {
+      final weight? => l10n.recordsRepsWith(unit.format(context, weight)),
+      null => kind.label(l10n),
+    };
+  }
+}
+
+/// "5 hours ago", from two days on "2 days ago"
+String describeAgo(PhysiqueStrings l10n, DateTime time, DateTime now) {
+  final hours = math.max(0, now.difference(time).inHours);
+  return hours < 48
+      ? l10n.muscleAgoHours(hours)
+      : l10n.muscleAgoDays(hours ~/ 24);
 }
 
 /// "1:30"

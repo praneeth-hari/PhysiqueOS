@@ -96,10 +96,7 @@ class _PlanScreenState extends State<PlanScreen> {
   final _starter = WorkoutStarter();
   bool _adding = false;
 
-  late final _days = [
-    for (final day in PlanDay.values)
-      if (day.plan == widget.plan) day,
-  ];
+  late final _days = widget.plan.workouts;
 
   static Future<Set<String>> _routineIds() async => {
     for (final routine in await locator<WorkoutRepository>().getRoutines())
@@ -113,24 +110,12 @@ class _PlanScreenState extends State<PlanScreen> {
     ),
   );
 
-  /// Leaves a routine the plan made before as the user has changed it.
   Future<void> _add(Future<void> Function() reload) async {
     if (_adding) return;
     _adding = true;
     final l10n = physiqueStringsOf(context);
     await saveOrTell(context, () async {
-      final there = await _routineIds();
-      for (final day in _days) {
-        if (there.contains(day.routineId)) continue;
-        await locator<WorkoutRepository>().saveRoutine(
-          Routine(
-            id: day.routineId,
-            name: day.label(l10n),
-            exercises: day.exercises,
-          ),
-          startedOn: _stamp,
-        );
-      }
+      await addPlanRoutines(l10n, widget.plan, startedOn: _stamp);
     });
     await reload();
     _adding = false;
@@ -250,6 +235,7 @@ class _PlanScreenState extends State<PlanScreen> {
                   context,
                   name: day.label(l10n),
                   exercises: day.exercises,
+                  routineId: day.routineId,
                 ),
               ),
             ),
@@ -264,6 +250,30 @@ class _PlanScreenState extends State<PlanScreen> {
     return planned.exercise.kind == ExerciseKind.timed
         ? l10n.gymPlanSetsTimed(sets, count)
         : l10n.gymPlanSets(sets, count);
+  }
+}
+
+/// Copies the plan's workouts into the user's routines. Leaves one it made
+/// before as the user has changed it.
+Future<void> addPlanRoutines(
+  PhysiqueStrings l10n,
+  WorkoutPlan plan, {
+  ProfileStamp? startedOn,
+}) async {
+  final workouts = locator<WorkoutRepository>();
+  final there = {
+    for (final routine in await workouts.getRoutines()) routine.id,
+  };
+  for (final day in plan.workouts) {
+    if (there.contains(day.routineId)) continue;
+    await workouts.saveRoutine(
+      Routine(
+        id: day.routineId,
+        name: day.label(l10n),
+        exercises: day.exercises,
+      ),
+      startedOn: startedOn,
+    );
   }
 }
 
@@ -282,11 +292,7 @@ extension WorkoutPlanLabels on WorkoutPlan {
     WorkoutPlan.noEquipment => null,
   };
 
-  String days(PhysiqueStrings l10n) => l10n.gymPlanDays(switch (this) {
-    WorkoutPlan.fullBody || WorkoutPlan.noEquipment => 3,
-    WorkoutPlan.upperLower => 4,
-    WorkoutPlan.pushPullLegs => 6,
-  });
+  String days(PhysiqueStrings l10n) => l10n.gymPlanDays(weekdays.length);
 
   String help(PhysiqueStrings l10n) => switch (this) {
     WorkoutPlan.fullBody => l10n.gymPlanFullBodyHelp,
@@ -303,7 +309,7 @@ extension WorkoutPlanLabels on WorkoutPlan {
   };
 }
 
-extension on PlanDay {
+extension PlanDayLabel on PlanDay {
   String label(PhysiqueStrings l10n) => switch (this) {
     PlanDay.fullBodyA => l10n.gymPlanDayFullBodyA,
     PlanDay.fullBodyB => l10n.gymPlanDayFullBodyB,

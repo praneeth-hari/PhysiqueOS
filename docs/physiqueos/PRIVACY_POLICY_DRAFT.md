@@ -64,7 +64,9 @@ only the text.
 
 **Links and sharing.** Web links open in your browser. A backup or a meal goes
 wherever you send it. **A backup file is not encrypted**, and holds everything
-listed above except your profile details and AI keys. Keep it somewhere safe.
+listed above except your profile details and AI keys. Your progress photos are
+in it only if you turned that on. Keep it somewhere safe. A comparison of
+progress photos is shared only after you confirm.
 
 **Barcode scanning** happens on your phone with a Google component (ML Kit).
 Google states that it may collect technical and performance data about the

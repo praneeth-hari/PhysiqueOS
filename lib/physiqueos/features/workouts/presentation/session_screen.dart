@@ -22,6 +22,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/domain/personal_re
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -284,15 +285,7 @@ class _SessionScreenState extends State<SessionScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     for (final record in data.records)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.emoji_events_rounded),
-                        title: Text(record.exercise.name),
-                        subtitle: Text(record.kind.label(l10n)),
-                        trailing: Text(
-                          record.kind.format(context, data.unit, record.value),
-                        ),
-                      ),
+                      RecordTile(record: record, unit: data.unit),
                   ]),
                 const SizedBox(height: Dimens.spacing12),
                 for (final (index, done) in session.exercises.indexed)

@@ -12,7 +12,7 @@ const commit = '240f80216db18050f19d9cd8402ca126476d2b96';
 
 /// [packDigest] of what that commit gives.
 const digest =
-    '0be9003f2224915e6788e484aaf13ab6c862a42297f5bf6e6a24066434943977';
+    '5350779643631b48a896618d1f83008ae523a386ad5308563455077678cf6975';
 
 const libraryFile = 'library.json';
 
@@ -66,6 +66,56 @@ const _groupOfBodyPart = {
   'lower_legs': 'legs',
 };
 
+/// The names of the app's `Muscle`s. The map does not show the others.
+const _muscleOf = {
+  'pectoralis_major': 'chest',
+  'anterior_deltoid': 'frontDelts',
+  'lateral_deltoid': 'sideDelts',
+  'posterior_deltoid': 'rearDelts',
+  'biceps_brachii': 'biceps',
+  'brachialis': 'biceps',
+  'triceps_brachii': 'triceps',
+  'brachioradialis': 'forearms',
+  'forearm_flexors': 'forearms',
+  'forearm_extensors': 'forearms',
+  'forearms': 'forearms',
+  'trapezius': 'upperBack',
+  'rhomboids': 'upperBack',
+  'infraspinatus_teres_minor': 'upperBack',
+  'latissimus_dorsi': 'lats',
+  'erector_spinae': 'lowerBack',
+  'quadratus_lumborum': 'lowerBack',
+  'rectus_abdominis': 'abs',
+  'transverse_abdominis': 'abs',
+  'obliques': 'obliques',
+  'quadriceps': 'quads',
+  'hamstrings': 'hamstrings',
+  'gluteus_maximus': 'glutes',
+  'gluteus_medius': 'glutes',
+  'abductors': 'glutes',
+  'gastrocnemius': 'calves',
+  'soleus': 'calves',
+};
+
+/// The muscles an exercise trains, as the app's `TrainedMuscles`. A stretch
+/// trains none.
+Map<String, List<String>> musclesOf(Map<String, dynamic> exercise) {
+  List<String> read(String key) => exercise['category'] == 'stretching'
+      ? const []
+      : {
+          for (final muscle in exercise[key] as List<dynamic>? ?? const [])
+            ?_muscleOf[muscle],
+        }.toList();
+  final main = read('primary_muscles');
+  return {
+    'main': main,
+    'helping': [
+      for (final muscle in read('secondary_muscles'))
+        if (!main.contains(muscle)) muscle,
+    ],
+  };
+}
+
 /// The app's muscle group. A whole-body exercise is listed under the muscle it
 /// trains most.
 String muscleGroupOf(Map<String, dynamic> exercise) {
@@ -108,6 +158,7 @@ Map<String, dynamic> convertLibrary(Map<String, dynamic> source) => {
         'id': exercise['id'],
         'name': exercise['name_en'],
         'muscle': muscleGroupOf(exercise),
+        'muscles': musclesOf(exercise),
         'kind': kindOf(exercise),
         if (exercise['equipment'] case final String equipment)
           'equipment': equipmentName(equipment),

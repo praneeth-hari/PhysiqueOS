@@ -41,5 +41,5 @@ If the master changes, update all three; tests compare them.
 | Home app-bar logo, version banner, About dialog icon | done (M1, B4): the "P" in ink on light themes and lime on dark ones (`PhysiqueOSLogo`) |
 | App name in the app's text, every language | done (M1, B6): `tool/physiqueos/rebrand_arb.dart` |
 | App palette | done (M2, S9): `AppPalette.light` and `AppPalette.dark` use the brand neutrals; the default accent is ink on light surfaces (lime is 1.1:1 there, so never text or an icon) and lime on dark; muted text is cool slate adjusted to pass AA. Material You and a saved accent still override the accent (`lib/physiqueos/core/theme/physique_theme.dart`) |
-| Fonts | Nunito stays; Space Grotesk, Inter and JetBrains Mono are a later step (they must be bundled for offline use) |
+| Fonts | Nunito stays; Inter is bundled for the weekly recap's pictures only; Space Grotesk, JetBrains Mono and Inter elsewhere are a later step (they must be bundled for offline use) |
 | iOS | not in scope (plan D4) |

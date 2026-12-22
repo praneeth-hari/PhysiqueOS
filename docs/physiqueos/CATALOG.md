@@ -24,7 +24,7 @@ releases are used:
 
 These are American data. A dish has the values of USDA's recipe, not of an
 Indian kitchen or shop, and its portions are cups rather than katoris. The
-catalog has 254 foods; many regional dishes are not in it. Open Food Facts
+catalog has 255 foods; many regional dishes are not in it. Open Food Facts
 search, custom meals and recipes cover the rest.
 
 The gaps are listed under [Known gaps](#known-gaps).

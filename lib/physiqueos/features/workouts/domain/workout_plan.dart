@@ -11,6 +11,22 @@ enum WorkoutPlan {
 
   /// For beginners, intermediates and advanced lifters, in this order.
   static const splits = [fullBody, upperLower, pushPullLegs];
+
+  /// "push-pull-legs"
+  String get id =>
+      name.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}');
+
+  /// The usual days, 1 for Monday.
+  Set<int> get weekdays => switch (this) {
+    fullBody || noEquipment => const {1, 3, 5},
+    upperLower => const {1, 2, 4, 5},
+    pushPullLegs => const {1, 2, 3, 4, 5, 6},
+  };
+
+  List<PlanDay> get workouts => [
+    for (final day in PlanDay.values)
+      if (day.plan == this) day,
+  ];
 }
 
 enum PlanDay {

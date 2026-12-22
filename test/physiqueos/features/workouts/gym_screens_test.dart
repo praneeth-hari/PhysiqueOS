@@ -15,6 +15,9 @@ import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.da
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_map.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/records_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -23,7 +26,7 @@ import '../../../helpers/hive_test_setup.dart';
 import '../../physique_app.dart';
 import '../targets/goal_harness.dart';
 import 'workout_activity_linker_test.dart' show linkerFor;
-import 'workout_test.dart' show bench, done, session;
+import 'workout_test.dart' show bench, done, pullUp, session;
 
 final _l10n = physiqueStringsFor(const Locale('en'));
 
@@ -373,6 +376,97 @@ void main() {
     });
   });
 
+  group('records', () {
+    Future<void> old({double weightKg = 55}) => workouts.saveSession(
+      session('old', {
+        bench: [done(weightKg, 8)],
+      }, start: DateTime(2026, 10)),
+    );
+    Future<void> finishRunning(WidgetTester tester) async {
+      await tester.tapId('gym-resume');
+      await tester.tapId('workout-finish');
+      await tester.enterId('workout-finish-minutes', '45');
+      await tester.tapId('workout-finish-save');
+    }
+
+    Future<void> running() => workouts.saveSession(
+      session('a', {
+        bench: [done(60, 8)],
+      }, minutes: null),
+    );
+
+    testWidgets('are told once, when the workout is finished', (tester) async {
+      await show(
+        tester,
+        arrange: () async {
+          await old();
+          await running();
+        },
+      );
+      await finishRunning(tester);
+      expect(find.text(_l10n.recordsNew(2)), findsOneWidget);
+      expect(
+        find.textContaining(_l10n.progressBefore('55 kg')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('OK'));
+      await settleStorage(tester);
+      expect(find.text(_l10n.recordsNew(2)), findsNothing);
+      expect(find.byType(SessionScreen), findsOneWidget);
+    });
+
+    testWidgets('are not told when there are none', (tester) async {
+      await show(
+        tester,
+        arrange: () async {
+          await old(weightKg: 70);
+          await running();
+        },
+      );
+      await finishRunning(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SessionScreen), findsOneWidget);
+    });
+
+    testWidgets('are listed by month and by exercise', (tester) async {
+      await show(
+        tester,
+        arrange: () async {
+          await old();
+          await workouts.saveSession(
+            session('a', {
+              bench: [done(60, 8)],
+              pullUp: [done(null, 8)],
+            }),
+          );
+        },
+      );
+      await tester.tapId('gym-records');
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.text(bench.name), findsNWidgets(2));
+      expect(find.text(pullUp.name), findsNothing);
+      await tester.tapId('records-exercises');
+      expect(find.text(pullUp.name), findsOneWidget);
+      await tester.tap(find.text(bench.name));
+      await settleStorage(tester);
+      expect(find.text(_l10n.recordsProgress), findsOneWidget);
+    });
+
+    testWidgets('and the muscle map open from the tab', (tester) async {
+      await show(tester);
+      await tester.tapId('gym-muscles');
+      expect(find.byType(MuscleMap), findsOneWidget);
+    });
+
+    testWidgets('say how to get one while there are none', (tester) async {
+      await show(tester);
+      await tester.tapId('gym-records');
+      expect(find.text(_l10n.recordsEmpty), findsOneWidget);
+      await tester.tapId('records-exercises');
+      expect(find.text(_l10n.recordsNoExercises), findsOneWidget);
+    });
+  });
+
   testWidgets('a workout deleted right after finishing it leaves the history', (
     tester,
   ) async {
@@ -445,6 +539,36 @@ void main() {
       await tester.tapId('gym-resume');
       expect(tester.takeException(), isNull);
       await tester.tapId('workout-finish');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('records fit a narrow phone with $name', (tester) async {
+      await show(
+        tester,
+        locale: locale,
+        textScale: scale,
+        size: const Size(320, 640),
+        home: const RecordsScreen(),
+        arrange: () async {
+          for (final (id, day, kg) in [('a', 1, 60.0), ('b', 2, 162.5)]) {
+            await workouts.saveSession(
+              session(id, {
+                bench: [done(kg, 8), done(30, 12 + day)],
+              }, start: DateTime(2026, 10, day)),
+            );
+          }
+        },
+      );
+      expect(find.byType(RecordTile), findsWidgets);
+      expect(tester.takeException(), isNull);
+      NewRecordsDialog.showFor(tester.element(find.byType(ListView)), 'b');
+      await settleStorage(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byType(TextButton));
+      await settleStorage(tester);
+      await tester.tapId('records-exercises');
+      expect(find.text(bench.name), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

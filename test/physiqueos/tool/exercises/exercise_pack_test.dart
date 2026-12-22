@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
 
 import '../../../../tool/physiqueos/exercises/exercise_pack.dart';
 
@@ -47,6 +48,10 @@ void main() {
             'id': 'some-press',
             'name': 'Some Press',
             'muscle': 'chest',
+            'muscles': {
+              'main': ['chest'],
+              'helping': <String>[],
+            },
             'kind': 'weighted',
             'equipment': 'Barbell',
             'description': 'Presses.',
@@ -65,6 +70,20 @@ void main() {
     expect(kindOf(_entry(equipment: 'pull_up_bar')), 'bodyweight');
     expect(kindOf(_entry(force: 'static')), 'timed');
     expect(kindOf(_entry(category: 'cardio')), 'timed');
+  });
+
+  test('names the muscles as the app does, each once', () {
+    final names = Muscle.values.asNameMap();
+    final trained = musclesOf({
+      ..._entry(muscles: ['gluteus_maximus', 'gluteus_medius', 'adductors']),
+      'secondary_muscles': ['gluteus_medius', 'soleus', 'gastrocnemius'],
+    });
+    expect(trained, {
+      'main': ['glutes'],
+      'helping': ['calves'],
+    });
+    expect(names.keys, containsAll(trained.values.expand((m) => m)));
+    expect(musclesOf(_entry(category: 'stretching'))['main'], isEmpty);
   });
 
   test('files a whole-body exercise under its first muscle', () {
@@ -142,6 +161,11 @@ void main() {
         library.exercises.length,
         entries.length - builtInLibraryIds.length,
       );
+      final names = Muscle.values.asNameMap().keys;
+      for (final entry in entries.cast<Map<String, dynamic>>()) {
+        final muscles = entry['muscles'] as Map<String, dynamic>;
+        expect(names, containsAll(muscles.values.expand((m) => m as List)));
+      }
       for (final exercise in library.exercises) {
         expect(library.picturesOf(exercise), isNotEmpty, reason: exercise.id);
       }

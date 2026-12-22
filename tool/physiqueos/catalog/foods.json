@@ -252,5 +252,6 @@
   {"source": "fdc_sr_legacy", "code": "170170", "usda": "Nuts, coconut meat, dried (desiccated), not sweetened", "name": "Coconut, dry (desiccated), unsweetened", "state": "raw"},
   {"source": "fdc_sr_legacy", "code": "170172", "usda": "Nuts, coconut milk, raw (liquid expressed from grated meat and water)", "name": "Coconut milk", "state": "raw"},
   {"source": "fdc_sr_legacy", "code": "171283", "usda": "Whey, sweet, dried", "name": "Whey powder, sweet (not whey protein)", "state": "prepared"},
-  {"source": "fdc_sr_legacy", "code": "173180", "usda": "Beverages, Protein powder whey based", "name": "Whey protein powder", "state": "prepared"}
+  {"source": "fdc_sr_legacy", "code": "173180", "usda": "Beverages, Protein powder whey based", "name": "Whey protein powder", "state": "prepared"},
+  {"source": "fdc_survey", "code": "2707451", "usda": "Textured vegetable protein, dry", "name": "Soya chunks (soy protein), dry", "state": "raw", "aliases": ["meal maker", "soya chunk", "soya granules", "soya nuggets"]}
 ]

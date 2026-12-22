@@ -157,6 +157,7 @@ flutter:
     # PhysiqueOS seam: B7 — bundled offline food catalog (plan AD-6).
     - assets/physiqueos/catalog/indian_food_catalog.json
     - assets/physiqueos/exercises/
+    - assets/physiqueos/fonts/Inter-OFL.txt
 
   fonts:
     - family: CustomIcons
@@ -196,6 +197,10 @@ flutter:
     - family: Nunito
       fonts:
       - asset: fonts/Nunito.ttf
+    # PhysiqueOS seam: B7 — weights 300-500, for the pictures of the weekly recap.
+    - family: Inter
+      fonts:
+      - asset: assets/physiqueos/fonts/Inter.ttf
 
 flutter_launcher_icons:
   android: true
