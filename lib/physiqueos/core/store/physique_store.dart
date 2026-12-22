@@ -31,8 +31,8 @@ class PhysiqueStoreBoxes {
 /// - **Lazy reopen:** a profile switch only marks the store stale; the next
 ///   locked operation closes the old profile box and opens the new one.
 ///
-/// Values are strings (JSON) so M0b needs no Hive type adapters; typed
-/// PhysiqueOS boxes arrive with their DBOs (type IDs 200–216, AD-5).
+/// Values are strings (JSON), so they need no Hive type adapters. Targets are
+/// stored this way too (M3); see `docs/physiqueos/HIVE_TYPE_IDS.md`.
 class PhysiqueStore {
   static const globalBoxName = 'PhysiqueOSGlobalBox';
   static const profileBoxName = 'PhysiqueOSProfileBox';
