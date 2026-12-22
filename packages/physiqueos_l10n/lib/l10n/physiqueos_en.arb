@@ -213,5 +213,133 @@
     }
   },
   "templatesCopyHelp": "A template keeps its own copy of each food. Later changes to a food do not change it.",
-  "templatesLogError": "The food could not be logged. Nothing was added. Please try again."
+  "templatesLogError": "The food could not be logged. Nothing was added. Please try again.",
+  "gymTab": "Gym",
+  "gymStartEmpty": "Start empty workout",
+  "gymResume": "Resume workout",
+  "gymRunning": "Running since {time}",
+  "@gymRunning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gymRoutines": "Routines",
+  "gymRoutineNew": "New routine",
+  "gymRoutineName": "Routine name",
+  "gymRoutineHelp": "A routine is a list of exercises to start a workout from.",
+  "gymRoutineStart": "Start workout",
+  "gymRoutineDeleteAsk": "Delete the routine “{name}”? Your workouts stay.",
+  "@gymRoutineDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gymHistory": "History",
+  "gymHistoryEmpty": "Your finished workouts appear here.",
+  "gymWorkout": "Workout",
+  "gymSets": "{count, plural, one{1 set} other{{count} sets}}",
+  "@gymSets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gymMinutes": "{minutes} min",
+  "@gymMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "gymAddExercise": "Add exercise",
+  "gymAddSet": "Add set",
+  "gymRemoveExercise": "Remove exercise",
+  "gymRemoveSet": "Remove set",
+  "gymWarmUp": "Warm-up",
+  "gymWarmUpToggle": "Warm-up set on or off",
+  "gymSetDone": "Set done",
+  "gymReps": "Reps",
+  "gymSeconds": "Seconds",
+  "gymAddedWeight": "+ {unit}",
+  "@gymAddedWeight": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "gymFinish": "Finish",
+  "gymDiscard": "Discard workout",
+  "gymDiscardAsk": "Discard this workout? What you entered is lost.",
+  "gymNothingDone": "Tick at least one set you did first.",
+  "gymDuration": "Duration in minutes",
+  "gymEffort": "How hard was it? {effort} of 10",
+  "@gymEffort": {
+    "placeholders": {
+      "effort": {
+        "type": "int"
+      }
+    }
+  },
+  "gymCount": "Count it in my diary",
+  "gymCountHelp": "Adds about {energy} as an activity, so today's goal goes up.",
+  "@gymCountHelp": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "gymVolume": "Volume",
+  "gymDurationLabel": "Duration",
+  "gymSetsLabel": "Sets",
+  "gymRecords": "New records",
+  "gymBest": "Best so far",
+  "gymNoBest": "No finished sets yet.",
+  "gymRecordWeight": "Heaviest set",
+  "gymRecordOneRep": "Estimated one-rep max",
+  "gymRecordReps": "Most reps",
+  "gymRecordTime": "Longest set",
+  "gymDelete": "Delete workout",
+  "gymDeleteAsk": "Delete this workout? Its activity in your diary stays; you can remove it there.",
+  "gymSaveRoutine": "Save as routine",
+  "gymEdit": "Edit sets",
+  "gymRoutineSaved": "Routine saved.",
+  "gymLinked": "Counted in your diary as an activity.",
+  "gymUnlinked": "Not counted in your diary: the activity was removed there.",
+  "gymPending": "Will be counted in your diary shortly.",
+  "gymNotLinked": "Not counted in your diary.",
+  "gymTwinTitle": "Counted twice?",
+  "gymTwinHelp": "Your diary also has “{name}” from your health app at the same time. If it is the same workout, keep one.",
+  "@gymTwinHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gymTwinKeepWorkout": "Keep this workout",
+  "gymTwinKeepImported": "Keep the health app's",
+  "gymTraining": "Use your training day targets for today?",
+  "gymTrainingUse": "Use training targets",
+  "gymPickExercise": "Choose an exercise",
+  "gymOwnExercise": "New exercise",
+  "gymExerciseName": "Exercise name",
+  "gymMuscle": "Muscle group",
+  "gymKind": "What to record",
+  "gymKindWeighted": "Weight and reps",
+  "gymKindBodyweight": "Reps, with or without added weight",
+  "gymKindTimed": "Time",
+  "gymMuscleChest": "Chest",
+  "gymMuscleBack": "Back",
+  "gymMuscleLegs": "Legs",
+  "gymMuscleShoulders": "Shoulders",
+  "gymMuscleArms": "Arms",
+  "gymMuscleCore": "Core"
 }

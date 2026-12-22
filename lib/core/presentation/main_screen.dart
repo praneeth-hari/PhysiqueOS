@@ -150,6 +150,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 selectedIcon: _tabs[i].selectedIcon,
                 label: _tabs[i].label(context),
                 index: i,
+                flex: shellTabFlex(i, _tabs.length), // PhysiqueOS seam: S2
                 selectedIndex: _selectedPageIndex,
                 palette: palette,
                 onTap: _setPage,
@@ -196,6 +197,7 @@ class _NavItem extends StatelessWidget {
   final IconData selectedIcon;
   final String label;
   final int index;
+  final int flex;
   final int selectedIndex;
   final AppPalette palette;
   final void Function(int) onTap;
@@ -206,6 +208,7 @@ class _NavItem extends StatelessWidget {
     required this.selectedIcon,
     required this.label,
     required this.index,
+    required this.flex,
     required this.selectedIndex,
     required this.palette,
     required this.onTap,
@@ -218,6 +221,7 @@ class _NavItem extends StatelessWidget {
         ? Theme.of(context).colorScheme.primary
         : palette.textMuted;
     return Expanded(
+      flex: flex,
       child: Semantics(
         identifier: id,
         child: InkWell(

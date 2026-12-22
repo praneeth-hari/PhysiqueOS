@@ -852,6 +852,438 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'The food could not be logged. Nothing was added. Please try again.'**
   String get templatesLogError;
+
+  /// No description provided for @gymTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get gymTab;
+
+  /// No description provided for @gymStartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Start empty workout'**
+  String get gymStartEmpty;
+
+  /// No description provided for @gymResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume workout'**
+  String get gymResume;
+
+  /// No description provided for @gymRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running since {time}'**
+  String gymRunning(String time);
+
+  /// No description provided for @gymRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get gymRoutines;
+
+  /// No description provided for @gymRoutineNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New routine'**
+  String get gymRoutineNew;
+
+  /// No description provided for @gymRoutineName.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine name'**
+  String get gymRoutineName;
+
+  /// No description provided for @gymRoutineHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A routine is a list of exercises to start a workout from.'**
+  String get gymRoutineHelp;
+
+  /// No description provided for @gymRoutineStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start workout'**
+  String get gymRoutineStart;
+
+  /// No description provided for @gymRoutineDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the routine “{name}”? Your workouts stay.'**
+  String gymRoutineDeleteAsk(String name);
+
+  /// No description provided for @gymHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get gymHistory;
+
+  /// No description provided for @gymHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your finished workouts appear here.'**
+  String get gymHistoryEmpty;
+
+  /// No description provided for @gymWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get gymWorkout;
+
+  /// No description provided for @gymSets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 set} other{{count} sets}}'**
+  String gymSets(int count);
+
+  /// No description provided for @gymMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String gymMinutes(int minutes);
+
+  /// No description provided for @gymAddExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise'**
+  String get gymAddExercise;
+
+  /// No description provided for @gymAddSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add set'**
+  String get gymAddSet;
+
+  /// No description provided for @gymRemoveExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exercise'**
+  String get gymRemoveExercise;
+
+  /// No description provided for @gymRemoveSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove set'**
+  String get gymRemoveSet;
+
+  /// No description provided for @gymWarmUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get gymWarmUp;
+
+  /// No description provided for @gymWarmUpToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up set on or off'**
+  String get gymWarmUpToggle;
+
+  /// No description provided for @gymSetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Set done'**
+  String get gymSetDone;
+
+  /// No description provided for @gymReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get gymReps;
+
+  /// No description provided for @gymSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds'**
+  String get gymSeconds;
+
+  /// No description provided for @gymAddedWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {unit}'**
+  String gymAddedWeight(String unit);
+
+  /// No description provided for @gymFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get gymFinish;
+
+  /// No description provided for @gymDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard workout'**
+  String get gymDiscard;
+
+  /// No description provided for @gymDiscardAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this workout? What you entered is lost.'**
+  String get gymDiscardAsk;
+
+  /// No description provided for @gymNothingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least one set you did first.'**
+  String get gymNothingDone;
+
+  /// No description provided for @gymDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in minutes'**
+  String get gymDuration;
+
+  /// No description provided for @gymEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'How hard was it? {effort} of 10'**
+  String gymEffort(int effort);
+
+  /// No description provided for @gymCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count it in my diary'**
+  String get gymCount;
+
+  /// No description provided for @gymCountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds about {energy} as an activity, so today\'s goal goes up.'**
+  String gymCountHelp(String energy);
+
+  /// No description provided for @gymVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get gymVolume;
+
+  /// No description provided for @gymDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get gymDurationLabel;
+
+  /// No description provided for @gymSetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get gymSetsLabel;
+
+  /// No description provided for @gymRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'New records'**
+  String get gymRecords;
+
+  /// No description provided for @gymBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best so far'**
+  String get gymBest;
+
+  /// No description provided for @gymNoBest.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished sets yet.'**
+  String get gymNoBest;
+
+  /// No description provided for @gymRecordWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Heaviest set'**
+  String get gymRecordWeight;
+
+  /// No description provided for @gymRecordOneRep.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated one-rep max'**
+  String get gymRecordOneRep;
+
+  /// No description provided for @gymRecordReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Most reps'**
+  String get gymRecordReps;
+
+  /// No description provided for @gymRecordTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest set'**
+  String get gymRecordTime;
+
+  /// No description provided for @gymDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete workout'**
+  String get gymDelete;
+
+  /// No description provided for @gymDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this workout? Its activity in your diary stays; you can remove it there.'**
+  String get gymDeleteAsk;
+
+  /// No description provided for @gymSaveRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as routine'**
+  String get gymSaveRoutine;
+
+  /// No description provided for @gymEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sets'**
+  String get gymEdit;
+
+  /// No description provided for @gymRoutineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine saved.'**
+  String get gymRoutineSaved;
+
+  /// No description provided for @gymLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in your diary as an activity.'**
+  String get gymLinked;
+
+  /// No description provided for @gymUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted in your diary: the activity was removed there.'**
+  String get gymUnlinked;
+
+  /// No description provided for @gymPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be counted in your diary shortly.'**
+  String get gymPending;
+
+  /// No description provided for @gymNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted in your diary.'**
+  String get gymNotLinked;
+
+  /// No description provided for @gymTwinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted twice?'**
+  String get gymTwinTitle;
+
+  /// No description provided for @gymTwinHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary also has “{name}” from your health app at the same time. If it is the same workout, keep one.'**
+  String gymTwinHelp(String name);
+
+  /// No description provided for @gymTwinKeepWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this workout'**
+  String get gymTwinKeepWorkout;
+
+  /// No description provided for @gymTwinKeepImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the health app\'s'**
+  String get gymTwinKeepImported;
+
+  /// No description provided for @gymTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your training day targets for today?'**
+  String get gymTraining;
+
+  /// No description provided for @gymTrainingUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use training targets'**
+  String get gymTrainingUse;
+
+  /// No description provided for @gymPickExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an exercise'**
+  String get gymPickExercise;
+
+  /// No description provided for @gymOwnExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'New exercise'**
+  String get gymOwnExercise;
+
+  /// No description provided for @gymExerciseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise name'**
+  String get gymExerciseName;
+
+  /// No description provided for @gymMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle group'**
+  String get gymMuscle;
+
+  /// No description provided for @gymKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What to record'**
+  String get gymKind;
+
+  /// No description provided for @gymKindWeighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight and reps'**
+  String get gymKindWeighted;
+
+  /// No description provided for @gymKindBodyweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps, with or without added weight'**
+  String get gymKindBodyweight;
+
+  /// No description provided for @gymKindTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get gymKindTimed;
+
+  /// No description provided for @gymMuscleChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get gymMuscleChest;
+
+  /// No description provided for @gymMuscleBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get gymMuscleBack;
+
+  /// No description provided for @gymMuscleLegs.
+  ///
+  /// In en, this message translates to:
+  /// **'Legs'**
+  String get gymMuscleLegs;
+
+  /// No description provided for @gymMuscleShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get gymMuscleShoulders;
+
+  /// No description provided for @gymMuscleArms.
+  ///
+  /// In en, this message translates to:
+  /// **'Arms'**
+  String get gymMuscleArms;
+
+  /// No description provided for @gymMuscleCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get gymMuscleCore;
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {

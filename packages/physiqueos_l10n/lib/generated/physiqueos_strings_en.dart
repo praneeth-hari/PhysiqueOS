@@ -440,4 +440,245 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   @override
   String get templatesLogError =>
       'The food could not be logged. Nothing was added. Please try again.';
+
+  @override
+  String get gymTab => 'Gym';
+
+  @override
+  String get gymStartEmpty => 'Start empty workout';
+
+  @override
+  String get gymResume => 'Resume workout';
+
+  @override
+  String gymRunning(String time) {
+    return 'Running since $time';
+  }
+
+  @override
+  String get gymRoutines => 'Routines';
+
+  @override
+  String get gymRoutineNew => 'New routine';
+
+  @override
+  String get gymRoutineName => 'Routine name';
+
+  @override
+  String get gymRoutineHelp =>
+      'A routine is a list of exercises to start a workout from.';
+
+  @override
+  String get gymRoutineStart => 'Start workout';
+
+  @override
+  String gymRoutineDeleteAsk(String name) {
+    return 'Delete the routine “$name”? Your workouts stay.';
+  }
+
+  @override
+  String get gymHistory => 'History';
+
+  @override
+  String get gymHistoryEmpty => 'Your finished workouts appear here.';
+
+  @override
+  String get gymWorkout => 'Workout';
+
+  @override
+  String gymSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sets',
+      one: '1 set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gymMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get gymAddExercise => 'Add exercise';
+
+  @override
+  String get gymAddSet => 'Add set';
+
+  @override
+  String get gymRemoveExercise => 'Remove exercise';
+
+  @override
+  String get gymRemoveSet => 'Remove set';
+
+  @override
+  String get gymWarmUp => 'Warm-up';
+
+  @override
+  String get gymWarmUpToggle => 'Warm-up set on or off';
+
+  @override
+  String get gymSetDone => 'Set done';
+
+  @override
+  String get gymReps => 'Reps';
+
+  @override
+  String get gymSeconds => 'Seconds';
+
+  @override
+  String gymAddedWeight(String unit) {
+    return '+ $unit';
+  }
+
+  @override
+  String get gymFinish => 'Finish';
+
+  @override
+  String get gymDiscard => 'Discard workout';
+
+  @override
+  String get gymDiscardAsk => 'Discard this workout? What you entered is lost.';
+
+  @override
+  String get gymNothingDone => 'Tick at least one set you did first.';
+
+  @override
+  String get gymDuration => 'Duration in minutes';
+
+  @override
+  String gymEffort(int effort) {
+    return 'How hard was it? $effort of 10';
+  }
+
+  @override
+  String get gymCount => 'Count it in my diary';
+
+  @override
+  String gymCountHelp(String energy) {
+    return 'Adds about $energy as an activity, so today\'s goal goes up.';
+  }
+
+  @override
+  String get gymVolume => 'Volume';
+
+  @override
+  String get gymDurationLabel => 'Duration';
+
+  @override
+  String get gymSetsLabel => 'Sets';
+
+  @override
+  String get gymRecords => 'New records';
+
+  @override
+  String get gymBest => 'Best so far';
+
+  @override
+  String get gymNoBest => 'No finished sets yet.';
+
+  @override
+  String get gymRecordWeight => 'Heaviest set';
+
+  @override
+  String get gymRecordOneRep => 'Estimated one-rep max';
+
+  @override
+  String get gymRecordReps => 'Most reps';
+
+  @override
+  String get gymRecordTime => 'Longest set';
+
+  @override
+  String get gymDelete => 'Delete workout';
+
+  @override
+  String get gymDeleteAsk =>
+      'Delete this workout? Its activity in your diary stays; you can remove it there.';
+
+  @override
+  String get gymSaveRoutine => 'Save as routine';
+
+  @override
+  String get gymEdit => 'Edit sets';
+
+  @override
+  String get gymRoutineSaved => 'Routine saved.';
+
+  @override
+  String get gymLinked => 'Counted in your diary as an activity.';
+
+  @override
+  String get gymUnlinked =>
+      'Not counted in your diary: the activity was removed there.';
+
+  @override
+  String get gymPending => 'Will be counted in your diary shortly.';
+
+  @override
+  String get gymNotLinked => 'Not counted in your diary.';
+
+  @override
+  String get gymTwinTitle => 'Counted twice?';
+
+  @override
+  String gymTwinHelp(String name) {
+    return 'Your diary also has “$name” from your health app at the same time. If it is the same workout, keep one.';
+  }
+
+  @override
+  String get gymTwinKeepWorkout => 'Keep this workout';
+
+  @override
+  String get gymTwinKeepImported => 'Keep the health app\'s';
+
+  @override
+  String get gymTraining => 'Use your training day targets for today?';
+
+  @override
+  String get gymTrainingUse => 'Use training targets';
+
+  @override
+  String get gymPickExercise => 'Choose an exercise';
+
+  @override
+  String get gymOwnExercise => 'New exercise';
+
+  @override
+  String get gymExerciseName => 'Exercise name';
+
+  @override
+  String get gymMuscle => 'Muscle group';
+
+  @override
+  String get gymKind => 'What to record';
+
+  @override
+  String get gymKindWeighted => 'Weight and reps';
+
+  @override
+  String get gymKindBodyweight => 'Reps, with or without added weight';
+
+  @override
+  String get gymKindTimed => 'Time';
+
+  @override
+  String get gymMuscleChest => 'Chest';
+
+  @override
+  String get gymMuscleBack => 'Back';
+
+  @override
+  String get gymMuscleLegs => 'Legs';
+
+  @override
+  String get gymMuscleShoulders => 'Shoulders';
+
+  @override
+  String get gymMuscleArms => 'Arms';
+
+  @override
+  String get gymMuscleCore => 'Core';
 }

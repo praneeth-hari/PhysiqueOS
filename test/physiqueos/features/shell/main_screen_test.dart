@@ -14,6 +14,7 @@ import 'package:opennutritracker/core/presentation/widgets/home_appbar.dart';
 import 'package:opennutritracker/core/presentation/widgets/main_appbar.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/app_theme.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/diary/diary_page.dart';
@@ -27,8 +28,12 @@ import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
 
 import '../../../helpers/test_l10n.dart';
+import '../../memory_store.dart';
 
 // The shell is under test, not the pages: each page's bloc stays in its
 // loading state, so the real pages mount without any data behind them.
@@ -134,7 +139,10 @@ Future<void> _pumpFrames(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
-Future<void> _pumpMainScreen(WidgetTester tester) async {
+Future<void> _pumpMainScreen(
+  WidgetTester tester, {
+  double textScale = 1,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: buildAppTheme(AppPalette.light),
@@ -145,6 +153,12 @@ Future<void> _pumpMainScreen(WidgetTester tester) async {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: S.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: const MainScreen(),
     ),
   );
@@ -251,6 +265,55 @@ void main() {
     expect(fab, x(find.byType(MainScreen)));
     expect(x(find.bySemanticsIdentifier('nav-diary')), lessThan(fab));
     expect(x(find.bySemanticsIdentifier('nav-trends')), greaterThan(fab));
+  });
+
+  group('with Gym', () {
+    setUp(() {
+      final hive = MemoryHive();
+      locator
+        ..registerSingleton<HiveDBProvider>(hive)
+        ..registerSingleton<PhysiqueStore>(hive.store)
+        ..registerSingleton(WorkoutRepository(hive.store));
+    });
+
+    testWidgets('it is the third tab', (tester) async {
+      await _pumpMainScreen(tester);
+      double x(String id) =>
+          tester.getCenter(find.bySemanticsIdentifier(id)).dx;
+      final places = [
+        for (final id in [
+          'nav-home',
+          'nav-diary',
+          'nav-gym',
+          'nav-trends',
+          'nav-you',
+        ])
+          x(id),
+      ];
+      expect(places, [...places]..sort());
+      await _tapId(tester, 'nav-gym');
+      expect(find.byType(GymPage), findsOneWidget);
+      expect(find.byType(TrendsPage), findsNothing);
+      await _tapId(tester, 'nav-trends');
+      expect(find.byType(TrendsPage), findsOneWidget);
+    });
+
+    for (final (width, scale) in [(320.0, 1.0), (320.0, 2.0), (800.0, 1.0)]) {
+      testWidgets('the Add button keeps its gap at $width, text ×$scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _pumpMainScreen(tester, textScale: scale);
+        expect(tester.takeException(), isNull);
+        final fab = tester.getRect(find.byType(FloatingActionButton));
+        expect(fab.center.dx, width / 2);
+        Rect tab(String id) => tester.getRect(find.bySemanticsIdentifier(id));
+        expect(tab('nav-gym').right, lessThanOrEqualTo(fab.left));
+        expect(tab('nav-trends').left, greaterThanOrEqualTo(fab.right));
+      });
+    }
   });
 
   testWidgets('the Add button opens the add sheet with the user\'s settings, '
