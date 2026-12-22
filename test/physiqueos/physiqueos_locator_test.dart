@@ -1,10 +1,16 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
+import 'package:opennutritracker/core/data/repository/profile_repository.dart';
+import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
 import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
@@ -14,6 +20,7 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
+import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
 
 class _UpstreamDeleteAll extends Fake implements DeleteAllUserDataUsecase {}
@@ -28,9 +35,36 @@ class _Fasting extends Fake implements FastingDataSource {}
 
 class _UpstreamTipStore extends Fake implements TipStore {}
 
+class _MemoryHive extends HiveDBProvider {
+  @override
+  String get activeProfileId => 'default';
+
+  @override
+  Future<Box<E>> openScopedBox<E>(String baseName, String boxSuffix) =>
+      Hive.openBox<E>('locator_$baseName$boxSuffix', bytes: Uint8List(0));
+}
+
+class _BrokenHive extends _MemoryHive {
+  @override
+  Future<Box<E>> openScopedBox<E>(String baseName, String boxSuffix) =>
+      throw StateError('disk full');
+}
+
+class _Profiles extends Fake implements ProfileRepository {
+  @override
+  ProfileEntity? getProfile(String id) => ProfileEntity(
+    id: id,
+    name: 'Default',
+    createdAt: DateTime(2026),
+    boxSuffix: '',
+  );
+}
+
 /// Upstream's registrations of the replaced types, as `initLocator` has them
 /// before seam S1: lazy singletons, none resolved yet.
-GetIt _upstreamLocator() => GetIt.asNewInstance()
+GetIt _upstreamLocator({HiveDBProvider? hive}) => GetIt.asNewInstance()
+  ..registerSingleton<HiveDBProvider>(hive ?? _MemoryHive())
+  ..registerLazySingleton<ProfileRepository>(_Profiles.new)
   ..registerLazySingleton<DeleteAllUserDataUsecase>(_UpstreamDeleteAll.new)
   ..registerLazySingleton<DeleteProfileUsecase>(_UpstreamDeleteProfile.new)
   ..registerLazySingleton<SpFoodDataSource>(_UpstreamSpFood.new)
@@ -76,6 +110,22 @@ void main() {
       );
     },
   );
+
+  test('records the cut-over day before startup goes on', () async {
+    final locator = _upstreamLocator();
+
+    await registerPhysiqueOS(locator, supabaseConfigured: false);
+
+    expect(await locator<TargetRepository>().getCutOverDay(), isNotNull);
+  });
+
+  test('starts even if the cut-over day cannot be recorded', () async {
+    final locator = _upstreamLocator(hive: _BrokenHive());
+
+    await registerPhysiqueOS(locator, supabaseConfigured: false);
+
+    expect(locator.isRegistered<TargetRepository>(), isTrue);
+  });
 
   test('the tip jar store is switched off', () async {
     final locator = _upstreamLocator();

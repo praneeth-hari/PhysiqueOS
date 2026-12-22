@@ -1,6 +1,7 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
 import 'package:get_it/get_it.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/repository/profile_repository.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_all_user_data_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart';
@@ -19,6 +20,7 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
+import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 
 /// The single PhysiqueOS DI entry point, called once from `initLocator` at
 /// seam S1: after upstream's last registration and before its startup steps
@@ -35,6 +37,9 @@ Future<void> registerPhysiqueOS(
       locator<HiveDBProvider>(),
       activeBoxSuffix: () => _activeBoxSuffix(locator),
     ),
+  );
+  locator.registerLazySingleton<TargetRepository>(
+    () => TargetRepository(locator<PhysiqueStore>()),
   );
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
@@ -75,6 +80,19 @@ Future<void> registerPhysiqueOS(
       locator,
       OfflineCatalogFoodDataSource.new,
     );
+  }
+
+  // Before upstream's startup steps, which can create day rows.
+  await _recordCutOverDay(locator);
+}
+
+/// A failure does not stop the app: the next start records a later date,
+/// which only leaves more past days untouched.
+Future<void> _recordCutOverDay(GetIt locator) async {
+  try {
+    await locator<TargetRepository>().recordCutOverDay();
+  } on Object catch (e, stack) {
+    Logger('PhysiqueOS').warning('Could not record the cut-over day', e, stack);
   }
 }
 
