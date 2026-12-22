@@ -12,6 +12,91 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   PhysiqueStringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get recompositionName => 'Body recomposition';
+
+  @override
+  String get recompositionShort =>
+      'Lose fat and gain muscle at a steady weight';
+
+  @override
+  String get recompositionWhat => 'What is this?';
+
+  @override
+  String get recompositionIntro =>
+      'Body recomposition means losing fat and gaining muscle at the same time. Your weight may hardly change, while your body gets leaner and stronger.';
+
+  @override
+  String get recompositionYourDay => 'What the app sets for you';
+
+  @override
+  String recompositionCalories(String energy) {
+    return '$energy a day: about what you burn, so your weight stays steady.';
+  }
+
+  @override
+  String recompositionProtein(String perKg, String grams) {
+    return '$grams g of protein a day, or $perKg g per kg of body weight.';
+  }
+
+  @override
+  String recompositionRest(String fat, String carbs) {
+    return '$fat g of fat and $carbs g of carbs make up the rest.';
+  }
+
+  @override
+  String get recompositionChange =>
+      'You can change these in Settings > Goals > Targets.';
+
+  @override
+  String get recompositionOwnTargets =>
+      'You have set your own targets. They stay as they are.';
+
+  @override
+  String recompositionProteinIdea(String grams) {
+    return 'For this goal, about $grams g of protein a day is a good aim. Check it in Settings > Goals > Targets.';
+  }
+
+  @override
+  String get recompositionHow => 'How it works';
+
+  @override
+  String get recompositionHowTrain =>
+      'Lift weights or do bodyweight strength training 2 to 4 times a week, and slowly make it harder. Without this it does not work.';
+
+  @override
+  String get recompositionHowEat =>
+      'Eat about as much as you burn. A big calorie cut makes it hard to build muscle. For a little faster fat loss, a cut of 100 to 200 kcal a day is enough.';
+
+  @override
+  String get recompositionHowProtein =>
+      'Eat enough protein, 1.6 to 2.2 g per kg of body weight a day, spread over your meals.';
+
+  @override
+  String get recompositionHowMeasure =>
+      'Be patient: it takes months, not weeks. The scale shows little, so follow your waist, photos and how much you lift.';
+
+  @override
+  String get recompositionWho => 'Who it suits';
+
+  @override
+  String get recompositionWhoGood =>
+      'It works best if you are new to strength training, are coming back after a break, or have more fat to lose.';
+
+  @override
+  String get recompositionWhoHard =>
+      'It is slower if you are already lean and have trained for years. Then losing or gaining weight in turns is often easier.';
+
+  @override
+  String get recompositionCareful => 'Ask a doctor first';
+
+  @override
+  String get recompositionCarefulText =>
+      'If you have kidney disease, are pregnant or breastfeeding, are under 18, or have had an eating disorder, talk to a doctor or dietitian before you choose this goal.';
+
+  @override
+  String get recompositionChoose => 'Choose this goal';
+
+  @override
   String get settingsAppSounds => 'App sounds';
 
   @override

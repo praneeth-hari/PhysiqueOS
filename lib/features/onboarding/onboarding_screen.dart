@@ -277,6 +277,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             heightCm: selection.height,
             weightKg: selection.weight,
             targetWeightKg: selection.targetWeight,
+            // PhysiqueOS seam: S14
+            recompositionUser: () => selection.toUserEntity(),
           ),
           footer: HighlightButton(
             buttonLabel: S.of(context).buttonNextLabel,

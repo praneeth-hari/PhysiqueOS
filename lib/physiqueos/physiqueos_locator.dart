@@ -41,6 +41,7 @@ import 'package:opennutritracker/physiqueos/features/indian_food/data/catalog_at
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/recomposition/recomposition.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup.dart';
@@ -73,6 +74,9 @@ Future<void> registerPhysiqueOS(
   );
   locator.registerLazySingleton<TargetRepository>(
     () => TargetRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<Recomposition>(
+    () => Recomposition(locator<PhysiqueStore>(), locator<TargetRepository>()),
   );
   locator.registerLazySingleton<TargetService>(
     () => TargetService(
@@ -226,6 +230,7 @@ Future<void> registerPhysiqueOS(
       refreshLoggedDays();
     }
   }).start();
+  CatchUp(changes, () => locator<Recomposition>().load()).start();
   CatchUp(changes, () => locator<StepService>().refresh()).start();
 }
 

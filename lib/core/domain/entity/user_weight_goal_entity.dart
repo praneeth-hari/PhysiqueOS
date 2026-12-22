@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/data/dbo/user_weight_goal_dbo.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/recomposition/recomposition_option.dart';
 
 enum UserWeightGoalEntity {
   loseWeight,
@@ -32,7 +33,9 @@ enum UserWeightGoalEntity {
         name = S.of(context).goalLoseWeight;
         break;
       case UserWeightGoalEntity.maintainWeight:
-        name = S.of(context).goalMaintainWeight;
+        // PhysiqueOS seam: S14
+        name =
+            recompositionGoalName(context) ?? S.of(context).goalMaintainWeight;
         break;
       case UserWeightGoalEntity.gainWeight:
         name = S.of(context).goalGainWeight;
