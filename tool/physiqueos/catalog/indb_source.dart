@@ -1,5 +1,7 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'package:opennutritracker/physiqueos/features/diet/domain/dairy_words.dart';
+
 import 'catalog_builder.dart';
 
 /// INDB column → catalog key and the factor to the app's unit. Only columns
@@ -55,15 +57,6 @@ const _maxPieceGrams = 150.0;
 /// units that are not household measures.
 final _notAPortion = RegExp(r'\b(jar|dish|pie|mould|meringue|ml|gm)\b');
 
-final _notDairy = RegExp(
-  r'(coconut|soya?|almond|groundnut|peanut) (milk|curd|butter|cream)'
-  r'|butter (bean|fruit)|cream of tartar',
-);
-final _dairy = RegExp(
-  r'\b(milk|curd|dahi|yogh?urt|paneer|cheese|ghee|butter|buttermilk|cream'
-  r'|khoa|khoya|mawa|whey|lassi|chh?en?a)\b',
-);
-
 /// INDB's recipes: [foods] is `INDB.xlsx`, [ingredients] is `recipes.xlsx`.
 /// Every INDB row is a dish as eaten, so every state is `prepared`.
 List<SourceFood> readIndb(
@@ -80,8 +73,7 @@ List<SourceFood> readIndb(
     // Both the recipe's own words and the matched food are read, because
     // either can be the vague one ("Refined flour" / "Ghee").
     for (final column in ['ingredient_name_org', 'food_name']) {
-      final name = (row[column] ?? '').toLowerCase();
-      if (_dairy.hasMatch(name.replaceAll(_notDairy, ' '))) dairy.add(recipe);
+      if (dairyFromWords(row[column] ?? '') ?? false) dairy.add(recipe);
     }
     final amount = double.tryParse(row['amount'] ?? '');
     final grams = _oilGrams[row['unit']?.toLowerCase()];

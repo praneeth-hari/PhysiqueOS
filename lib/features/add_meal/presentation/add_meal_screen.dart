@@ -40,6 +40,7 @@ import 'package:opennutritracker/features/meal_detail/util/hydrate_off_meal.dart
 import 'package:opennutritracker/features/scanner/scanner_screen.dart';
 import 'package:opennutritracker/features/scanner/util/barcode_check_digit.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/diet/presentation/diet_widgets.dart';
 
 class AddMealScreen extends StatefulWidget {
   const AddMealScreen({super.key});
@@ -253,6 +254,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                 ),
                 const SizedBox(height: Dimens.spacing12),
                 _buildSourceChips(context, palette),
+                const DietFilterNote(), // PhysiqueOS seam: S7
                 const SizedBox(height: Dimens.spacing12),
                 // Rebuild on every keystroke so the empty-state logic can tell
                 // "no results for this query" apart from "a newer query is
@@ -458,6 +460,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
+            const DietFilterChip(), // PhysiqueOS seam: S7
             chip(_SearchSource.recent, S.of(context).recentlyAddedLabel),
             Semantics(
               identifier: 'add-meal-source-favourites',
@@ -898,13 +901,16 @@ class _AddMealScreenState extends State<AddMealScreen> {
 
   /// A search result, wired to this screen's list: opening it adds there,
   /// and its + adds the default amount without opening it.
-  Widget _mealCard(MealEntity meal, bool usesImperialUnits) => MealItemCard(
-    day: _day,
-    mealEntity: meal,
-    addMealType: _mealType,
-    usesImperialUnits: usesImperialUnits,
-    logTray: _logTray,
-    onQuickAdd: () => _onQuickAddToTray(meal, usesImperialUnits),
+  Widget _mealCard(MealEntity meal, bool usesImperialUnits) => DietFiltered(
+    meal: meal, // PhysiqueOS seam: S7
+    child: MealItemCard(
+      day: _day,
+      mealEntity: meal,
+      addMealType: _mealType,
+      usesImperialUnits: usesImperialUnits,
+      logTray: _logTray,
+      onQuickAdd: () => _onQuickAddToTray(meal, usesImperialUnits),
+    ),
   );
 
   Future<void> _onQuickAddToTray(

@@ -588,6 +588,156 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'The day could not be changed. Please try again.'**
   String get targetsDayError;
+
+  /// No description provided for @dietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diet'**
+  String get dietTitle;
+
+  /// No description provided for @dietTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark or hide foods with dairy'**
+  String get dietTileSubtitle;
+
+  /// No description provided for @dietAvoidDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'I avoid dairy'**
+  String get dietAvoidDairy;
+
+  /// No description provided for @dietAvoidDairyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods show whether they have dairy, as far as the app knows.'**
+  String get dietAvoidDairyHelp;
+
+  /// No description provided for @dietHideDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide foods with dairy'**
+  String get dietHideDairy;
+
+  /// No description provided for @dietHideDairyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves them out when you add food.'**
+  String get dietHideDairyHelp;
+
+  /// No description provided for @dietHideDairyChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide dairy'**
+  String get dietHideDairyChip;
+
+  /// No description provided for @dietHiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods with dairy are hidden. Foods with no information still show.'**
+  String get dietHiddenNote;
+
+  /// No description provided for @dietNoGuarantee.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a help, not a guarantee. The information can be missing or wrong. If you have an allergy, always read the label.'**
+  String get dietNoGuarantee;
+
+  /// No description provided for @dietHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it comes from'**
+  String get dietHowTitle;
+
+  /// No description provided for @dietHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own answer comes first. After that the app uses the food catalog, Open Food Facts, and the words in the food\'s name. When you open a packaged product, the app asks Open Food Facts about its ingredients.'**
+  String get dietHow;
+
+  /// No description provided for @dietContains.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains dairy'**
+  String get dietContains;
+
+  /// No description provided for @dietMayContain.
+  ///
+  /// In en, this message translates to:
+  /// **'May contain dairy'**
+  String get dietMayContain;
+
+  /// No description provided for @dietLikelyFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably no dairy'**
+  String get dietLikelyFree;
+
+  /// No description provided for @dietUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy: not known'**
+  String get dietUnknown;
+
+  /// No description provided for @dietFromUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own answer'**
+  String get dietFromUser;
+
+  /// No description provided for @dietFromCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'From the food catalog'**
+  String get dietFromCatalog;
+
+  /// No description provided for @dietFromOff.
+  ///
+  /// In en, this message translates to:
+  /// **'From Open Food Facts'**
+  String get dietFromOff;
+
+  /// No description provided for @dietFromName.
+  ///
+  /// In en, this message translates to:
+  /// **'From the food\'s name'**
+  String get dietFromName;
+
+  /// No description provided for @dietFromNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has no information about this food.'**
+  String get dietFromNone;
+
+  /// No description provided for @dietCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this wrong?'**
+  String get dietCorrect;
+
+  /// No description provided for @dietCorrectContains.
+  ///
+  /// In en, this message translates to:
+  /// **'Has dairy'**
+  String get dietCorrectContains;
+
+  /// No description provided for @dietCorrectFree.
+  ///
+  /// In en, this message translates to:
+  /// **'No dairy'**
+  String get dietCorrectFree;
+
+  /// No description provided for @dietCorrectAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the app decide'**
+  String get dietCorrectAuto;
+
+  /// No description provided for @physiqueSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Please try again.'**
+  String get physiqueSaveError;
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {
