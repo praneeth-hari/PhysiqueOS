@@ -230,12 +230,16 @@ void main() {
       await use(TargetProfile(standard: _grams(2200)));
     });
 
-    test("keeps its goals, and Home shows upstream's", () async {
+    test('keeps its goals, and Home shows them', () async {
       await h.logMeal(today);
 
       expect(h.stored(today).kcal, 1900);
       expect(await h.targets.getSnapshot(todayKey), isNull);
-      expect((await h.shownOnHome()).kcal, closeTo(calculatedKcal, 1e-6));
+      expectGoals(await h.shownOnHome(), h.stored(today));
+
+      await h.logActivity(100);
+      expect(h.stored(today).kcal, 2000);
+      expectGoals(await h.shownOnHome(), h.stored(today));
     });
 
     test('is copied before its first change, once', () async {
@@ -343,8 +347,8 @@ void main() {
     await box.put('targetSnapshot:$todayKey', '{"reason":"created"}');
 
     expect(await h.targets.getSnapshot(todayKey), isNull);
-    expect((await h.shownOnHome()).kcal, closeTo(calculatedKcal, 1e-6));
     expect(h.stored(today).kcal, 2200);
+    expectGoals(await h.shownOnHome(), h.stored(today));
   });
 }
 

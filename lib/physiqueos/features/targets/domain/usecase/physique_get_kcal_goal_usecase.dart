@@ -24,8 +24,14 @@ class PhysiqueGetKcalGoalUsecase extends GetKcalGoalUsecase {
   }) async {
     final goal = await _service.whenActive<double>((targets) async {
       final today = targets.todayKey;
-      // Home then shows what the Diary has stored for the day.
-      if (await targets.isUpstreamDay(today)) return null;
+      final upstream = await targets.upstreamDay(today);
+      if (upstream != null) {
+        // What the Diary shows, activity included. A caller that brings its
+        // own activity wants a base, which such a day does not have.
+        return totalKcalActivitiesParam == null
+            ? upstream.row?.calorieGoal
+            : null;
+      }
       final base = await targets.baseFor(
         await targets.dayTypeOf(today),
         user: userEntity,

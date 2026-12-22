@@ -29,7 +29,7 @@ a comma-separated list of repository paths in backticks.
 | S3 | active | `lib/features/home/home_page.dart` | one `...physiqueOSTodayCards(context)` between the calorie dashboard and the empty-day hint (`lib/physiqueos/features/home/physiqueos_today_cards.dart`). Empty in M2, so Today shows exactly upstream's cards | M2 |
 | S4 | active | `lib/features/settings/settings_screen.dart` | guarded settings rows: `PhysiqueOSSettingsRows` (`lib/physiqueos/features/settings/physiqueos_settings_rows.dart`, registered by `registerPhysiqueOS`) decides which upstream rows show; without it every row shows, so upstream's tests run unchanged. M1 hides the Support row (the tip jar, and rating, sharing and translating upstream's app). M3 adds its own rows | M1 / M3 |
 | S5 | planned | `lib/features/settings/presentation/widgets/kcal_goal_info_screen.dart` | targets explanation | M3 |
-| S6 | active | `lib/features/settings/domain/usecase/export_data_usecase.dart`, `lib/features/settings/domain/usecase/import_data_usecase.dart`, `lib/core/utils/locator.dart` | optional `backupContributors` parameter; export adds their files inside the JSON branch; import validates them with the rest before any write and runs their writes inside upstream's import lock; the locator passes the registered contributors (water and fasting in M0b) | M0b |
+| S6 | active | `lib/features/settings/domain/usecase/export_data_usecase.dart`, `lib/features/settings/domain/usecase/import_data_usecase.dart`, `lib/core/utils/locator.dart` | optional `backupContributors` parameter; export adds their files inside the JSON branch; import validates them with the rest before any write and runs their writes inside upstream's import lock; the locator passes the registered contributors (water and fasting in M0b, targets in M3) | M0b |
 | S7 | planned | `lib/features/add_meal/presentation/add_meal_screen.dart` | diet badge and filter | M5 |
 | S8 | planned | `lib/core/presentation/widgets/add_item_bottom_sheet.dart` | optional template and workout entries | M6 |
 | S9 | active | `lib/core/styles/app_palette.dart`, `test/unit_test/app_palette_on_accent_contrast_test.dart` | `AppPalette.light` and `AppPalette.dark` point at `physiqueOSLightPalette` and `physiqueOSDarkPalette` (`lib/physiqueos/core/theme/physique_theme.dart`). Moved here from `lib/main.dart` because 65 call sites read the static palettes directly by brightness, so a wrapper in `main.dart` would leave them on upstream's neutrals. `main.dart` is untouched: Material You and a saved accent still replace only the accent through `withAccent`; the brand is the default. **Upstream-test exception:** the two pinned default `onAccent` colours in `app_palette_on_accent_contrast_test.dart`'s "hand-tuned default palettes keep their onAccent", nothing else | M2 |
@@ -77,6 +77,14 @@ that writes a day's goals without them.
 `test/physiqueos/features/targets/upstream_goal_baseline_test.dart` runs the
 same tests against upstream's use cases and PhysiqueOS's with targets off.
 
+Upstream also writes day rows without them: a meal copied into another
+profile, a day-boundary move, an import. `TargetDayCapture`
+(`lib/physiqueos/features/targets/target_day_capture.dart`) records those
+days' goals once the app has started, after a profile switch and on every
+resume. It relies on `HiveDBProvider` notifying its listeners after the swap,
+and on upstream never moving a row to another day or removing one (#1440);
+check both at every sync.
+
 ## S6: backup contributors
 
 Upstream's JSON backup writer is private, so S6 adds one hook to each of
@@ -105,8 +113,20 @@ Registered in M0b (`lib/physiqueos/core/backup/water_fasting_backup.dart`):
 
 They sit at the zip root, named like upstream's own files, because they are
 upstream data and the change is meant to be offered upstream too (plan AD-14).
-PhysiqueOS's own data will go under `physiqueos/` in later milestones. Like
-upstream's backup, the zip is **not encrypted**.
+PhysiqueOS's own data goes under `physiqueos/`. Like upstream's backup, the
+zip is **not encrypted**.
+
+Added in M3 (`lib/physiqueos/features/targets/data/targets_backup.dart`):
+
+| File in the zip | Data | Note |
+|---|---|---|
+| `physiqueos/targets.json` | the active profile's targets and day snapshots, and the cut-over day | versioned; a newer version is skipped |
+
+It is not an upsert by id. The targets are replaced, as upstream replaces its
+goal settings. A snapshot follows its day row: for every day in the archive the
+device's snapshot is replaced or, when the archive has none, dropped. The
+cut-over day only ever moves back. A CSV import has no contributors, so the
+snapshots of the past days it replaces stay as they were.
 
 ## S10: Supabase guard
 

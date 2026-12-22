@@ -58,6 +58,24 @@ class TargetRepository {
     return saved ?? false;
   }
 
+  /// Turns the active profile's targets off.
+  Future<void> deleteProfile() =>
+      _store.run((boxes) => boxes.profile.delete(_profileKey));
+
+  /// Every snapshot of the active profile that can be read, by day key.
+  Future<Map<String, TargetSnapshot>> getSnapshots() async =>
+      await _store.run((boxes) async {
+        final snapshots = <String, TargetSnapshot>{};
+        for (final key in boxes.profile.keys.cast<String>()) {
+          if (!key.startsWith(_snapshotPrefix)) continue;
+          final dayKey = key.substring(_snapshotPrefix.length);
+          final snapshot = await getSnapshot(dayKey);
+          if (snapshot != null) snapshots[dayKey] = snapshot;
+        }
+        return snapshots;
+      }) ??
+      const {};
+
   /// The active profile's snapshot of the day whose row has the key [dayKey],
   /// or null if it has none that can be read.
   Future<TargetSnapshot?> getSnapshot(String dayKey) =>
@@ -88,25 +106,28 @@ class TargetRepository {
   /// Records today as the cut-over date unless one is stored already. One
   /// date for the installation: days before it are never given a snapshot,
   /// whichever profile they belong to (plan AD-7).
-  Future<void> recordCutOverDay() async {
+  ///
+  /// [noLaterThan] moves it back: a restored backup knows of an earlier first
+  /// run. It never moves forward.
+  Future<void> recordCutOverDay({DateTime? noLaterThan}) async {
     await _store.run((boxes) async {
-      if (_parseDay(boxes.global.get(_cutOverKey)) != null) return;
+      final stored = parseDay(boxes.global.get(_cutOverKey));
       // The calendar date: a boundary set later must not move it.
-      final today = DayBoundaryCalc.currentLogicalDayLabel(0, 0);
-      await boxes.global.put(
-        _cutOverKey,
-        today.toIso8601String().substring(0, 10),
-      );
+      var day = stored ?? DayBoundaryCalc.currentLogicalDayLabel(0, 0);
+      if (noLaterThan != null && noLaterThan.isBefore(day)) day = noLaterThan;
+      if (day == stored) return;
+      await boxes.global.put(_cutOverKey, DayBoundaryCalc.dayKeyOf(day, 0));
     });
   }
 
   /// The date [recordCutOverDay] stored, as a local midnight like upstream's
   /// day labels, or null if there is none.
   Future<DateTime?> getCutOverDay() => _store.run<DateTime?>(
-    (boxes) async => _parseDay(boxes.global.get(_cutOverKey)),
+    (boxes) async => parseDay(boxes.global.get(_cutOverKey)),
   );
 
-  static DateTime? _parseDay(String? stored) =>
+  /// The local midnight of a `yyyy-MM-dd` date, or null for anything else.
+  static DateTime? parseDay(String? stored) =>
       stored != null && _day.hasMatch(stored)
       ? DateTime.tryParse(stored)
       : null;
