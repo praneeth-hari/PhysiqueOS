@@ -368,4 +368,76 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get physiqueSaveError => 'That could not be saved. Please try again.';
+
+  @override
+  String get physiqueLoadError => 'This could not be loaded.';
+
+  @override
+  String get templatesTitle => 'Meal templates';
+
+  @override
+  String get templatesAddSheetHelp => 'Log a saved meal or day at once';
+
+  @override
+  String get templatesEmpty =>
+      'Save foods you eat together, then log them all at once.';
+
+  @override
+  String get templatesNew => 'New from logged food';
+
+  @override
+  String get templatesNewWhat => 'What to save';
+
+  @override
+  String get templatesNewDay => 'Whole day';
+
+  @override
+  String get templatesNewEmpty => 'Nothing is logged there yet.';
+
+  @override
+  String get templatesName => 'Template name';
+
+  @override
+  String templatesFoods(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foods',
+      one: '1 food',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templatesRename => 'Rename';
+
+  @override
+  String get templatesDelete => 'Delete template';
+
+  @override
+  String templatesDeleteAsk(String name) {
+    return 'Delete “$name”? Food you already logged with it stays.';
+  }
+
+  @override
+  String get templatesAmount => 'Amount';
+
+  @override
+  String get templatesRemoveFood => 'Remove from template';
+
+  @override
+  String get templatesLogAs => 'Log as';
+
+  @override
+  String templatesLogFor(String day) {
+    return 'Log for $day';
+  }
+
+  @override
+  String get templatesCopyHelp =>
+      'A template keeps its own copy of each food. Later changes to a food do not change it.';
+
+  @override
+  String get templatesLogError =>
+      'The food could not be logged. Nothing was added. Please try again.';
 }
