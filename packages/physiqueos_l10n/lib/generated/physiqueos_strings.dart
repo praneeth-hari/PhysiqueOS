@@ -1284,6 +1284,108 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Core'**
   String get gymMuscleCore;
+
+  /// No description provided for @steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get steps;
+
+  /// No description provided for @stepsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps for today yet'**
+  String get stepsNone;
+
+  /// No description provided for @stepsNoneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps'**
+  String get stepsNoneDay;
+
+  /// No description provided for @stepsManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by you'**
+  String get stepsManual;
+
+  /// No description provided for @stepsHealthConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect'**
+  String get stepsHealthConnect;
+
+  /// No description provided for @stepsSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial (phone sensor)'**
+  String get stepsSensor;
+
+  /// No description provided for @stepsEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps on {day}'**
+  String stepsEnter(String day);
+
+  /// No description provided for @stepsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove my entry'**
+  String get stepsClear;
+
+  /// No description provided for @stepsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Count with this phone'**
+  String get stepsPhone;
+
+  /// No description provided for @stepsPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed, so the number is an estimate.'**
+  String get stepsPhoneHelp;
+
+  /// No description provided for @stepsPhoneDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Android did not allow it. You can allow “Physical activity” in the app\'s settings.'**
+  String get stepsPhoneDenied;
+
+  /// No description provided for @stepsPhoneSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get stepsPhoneSettings;
+
+  /// No description provided for @stepsPhoneMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s step counter did not answer. Not every phone has one.'**
+  String get stepsPhoneMissing;
+
+  /// No description provided for @stepsHealthConnectAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from Health Connect'**
+  String get stepsHealthConnectAsk;
+
+  /// No description provided for @stepsHealthConnectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds up the steps of your watch and other apps without counting any twice.'**
+  String get stepsHealthConnectHelp;
+
+  /// No description provided for @stepsHealthConnectDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect did not allow reading steps.'**
+  String get stepsHealthConnectDenied;
+
+  /// No description provided for @stepsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps do not change your calorie goal: your activity level already covers everyday walking.'**
+  String get stepsInfo;
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {
