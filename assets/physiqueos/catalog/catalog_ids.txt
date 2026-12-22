@@ -1,5 +1,5 @@
 # PhysiqueOS offline catalog ID lock (plan AD-6). Named .txt because the
 # repository ignores *.lock files.
-# One line per catalog food: <food_id> <source_code>
+# One line per catalog food: <food_id> <source> <source_code>
 # Append-only: never change or remove a line, so a logged food keeps its id
 # across catalog versions. Ids must be in 910000000..919999999.
