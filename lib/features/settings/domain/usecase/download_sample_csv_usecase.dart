@@ -7,8 +7,9 @@ import 'package:opennutritracker/core/utils/csv_recipe_importer.dart';
 import 'package:opennutritracker/features/settings/domain/export_import_failure.dart';
 
 class DownloadSampleCsvUsecase {
-  static const mealsSampleFileName = 'opennutritracker-meals-sample.csv';
-  static const recipesSampleFileName = 'opennutritracker-recipes-sample.csv';
+  // PhysiqueOS seam: B8
+  static const mealsSampleFileName = 'physiqueos-meals-sample.csv';
+  static const recipesSampleFileName = 'physiqueos-recipes-sample.csv';
 
   /// Writes the bundled custom-meal sample CSV to a user-chosen location.
   /// Returns true when the save was confirmed, false when the user cancelled.

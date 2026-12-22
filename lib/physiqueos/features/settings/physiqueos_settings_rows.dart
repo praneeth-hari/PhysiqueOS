@@ -2,7 +2,7 @@
 
 import 'package:get_it/get_it.dart';
 
-/// The upstream Settings rows PhysiqueOS turns off (seam S4).
+/// The upstream Settings and onboarding rows PhysiqueOS turns off (seam S4).
 ///
 /// `registerPhysiqueOS` registers one, so the app always uses it. Where it is
 /// not registered (upstream's own tests), every row shows, as upstream.
@@ -14,10 +14,24 @@ class PhysiqueOSSettingsRows {
   /// Error stays in Settings.
   final bool showSupport;
 
-  const PhysiqueOSSettingsRows({this.showSupport = false});
+  /// Settings → Food databases, and the same list in onboarding: switches for
+  /// the databases upstream's backend serves. Without that backend the
+  /// built-in foods answer instead, whatever the switches say, so they are
+  /// hidden.
+  final bool showFoodSources;
+
+  const PhysiqueOSSettingsRows({
+    this.showSupport = false,
+    this.showFoodSources = false,
+  });
 
   /// Whether Settings shows the Support row.
   static bool showsSupport(GetIt locator) =>
       !locator.isRegistered<PhysiqueOSSettingsRows>() ||
       locator<PhysiqueOSSettingsRows>().showSupport;
+
+  /// Whether Settings and onboarding show the food database switches.
+  static bool showsFoodSources(GetIt locator) =>
+      !locator.isRegistered<PhysiqueOSSettingsRows>() ||
+      locator<PhysiqueOSSettingsRows>().showFoodSources;
 }

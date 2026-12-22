@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "backupCsvNote": "CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.",
   "targetsTitle": "Targets",
   "targetsTileCalculated": "Calculated for you",
   "targetsTileCustom": "Your own targets",
@@ -358,7 +359,7 @@
   },
   "stepsClear": "Remove my entry",
   "stepsPhone": "Count with this phone",
-  "stepsPhoneHelp": "Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed, so the number is an estimate.",
+  "stepsPhoneHelp": "Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed. Steps after you last opened the app in the evening count for the next day. So the number is an estimate.",
   "stepsPhoneDenied": "Android did not allow it. You can allow “Physical activity” in the app's settings.",
   "stepsPhoneSettings": "Open settings",
   "stepsPhoneMissing": "This phone's step counter did not answer. Not every phone has one.",

@@ -11,6 +11,7 @@ import 'package:opennutritracker/features/settings/presentation/bloc/settings_bl
 import 'package:opennutritracker/features/settings/presentation/widgets/export_import_error_text.dart';
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// Export / Import App Data dialog. A SegmentedButton at the top picks
 /// which format the user is working with — JSON (the canonical
@@ -82,7 +83,9 @@ class _ExportImportDialogState extends State<ExportImportDialog> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        S.of(context).exportImportCsvRecipesNote,
+                        // PhysiqueOS seam: S6 — nor is PhysiqueOS's data.
+                        '${S.of(context).exportImportCsvRecipesNote}\n\n'
+                        '${physiqueStringsOf(context).backupCsvNote}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.secondary,
                             ),

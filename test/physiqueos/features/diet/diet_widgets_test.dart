@@ -144,6 +144,25 @@ void main() {
     expect(find.text(_l10n.dietUnknown), findsOneWidget);
   });
 
+  for (final (name, child) in [('the widgets', all), ('the screen', null)]) {
+    testWidgets('$name fit a narrow phone with twice the text size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await show(tester, child ?? const SizedBox());
+      if (child == null) {
+        await tester.pumpWidget(const MaterialApp(home: DietScreen()));
+        await settle(tester);
+        expect(find.byType(Switch), findsWidgets);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('Settings opens the Diet screen, which turns it on', (
     tester,
   ) async {

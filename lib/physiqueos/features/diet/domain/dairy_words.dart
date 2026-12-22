@@ -22,11 +22,14 @@ final _notDairy = RegExp(
 /// English, the usual Indian names, and the most common words of the app's
 /// other languages.
 final _dairy = RegExp(
-  r'\b(milk|milkshake|curds?|dahi|yogh?urts?|paneer|cheeses?|cheddar'
+  r'\b(milk|milkshake|curds?|dahi|yogh?urts?|paneer|cheeses?|cheesecakes?'
+  r'|cheeseburgers?|cheddar|gouda|brie|camembert|mascarpone|halloumi|burrata'
   r'|mozzarella|parmesan|feta|ricotta|ghee|butter|buttermilk|cream'
   r'|custard|ice[ -]?cream|khoa|khoya|mawa|whey|casein|lassi|raita|kheer'
   r'|rabri|rabdi|rasmalai|rasgulla|shrikhand|kulfi|malai|makhani|chaas'
-  r'|kadhi|chhena|chenna|latte|cappuccino|milch|käse|sahne|quark|joghurt'
+  r'|kadhi|chhena|chenna|makhan|makkhan|chhach|gulab jamuns?|kalakand|sandesh'
+  r'|basundi|pedas?|mishti doi|ph?irni|thandai|falooda|dairy whitener|latte'
+  r'|cappuccino|milch|käse|sahne|quark|joghurt'
   r'|formaggio|burro|leche|queso|mantequilla|lait|fromage|beurre|mleko'
   r'|mléko|sýr|süt|peynir|molk\w*|vollmilch)\b',
   unicode: true,

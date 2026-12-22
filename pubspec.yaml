@@ -132,7 +132,6 @@ dev_dependencies:
   # PhysiqueOS seam: B7 — read by the catalog builder (tool/physiqueos/catalog)
   # only; already locked through other packages.
   crypto: ^3.0.0
-  xml: ^6.0.0
 
 flutter:
   generate: true
