@@ -308,6 +308,14 @@ void main() {
         ),
         findsOneWidget,
       );
+      // The exercise library's licence asks for this one.
+      expect(
+        find.descendant(
+          of: find.bySemanticsIdentifier('about-exercises'),
+          matching: find.text('Exercise data by RepDB (repdb.co)'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.descendant(
           of: dialog,

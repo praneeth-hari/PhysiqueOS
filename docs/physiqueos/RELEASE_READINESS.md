@@ -130,7 +130,7 @@ counts as failure. Do 1 to 10 first.
 
 1. Run the phone tests.
 2. Complete and publish the privacy policy
-   ([draft](PRIVACY_POLICY_DRAFT.md)) and give its address for the app.
+   ([text](PRIVACY_POLICY.md)) and give its address for the app.
 3. Decide on a contact address; Google Play requires one.
 4. Create the upload key, keep a copy in a safe place, and put its details in
    `android/key.properties`. Neither may be committed; both are ignored by git.

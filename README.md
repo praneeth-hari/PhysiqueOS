@@ -1,3 +1,32 @@
+<!-- PhysiqueOS: this section is ours. Everything below the line is upstream's. -->
+# PhysiqueOS
+
+Food, workouts and progress in one free Android app, by Hari Praneeth. No
+account, no ads, no subscription; your data stays on your phone.
+
+- **Food:** a diary with barcode scanning, built-in Indian foods, targets for training
+  and rest days, and ideas for what is left of the day.
+- **Gym:** workout splits for each level, records, a planned week and a map of
+  the muscles you trained.
+- **Progress:** weekly recap, reports, and private progress photos.
+
+**Install:** download the APK from the
+[releases page](https://github.com/praneeth-hari/PhysiqueOS/releases) and open
+it on a 64-bit phone with Android 8 or newer. Android asks you to allow installs
+from your browser.
+
+[Privacy policy](docs/physiqueos/PRIVACY_POLICY.md) ·
+[Report a problem](https://github.com/praneeth-hari/PhysiqueOS/issues/new/choose) ·
+[Documents](docs/physiqueos/)
+
+PhysiqueOS is a fork of
+[OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker), under the
+same [GPL-3.0 licence](LICENSE). Exercise data by [RepDB](https://repdb.co)
+(repdb.co), under [its own licence](docs/physiqueos/WORKOUTS.md) and not part of
+this repository. It is not a medical device: its figures are estimates.
+
+---
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/icon/ont_banner_top_light.png">

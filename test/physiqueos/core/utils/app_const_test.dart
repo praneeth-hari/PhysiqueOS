@@ -53,14 +53,15 @@ void main() {
     );
   });
 
-  test('the privacy policy is still upstream\'s (an unresolved item)', () {
+  test('the privacy policy is our own, and complete', () {
+    const page = 'https://github.com/praneeth-hari/PhysiqueOS/blob/main/';
+    expect(URLConst.privacyPolicyURLEn, startsWith(page));
+    final file = File(URLConst.privacyPolicyURLEn.substring(page.length));
+    expect(file.existsSync(), isTrue);
+    // What is left to fill in stands in brackets.
     expect(
-      URLConst.privacyPolicyURLEn,
-      'https://www.iubenda.com/privacy-policy/53501884',
-    );
-    expect(
-      URLConst.privacyPolicyURLDe,
-      'https://www.iubenda.com/privacy-policy/53922100',
+      file.readAsStringSync(),
+      isNot(contains(RegExp(r'\[[^\]]*\](?!\()'))),
     );
   });
 
