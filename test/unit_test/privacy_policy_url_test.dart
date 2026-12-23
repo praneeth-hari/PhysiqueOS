@@ -14,11 +14,9 @@ void main() {
       expect(URLConst.privacyPolicyFor('en'), URLConst.privacyPolicyURLEn);
     });
 
-    test('the two documents are actually different', () {
-      // Guards the whole point of this function: if the constants ever
-      // collapse to one URL the tests above would still pass while the
-      // German reader was silently back on the English document.
-      expect(URLConst.privacyPolicyURLDe, isNot(URLConst.privacyPolicyURLEn));
+    // PhysiqueOS seam: B9 — its policy exists in English only.
+    test('there is one document', () {
+      expect(URLConst.privacyPolicyURLDe, URLConst.privacyPolicyURLEn);
     });
 
     test('a locale with no policy of its own falls back to English', () {
@@ -47,20 +45,14 @@ void main() {
       }
     });
 
-    test('German is the only shipped locale routed away from English', () {
-      final routedToGerman = S.supportedLocales
-          .map((locale) => locale.languageCode)
-          .where(
-            (code) => URLConst.privacyPolicyFor(code) ==
-                URLConst.privacyPolicyURLDe,
-          )
-          .toList();
-
-      expect(
-        routedToGerman,
-        ['de'],
-        reason: 'only German has a document of its own today',
-      );
+    // PhysiqueOS seam: B9
+    test('no shipped locale is routed away from English', () {
+      for (final locale in S.supportedLocales) {
+        expect(
+          URLConst.privacyPolicyFor(locale.languageCode),
+          URLConst.privacyPolicyURLEn,
+        );
+      }
     });
 
     test('an unknown language code does not throw', () {
