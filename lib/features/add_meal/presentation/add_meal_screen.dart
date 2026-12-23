@@ -57,6 +57,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
   late DateTime _day;
 
   late ProductsBloc _productsBloc;
+  late bool _startsSearch; // PhysiqueOS seam: S8
   late FoodBloc _foodBloc;
   late RecentMealBloc _recentMealBloc;
   late FavouriteMealBloc _favouriteMealBloc;
@@ -119,6 +120,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
         ModalRoute.of(context)?.settings.arguments as AddMealScreenArguments;
     _mealType = args.mealType;
     _day = args.day;
+    _startsSearch = args.startsSearch; // PhysiqueOS seam: S8
     super.didChangeDependencies();
   }
 
@@ -226,6 +228,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
                           onSearchSubmit: _onSearchSubmit,
                           onSearchChanged: _onSearchChanged,
                           onBarcodePressed: null,
+                          autofocus: _startsSearch, // PhysiqueOS seam: S8
                         ),
                         const SizedBox(height: Dimens.spacing12),
                         AddFoodMethodTiles(
@@ -1142,7 +1145,10 @@ class AddMealScreenArguments {
   final AddMealType mealType;
   final DateTime day;
 
-  AddMealScreenArguments(this.mealType, this.day);
+  // PhysiqueOS seam: S8
+  final bool startsSearch;
+
+  AddMealScreenArguments(this.mealType, this.day, {this.startsSearch = false});
 }
 
 enum _SearchSource { recent, favourites, all, products, food }

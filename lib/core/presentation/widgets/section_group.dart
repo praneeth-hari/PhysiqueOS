@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 
 /// The label above a run of related settings rows. Quiet, wide-tracked and
 /// bolder than body text, so a section reads as a heading and not as another
@@ -31,7 +32,8 @@ class SectionHeader extends StatelessWidget {
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
           color: resolved.textMuted,
-          fontWeight: FontWeight.w700,
+          // PhysiqueOS seam: S18
+          fontWeight: physiqueBold,
           letterSpacing: 0.3,
         ),
       ),

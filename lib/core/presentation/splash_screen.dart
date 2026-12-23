@@ -82,10 +82,10 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: SplashGreeting.ground, // PhysiqueOS seam: B4
       body: Center(
         // PhysiqueOS seam: B4 — the PhysiqueOS mark in place of the spoon,
-        // with a greeting.
+        // then a photo and a greeting.
         child: SplashGreeting(
           animation: _controller,
           markSize: _logoSize,

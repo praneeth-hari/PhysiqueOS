@@ -91,7 +91,7 @@ class IntakeCard extends StatelessWidget {
                         intake.meal.name ?? "?",
                         style: textTheme.titleSmall?.copyWith(color: palette.textStrong),
                         maxLines: 1,
-                        minFontSize: 11,
+                        minFontSize: 14, // PhysiqueOS seam: S3 — one size
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),

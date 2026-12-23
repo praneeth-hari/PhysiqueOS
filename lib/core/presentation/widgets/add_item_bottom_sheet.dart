@@ -10,7 +10,7 @@ import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/meal_item_card.dart';
 import 'package:opennutritracker/generated/l10n.dart';
-import 'package:opennutritracker/physiqueos/features/add_sheet/physiqueos_add_sheet_tiles.dart';
+import 'package:opennutritracker/physiqueos/features/add_sheet/add_sheet.dart';
 
 class AddItemBottomSheet extends StatelessWidget {
   final DateTime day;
@@ -33,6 +33,15 @@ class AddItemBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // PhysiqueOS seam: S8
+    if (isPhysiqueOSAddSheet) {
+      return AddSheet(
+        day: day,
+        showsActivities: showActivityTracking,
+        usesImperialUnits: usesImperialUnits,
+        meal: suggestedType,
+      );
+    }
     return SafeArea(
       child: SingleChildScrollView(
         child: Column(
@@ -216,7 +225,6 @@ class AddItemBottomSheet extends StatelessWidget {
               },
             ),
           ),
-          ...physiqueOSAddSheetTiles(context, day), // PhysiqueOS seam: S8
         ],
       ),
       ),

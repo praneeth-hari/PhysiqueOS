@@ -229,23 +229,143 @@ abstract class PhysiqueStrings {
   /// **'Choose this goal'**
   String get recompositionChoose;
 
-  /// No description provided for @splashHi.
+  /// No description provided for @todayHi.
   ///
   /// In en, this message translates to:
-  /// **'Hi!'**
-  String get splashHi;
+  /// **'Hi {name},'**
+  String todayHi(String name);
 
-  /// No description provided for @splashHiName.
+  /// No description provided for @todayHiThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi there,'**
+  String get todayHiThere;
+
+  /// No description provided for @todayReady.
+  ///
+  /// In en, this message translates to:
+  /// **'ready to train?'**
+  String get todayReady;
+
+  /// No description provided for @todayRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'keep going!'**
+  String get todayRunning;
+
+  /// No description provided for @todayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'well done today!'**
+  String get todayDone;
+
+  /// No description provided for @todayRest.
+  ///
+  /// In en, this message translates to:
+  /// **'today is a rest day.'**
+  String get todayRest;
+
+  /// No description provided for @todaySetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{set} other{sets}}'**
+  String todaySetsLabel(int count);
+
+  /// No description provided for @todayExercisesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{exercise} other{exercises}}'**
+  String todayExercisesLabel(int count);
+
+  /// No description provided for @todayStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get todayStart;
+
+  /// No description provided for @todayResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get todayResume;
+
+  /// No description provided for @todayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get todayPlan;
+
+  /// No description provided for @todayWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get todayWater;
+
+  /// No description provided for @todayMacro.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} of {goal} g'**
+  String todayMacro(String eaten, String goal);
+
+  /// No description provided for @todayOfGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {goal}'**
+  String todayOfGoal(String goal);
+
+  /// No description provided for @todayNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {weekday}, {workout}'**
+  String todayNext(String weekday, String workout);
+
+  /// No description provided for @todayWeekOver.
+  ///
+  /// In en, this message translates to:
+  /// **'You are through with this week’s plan.'**
+  String get todayWeekOver;
+
+  /// No description provided for @todayProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get todayProfile;
+
+  /// No description provided for @todayEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} of {goal} eaten'**
+  String todayEaten(String eaten, String goal);
+
+  /// No description provided for @todayBurned.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} burned'**
+  String todayBurned(String amount);
+
+  /// No description provided for @nameHi.
   ///
   /// In en, this message translates to:
   /// **'Hi {name}!'**
-  String splashHiName(String name);
+  String nameHi(String name);
 
-  /// No description provided for @splashReady.
+  /// No description provided for @nameAsk.
   ///
   /// In en, this message translates to:
-  /// **'Ready to train?'**
-  String get splashReady;
+  /// **'What should we call you?'**
+  String get nameAsk;
+
+  /// No description provided for @nameAskHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app greets you by name when it opens. Your name stays on this phone.'**
+  String get nameAskHelp;
+
+  /// No description provided for @nameNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get nameNotNow;
 
   /// No description provided for @creditDeveloper.
   ///
@@ -3402,6 +3522,900 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'The picture could not be shared.'**
   String get photosShareFailed;
+
+  /// No description provided for @gymGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan: {goal}'**
+  String gymGoal(String goal);
+
+  /// No description provided for @gymGoalReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{range} reps'**
+  String gymGoalReps(String range);
+
+  /// No description provided for @gymGoalSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{range} s'**
+  String gymGoalSeconds(String range);
+
+  /// No description provided for @planImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import my plan (PDF)'**
+  String get planImport;
+
+  /// No description provided for @planImportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads your workouts and meals from a PDF'**
+  String get planImportHelp;
+
+  /// No description provided for @planImportHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the PDF with your workout plan, your diet, or both. The app finds the training days, exercises, meals and calories in it. You check everything before it is saved.'**
+  String get planImportHow;
+
+  /// No description provided for @planImportPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is read on this phone. It is not sent anywhere, and the app does not keep it.'**
+  String get planImportPrivate;
+
+  /// No description provided for @planImportPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose PDF'**
+  String get planImportPick;
+
+  /// No description provided for @planImportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another PDF'**
+  String get planImportOther;
+
+  /// No description provided for @planImportReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your plan…'**
+  String get planImportReading;
+
+  /// No description provided for @planImportLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is locked with a password. Save a copy without one and try again.'**
+  String get planImportLocked;
+
+  /// No description provided for @planImportNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF holds only pictures, like a scan or photos. The app cannot read text in pictures. Use the PDF you get from Word, Google Docs or a website.'**
+  String get planImportNoText;
+
+  /// No description provided for @planImportUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read. Check that it is a PDF and that it opens on your phone.'**
+  String get planImportUnreadable;
+
+  /// No description provided for @planImportNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts or meals were found in this PDF. The app looks for training days with exercises like “Squat: 3 × 8–12”, and for a table of meals with calories.'**
+  String get planImportNothing;
+
+  /// No description provided for @planImportCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check what was found. Tap anything to change it. Nothing is saved until you tap Save.'**
+  String get planImportCheck;
+
+  /// No description provided for @planImportWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get planImportWorkouts;
+
+  /// No description provided for @planImportNoWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts were found in this PDF.'**
+  String get planImportNoWorkouts;
+
+  /// No description provided for @planImportMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get planImportMeals;
+
+  /// No description provided for @planImportNoMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals were found in this PDF.'**
+  String get planImportNoMeals;
+
+  /// No description provided for @planImportMealsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories and macros are the numbers written in your plan. Each meal is saved as one entry.'**
+  String get planImportMealsHelp;
+
+  /// No description provided for @planImportSets.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan says {stated} sets for this day, but {found} were found. Please compare.'**
+  String planImportSets(int stated, int found);
+
+  /// No description provided for @planImportInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'In your plan: {name}'**
+  String planImportInPlan(String name);
+
+  /// No description provided for @planImportNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New exercise, added to your list'**
+  String get planImportNew;
+
+  /// No description provided for @planImportChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known. Tap to choose the exercise.'**
+  String get planImportChoose;
+
+  /// No description provided for @planImportNoKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'No calories in the plan. Tap to add them.'**
+  String get planImportNoKcal;
+
+  /// No description provided for @planImportWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as my week plan'**
+  String get planImportWeek;
+
+  /// No description provided for @planImportWeekHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each workout gets its day in the Gym tab. Replaces the week plan you have now.'**
+  String get planImportWeekHelp;
+
+  /// No description provided for @planImportGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as my daily goal'**
+  String get planImportGoal;
+
+  /// No description provided for @planImportGoalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{numbers}. Replaces the goals you have now.'**
+  String planImportGoalHelp(String numbers);
+
+  /// No description provided for @planImportAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the plan you imported before, with any changes you made to it.'**
+  String get planImportAgain;
+
+  /// No description provided for @planImportFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the entries marked in red, or remove them.'**
+  String get planImportFix;
+
+  /// No description provided for @planImportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is saved. Workouts are in the Gym tab, meals under Add, Meal templates.'**
+  String get planImportSaved;
+
+  /// No description provided for @planImportDay.
+  ///
+  /// In en, this message translates to:
+  /// **'My plan: whole day'**
+  String get planImportDay;
+
+  /// No description provided for @planImportOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan allows a choice'**
+  String get planImportOr;
+
+  /// No description provided for @planImportOtherExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another exercise'**
+  String get planImportOtherExercise;
+
+  /// No description provided for @planImportSetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get planImportSetsLabel;
+
+  /// No description provided for @planImportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get planImportFrom;
+
+  /// No description provided for @planImportTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get planImportTo;
+
+  /// No description provided for @planImportRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the import'**
+  String get planImportRemove;
+
+  /// No description provided for @planImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get planImportDone;
+
+  /// No description provided for @planImportFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get planImportFood;
+
+  /// No description provided for @planImportKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get planImportKcal;
+
+  /// No description provided for @planImportProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get planImportProtein;
+
+  /// No description provided for @planImportCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get planImportCarbs;
+
+  /// No description provided for @planImportFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get planImportFat;
+
+  /// No description provided for @liveSlideStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to start'**
+  String get liveSlideStart;
+
+  /// No description provided for @liveSlideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide when the set is done'**
+  String get liveSlideDone;
+
+  /// No description provided for @liveSlideSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to save the set'**
+  String get liveSlideSave;
+
+  /// No description provided for @liveSlideFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to finish'**
+  String get liveSlideFinish;
+
+  /// No description provided for @liveExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise {number} of {total}'**
+  String liveExercise(int number, int total);
+
+  /// No description provided for @livePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous exercise'**
+  String get livePrevious;
+
+  /// No description provided for @liveNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next exercise'**
+  String get liveNext;
+
+  /// No description provided for @liveSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {number}'**
+  String liveSet(int number);
+
+  /// No description provided for @liveSetsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total} sets'**
+  String liveSetsDone(int total);
+
+  /// No description provided for @liveRest.
+  ///
+  /// In en, this message translates to:
+  /// **'rest'**
+  String get liveRest;
+
+  /// No description provided for @liveRestLess.
+  ///
+  /// In en, this message translates to:
+  /// **'15 seconds less rest'**
+  String get liveRestLess;
+
+  /// No description provided for @liveRestMore.
+  ///
+  /// In en, this message translates to:
+  /// **'15 seconds more rest'**
+  String get liveRestMore;
+
+  /// No description provided for @liveLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time: {set}'**
+  String liveLast(String set);
+
+  /// No description provided for @liveWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get liveWeight;
+
+  /// No description provided for @liveAllSets.
+  ///
+  /// In en, this message translates to:
+  /// **'All sets'**
+  String get liveAllSets;
+
+  /// No description provided for @liveBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{bar} bar'**
+  String liveBar(String bar);
+
+  /// No description provided for @livePlates.
+  ///
+  /// In en, this message translates to:
+  /// **'{bar} bar, on each side {plates}'**
+  String livePlates(String bar, String plates);
+
+  /// No description provided for @gymTools.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get gymTools;
+
+  /// No description provided for @music.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get music;
+
+  /// No description provided for @musicHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The songs on your phone, with a playlist for the gym'**
+  String get musicHelp;
+
+  /// No description provided for @musicGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym playlist'**
+  String get musicGym;
+
+  /// No description provided for @musicWarmUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get musicWarmUp;
+
+  /// No description provided for @musicAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All songs'**
+  String get musicAll;
+
+  /// No description provided for @musicChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your songs'**
+  String get musicChoose;
+
+  /// No description provided for @musicPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get musicPlay;
+
+  /// No description provided for @musicPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get musicPause;
+
+  /// No description provided for @musicNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next song'**
+  String get musicNext;
+
+  /// No description provided for @musicPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous song'**
+  String get musicPrevious;
+
+  /// No description provided for @musicShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get musicShuffle;
+
+  /// No description provided for @musicRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get musicRepeat;
+
+  /// No description provided for @musicRepeatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating all songs'**
+  String get musicRepeatAll;
+
+  /// No description provided for @musicRepeatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating this song'**
+  String get musicRepeatOne;
+
+  /// No description provided for @musicAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs'**
+  String get musicAdd;
+
+  /// No description provided for @musicEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs in this playlist yet.'**
+  String get musicEmpty;
+
+  /// No description provided for @musicWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Train to your own songs'**
+  String get musicWelcome;
+
+  /// No description provided for @musicWelcomeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'PhysiqueOS plays the songs saved on your phone. Nothing is uploaded. Android asks you first.'**
+  String get musicWelcomeHelp;
+
+  /// No description provided for @musicAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get musicAllow;
+
+  /// No description provided for @musicRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'PhysiqueOS may not see your songs. In the phone\'s settings, open Permissions and allow music and audio.'**
+  String get musicRefused;
+
+  /// No description provided for @musicSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get musicSettings;
+
+  /// No description provided for @musicNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs on this phone'**
+  String get musicNone;
+
+  /// No description provided for @musicNoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy or download music files to your phone. Songs inside apps such as Spotify cannot be played here.'**
+  String get musicNoneHelp;
+
+  /// No description provided for @musicLookAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Look again'**
+  String get musicLookAgain;
+
+  /// No description provided for @musicFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This song cannot be played.'**
+  String get musicFailed;
+
+  /// No description provided for @musicSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String musicSongs(int count);
+
+  /// No description provided for @musicPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Song {number} of {count}'**
+  String musicPlace(int number, int count);
+
+  /// No description provided for @diaryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows or hides the month'**
+  String get diaryMonth;
+
+  /// No description provided for @diaryLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'food logged'**
+  String get diaryLogged;
+
+  /// No description provided for @diaryEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} eaten'**
+  String diaryEaten(String unit);
+
+  /// No description provided for @diaryLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} left'**
+  String diaryLeft(String unit);
+
+  /// No description provided for @diaryOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} over'**
+  String diaryOver(String unit);
+
+  /// No description provided for @diaryTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get diaryTimeline;
+
+  /// No description provided for @diaryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get diaryDetails;
+
+  /// No description provided for @diaryProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g protein'**
+  String diaryProtein(int grams);
+
+  /// No description provided for @diaryLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get diaryLog;
+
+  /// No description provided for @diaryLogFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Log {food}'**
+  String diaryLogFood(String food);
+
+  /// No description provided for @diaryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get diaryAdd;
+
+  /// No description provided for @diaryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged yet.'**
+  String get diaryEmpty;
+
+  /// No description provided for @trendsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get trendsMonth;
+
+  /// No description provided for @trendsFourMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'4 months'**
+  String get trendsFourMonths;
+
+  /// No description provided for @trendsYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get trendsYear;
+
+  /// No description provided for @trendsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training days'**
+  String get trendsDays;
+
+  /// No description provided for @trendsDaysHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The stronger the red, the more sets you did'**
+  String get trendsDaysHelp;
+
+  /// No description provided for @trendsDaysSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 day with a workout} other{{count} days with a workout}} since {day}'**
+  String trendsDaysSpoken(int count, String day);
+
+  /// No description provided for @trendsDaysEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts in this time yet. A day lights up when you finish one.'**
+  String get trendsDaysEmpty;
+
+  /// No description provided for @trendsWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks in a row'**
+  String get trendsWeeks;
+
+  /// No description provided for @trendsLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest: {weeks}'**
+  String trendsLongest(int weeks);
+
+  /// No description provided for @trendsWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get trendsWorkouts;
+
+  /// No description provided for @trendsSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {day}'**
+  String trendsSince(String day);
+
+  /// No description provided for @trendsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {weight}'**
+  String trendsGoal(String weight);
+
+  /// No description provided for @trendsGained.
+  ///
+  /// In en, this message translates to:
+  /// **'{gained} gained, {left} to go'**
+  String trendsGained(String gained, String left);
+
+  /// No description provided for @trendsLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{lost} lost, {left} to go'**
+  String trendsLost(String lost, String left);
+
+  /// No description provided for @trendsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} to go'**
+  String trendsLeft(String left);
+
+  /// No description provided for @trendsWeightNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your weight to see it here.'**
+  String get trendsWeightNone;
+
+  /// No description provided for @trendsNoGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target weight under You to see how far you are.'**
+  String get trendsNoGoal;
+
+  /// No description provided for @trendsBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best sets'**
+  String get trendsBest;
+
+  /// No description provided for @trendsBestAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All records'**
+  String get trendsBestAll;
+
+  /// No description provided for @trendsBestSet.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} for {reps}'**
+  String trendsBestSet(String weight, int reps);
+
+  /// No description provided for @trendsBestReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{reps, plural, one{1 rep} other{{reps} reps}}'**
+  String trendsBestReps(int reps);
+
+  /// No description provided for @trendsFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and weight'**
+  String get trendsFood;
+
+  /// No description provided for @youGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal'**
+  String get youGoal;
+
+  /// No description provided for @youWorkoutPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout plan'**
+  String get youWorkoutPlan;
+
+  /// No description provided for @youDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{1 day} other{{days} days}}'**
+  String youDays(int days);
+
+  /// No description provided for @youNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get youNoPlan;
+
+  /// No description provided for @youPlanPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan from PDF'**
+  String get youPlanPdf;
+
+  /// No description provided for @youAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get youAdded;
+
+  /// No description provided for @youSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Count my steps'**
+  String get youSteps;
+
+  /// No description provided for @youSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap sounds'**
+  String get youSounds;
+
+  /// No description provided for @youMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music while training'**
+  String get youMusic;
+
+  /// No description provided for @youDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Always dark'**
+  String get youDark;
+
+  /// No description provided for @youUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get youUnits;
+
+  /// No description provided for @youBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and privacy'**
+  String get youBackup;
+
+  /// No description provided for @youAllSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'All settings'**
+  String get youAllSettings;
+
+  /// No description provided for @youAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get youAbout;
+
+  /// No description provided for @youWeightGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight}, goal {goal}'**
+  String youWeightGoal(String weight, String goal);
+
+  /// No description provided for @addTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addTitle;
+
+  /// No description provided for @addClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get addClose;
+
+  /// No description provided for @addSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search food'**
+  String get addSearch;
+
+  /// No description provided for @addMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get addMeal;
+
+  /// No description provided for @addScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get addScan;
+
+  /// No description provided for @addRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten lately'**
+  String get addRecent;
+
+  /// No description provided for @addWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount}'**
+  String addWater(String amount);
+
+  /// No description provided for @addWaterUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last'**
+  String get addWaterUndo;
+
+  /// No description provided for @addActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Other activity'**
+  String get addActivity;
+
+  /// No description provided for @addActivityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Running, cycling, yoga and more'**
+  String get addActivityHelp;
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {

@@ -16,11 +16,15 @@ class TemplateItem {
   final String unit;
   final IntakeTypeEntity type;
 
+  /// When a plan says to eat it, in the plan's words: "1:30 pm".
+  final String? when;
+
   const TemplateItem({
     required this.meal,
     required this.amount,
     required this.unit,
     required this.type,
+    this.when,
   });
 
   factory TemplateItem.fromIntake(IntakeEntity intake) => TemplateItem(
@@ -42,6 +46,7 @@ class TemplateItem {
       amount: amount,
       unit: json['unit'] as String,
       type: IntakeTypeEntity.values.byName(json['type'] as String),
+      when: json['when'] as String?,
     );
   }
 
@@ -50,6 +55,7 @@ class TemplateItem {
     'amount': amount,
     'unit': unit,
     'type': type.name,
+    'when': ?when,
   };
 
   TemplateItem copyWith({double? amount, IntakeTypeEntity? type}) =>
@@ -58,9 +64,12 @@ class TemplateItem {
         amount: amount ?? this.amount,
         unit: unit,
         type: type ?? this.type,
+        when: when,
       );
 
   double get kcal => amount * (meal.nutriments.energyPerUnit ?? 0);
+
+  double get protein => amount * (meal.nutriments.proteinsPerUnit ?? 0);
 }
 
 /// Foods the user logs together: one meal, or a whole day with each food in

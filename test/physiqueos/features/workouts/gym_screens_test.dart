@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:opennutritracker/core/domain/usecase/get_profiles_usecase.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
@@ -25,6 +26,7 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 import '../../../helpers/hive_test_setup.dart';
 import '../../physique_app.dart';
 import '../targets/goal_harness.dart';
+import 'week_screens_test.dart' show NoProfiles;
 import 'workout_activity_linker_test.dart' show linkerFor;
 import 'workout_test.dart' show bench, done, pullUp, session;
 
@@ -53,6 +55,7 @@ void main() {
       h.registerForScreens();
       workouts = WorkoutRepository(h.store);
       locator
+        ..registerSingleton<GetProfilesUsecase>(NoProfiles())
         ..registerSingleton<HiveDBProvider>(h.db)
         ..registerSingleton<PhysiqueStore>(h.store)
         ..registerSingleton(workouts)
@@ -493,8 +496,7 @@ void main() {
       tester,
       home: Scaffold(
         body: Builder(
-          builder: (context) =>
-              ListView(children: physiqueOSTodayCards(context)),
+          builder: (context) => ListView(children: physiqueOSTodayTop(context)),
         ),
       ),
       arrange: () => workouts.saveSession(session('a', {}, minutes: null)),

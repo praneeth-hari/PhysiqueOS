@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
-import 'package:opennutritracker/physiqueos/features/home/physiqueos_today_cards.dart';
+import 'package:opennutritracker/physiqueos/features/home/today_tiles.dart';
 import 'package:opennutritracker/physiqueos/features/steps/presentation/steps_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -41,7 +41,11 @@ void main() {
 
   final today = Scaffold(
     body: Builder(
-      builder: (context) => ListView(children: physiqueOSTodayCards(context)),
+      builder: (context) => ListView(
+        children: const [
+          TodayTiles(waterMl: 0, waterGoalMl: 2500, usesImperialUnits: false),
+        ],
+      ),
     ),
   );
 
@@ -57,7 +61,7 @@ void main() {
     expect(find.text('8,412 · ${_l10n.stepsManual}'), findsOneWidget);
     await tester.pageBack();
     await settleStorage(tester);
-    expect(find.text('${_l10n.steps}: 8,412'), findsOneWidget);
+    expect(find.text('8,412'), findsOneWidget);
 
     await tester.tapId('home-steps');
     await tester.tapId('steps-clear-2026-10-14');

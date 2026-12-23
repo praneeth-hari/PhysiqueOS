@@ -296,7 +296,7 @@ class _Line extends StatelessWidget {
         children: [
           Expanded(child: Text(label)),
           if (value.isNotEmpty)
-            Flexible(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

@@ -6,6 +6,15 @@ app loses nothing; Gym and Today lead back to it.
 
 - Weights are stored in kg, and shown in pounds to someone who weighs
   themselves in pounds.
+- A running workout (`live_workout.dart`) shows one set at a time: wheels for the
+  weight and the reps, a bar to slide or tap when the set is done, and a rest
+  timer (90 seconds, changed in steps of 15 until the app is closed; it only
+  runs on this screen). All sets stay below it as a list to type in. The wheels
+  start on the set's own values, then on those just lifted, then on the last
+  workout's. The plates are drawn for barbell exercises only (`barbell.dart`),
+  for a bar of 20 kg or 45 lb.
+- The Gym tab shows the week a day at a time. The muscles that shine are the main
+  ones of the day's exercises, with the number of their sets.
 - Only ticked sets that are not warm-ups count: for volume (weight × reps), the
   number of sets, and personal records.
 - Personal records are computed from the workouts, never stored. The one-rep max

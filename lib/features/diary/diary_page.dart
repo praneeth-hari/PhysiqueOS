@@ -19,6 +19,7 @@ import 'package:opennutritracker/features/diary/presentation/widgets/diary_table
 import 'package:opennutritracker/features/diary/presentation/widgets/day_info_widget.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/diary_header.dart';
 
 class DiaryPage extends StatefulWidget {
   const DiaryPage({super.key});
@@ -77,6 +78,8 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return BlocConsumer<DiaryBloc, DiaryState>(
       bloc: _diaryBloc,
+      // PhysiqueOS seam: S16
+      buildWhen: keepsDiaryWhileLoading,
       listener: (context, state) {
         if (state is DiaryLoadedState) _followToday();
       },
@@ -123,7 +126,8 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     return ListView(
       padding: const EdgeInsets.only(bottom: Dimens.spacing16),
       children: [
-        DiaryTableCalendar(
+        // PhysiqueOS seam: S16
+        physiqueOSDiaryHeader(DiaryTableCalendar(
           trackedDaysMap: trackedDaysMap,
           daysWithEntries: daysWithEntries,
           onDateSelected: _onDateSelected,
@@ -131,8 +135,10 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
           currentDate: _currentDate,
           selectedDate: _selectedDate,
           focusedDate: _focusedDate,
-        ),
-        if (!DateUtils.isSameDay(_selectedDate, _currentDate))
+        )),
+        // PhysiqueOS seam: S16
+        if (!isPhysiqueOSDiary &&
+            !DateUtils.isSameDay(_selectedDate, _currentDate))
           Align(
             alignment: Alignment.centerRight,
             child: Padding(
@@ -150,6 +156,8 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
           onHorizontalDragEnd: (d) => _onDaySwipe(d, trackedDaysMap),
           child: BlocBuilder<CalendarDayBloc, CalendarDayState>(
             bloc: _calendarDayBloc,
+            // PhysiqueOS seam: S16
+            buildWhen: keepsDiaryWhileLoading,
             builder: (context, state) {
               if (state is CalendarDayInitial) {
                 _calendarDayBloc.add(LoadCalendarDayEvent(_selectedDate));

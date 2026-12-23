@@ -299,7 +299,7 @@ void main() {
     });
 
     for (final (width, scale) in [(320.0, 1.0), (320.0, 2.0), (800.0, 1.0)]) {
-      testWidgets('the Add button keeps its gap at $width, text ×$scale', (
+      testWidgets('the Add button has its place at $width, text ×$scale', (
         tester,
       ) async {
         tester.view.physicalSize = Size(width, 800);
@@ -307,11 +307,10 @@ void main() {
         addTearDown(tester.view.reset);
         await _pumpMainScreen(tester, textScale: scale);
         expect(tester.takeException(), isNull);
-        final fab = tester.getRect(find.byType(FloatingActionButton));
-        expect(fab.center.dx, width / 2);
+        final fab = tester.getRect(find.bySemanticsIdentifier('fab-add-item'));
         Rect tab(String id) => tester.getRect(find.bySemanticsIdentifier(id));
-        expect(tab('nav-gym').right, lessThanOrEqualTo(fab.left));
-        expect(tab('nav-trends').left, greaterThanOrEqualTo(fab.right));
+        expect(tab('nav-diary').right, lessThan(tab('nav-gym').center.dx));
+        expect(tab('nav-you').right, lessThanOrEqualTo(fab.left));
       });
     }
   });
