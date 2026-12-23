@@ -61,6 +61,7 @@ Write the phone, the Android version and pass or fail next to each test.
 | 33 | Use it normally for a day; look at battery use | a few percent at most | it is at the top |
 | 34 | Two profiles, switch between them | nothing of one in the other | any mixing |
 | 35 | Delete all data | onboarding; the other profile is intact | old data comes back |
+| 36 | Progress photos: take one, choose one, compare, share, delete | upright, not stretched; none in the gallery app but what the camera itself kept | turned, stretched, or in the gallery |
 
 ## Health Connect steps
 

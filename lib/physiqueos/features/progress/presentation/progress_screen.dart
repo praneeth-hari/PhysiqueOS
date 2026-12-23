@@ -8,8 +8,12 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/photo_repository.dart';
+import 'package:opennutritracker/physiqueos/features/photos/presentation/photos_screen.dart';
 import 'package:opennutritracker/physiqueos/features/progress/domain/progress_report.dart';
 import 'package:opennutritracker/physiqueos/features/progress/domain/progress_service.dart';
+import 'package:opennutritracker/physiqueos/features/recap/domain/recap_service.dart';
+import 'package:opennutritracker/physiqueos/features/recap/presentation/recap_card.dart';
 import 'package:opennutritracker/physiqueos/features/steps/presentation/step_labels.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/target_labels.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
@@ -104,6 +108,31 @@ class _Report extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
       children: [
+        if (locator.isRegistered<RecapService>())
+          Padding(
+            padding: const EdgeInsets.only(bottom: Dimens.spacing16),
+            child: RecapTile(
+              id: 'progress-recap',
+              title: l10n.recap,
+              subtitle: l10n.recapHint,
+            ),
+          ),
+        if (locator.isRegistered<PhotoRepository>())
+          Padding(
+            padding: const EdgeInsets.only(bottom: Dimens.spacing16),
+            child: AppCard(
+              child: Semantics(
+                identifier: 'progress-photos',
+                child: ListTile(
+                  leading: const Icon(Icons.photo_library_rounded),
+                  title: Text(l10n.photos),
+                  subtitle: Text(l10n.photosHelp),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => PhotosScreen.open(context),
+                ),
+              ),
+            ),
+          ),
         Text(
           l10n.progressRange(
             date.format(report.first),

@@ -121,6 +121,10 @@ class WorkoutSession {
   final int? effort;
   final ActivityLink link;
 
+  /// The routine it was started from. Null for an empty workout, and for one
+  /// from before this was stored.
+  final String? routineId;
+
   const WorkoutSession({
     required this.id,
     required this.name,
@@ -129,6 +133,7 @@ class WorkoutSession {
     this.exercises = const [],
     this.effort,
     this.link = ActivityLink.none,
+    this.routineId,
   });
 
   factory WorkoutSession.fromJson(String id, Map<String, dynamic> json) {
@@ -144,6 +149,7 @@ class WorkoutSession {
       ],
       effort: json['effort'] as int?,
       link: ActivityLink.values.byName(json['link'] as String),
+      routineId: json['routine'] as String?,
     );
   }
 
@@ -154,6 +160,7 @@ class WorkoutSession {
     'exercises': [for (final exercise in exercises) exercise.toJson()],
     'effort': ?effort,
     'link': link.name,
+    'routine': ?routineId,
   };
 
   WorkoutSession copyWith({
@@ -169,6 +176,7 @@ class WorkoutSession {
     exercises: exercises ?? this.exercises,
     effort: effort ?? this.effort,
     link: link ?? this.link,
+    routineId: routineId,
   );
 
   bool get isFinished => end != null;

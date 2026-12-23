@@ -8,14 +8,27 @@ import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// Lets the user pick an exercise, or make one. Closes with it.
 class ExercisePicker extends StatefulWidget {
-  const ExercisePicker({super.key});
+  /// To look exercises up: a tap shows one instead of picking it.
+  final bool browse;
+
+  const ExercisePicker({super.key, this.browse = false});
+
+  static Future<void> openToBrowse(BuildContext context) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const ExercisePicker(browse: true),
+        ),
+      );
 
   static Future<Exercise?> open(BuildContext context) => Navigator.of(
     context,
@@ -29,9 +42,12 @@ class _ExercisePickerState extends State<ExercisePicker> {
   String _query = '';
   MuscleGroup? _muscle;
 
-  bool _matches(Exercise exercise) =>
-      (_muscle == null || exercise.muscle == _muscle) &&
-      exercise.name.toLowerCase().contains(_query.trim().toLowerCase());
+  List<Exercise> _found(ExerciseLibrary library, List<Exercise> exercises) => [
+    for (final exercise in exercises)
+      if ((_muscle == null || exercise.muscle == _muscle) &&
+          library.matches(exercise, _query))
+        exercise,
+  ];
 
   Future<void> _create() async {
     final created = await showDialog<Exercise>(
@@ -45,12 +61,19 @@ class _ExercisePickerState extends State<ExercisePicker> {
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.gymPickExercise)),
+      appBar: AppBar(
+        title: Text(widget.browse ? l10n.gymExercises : l10n.gymPickExercise),
+      ),
       body: SafeArea(
         child: LoadOrRetry(
-          load: () => locator<WorkoutRepository>().getExercises(),
+          load: () async => (
+            own: await locator<WorkoutRepository>().getExercises(),
+            library: await ExerciseLibraryLoader.library,
+          ),
           builder: (context, exercises, _) {
-            final found = exercises.where(_matches).toList();
+            final library = exercises.library;
+            final found = _found(library, exercises.own);
+            final more = _found(library, library.exercises);
             return Column(
               children: [
                 Padding(
@@ -88,25 +111,31 @@ class _ExercisePickerState extends State<ExercisePicker> {
                   ),
                 ),
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: found.length + 1,
-                    itemBuilder: (context, index) => index == found.length
-                        ? Semantics(
-                            identifier: 'exercise-new',
-                            child: ListTile(
-                              leading: const Icon(Icons.add_rounded),
-                              title: Text(l10n.gymOwnExercise),
-                              onTap: _create,
+                  child: CustomScrollView(
+                    slivers: [
+                      _list(l10n, library, found),
+                      SliverList.list(
+                        children: [
+                          if (!widget.browse)
+                            Semantics(
+                              identifier: 'exercise-new',
+                              child: ListTile(
+                                leading: const Icon(Icons.add_rounded),
+                                title: Text(l10n.gymOwnExercise),
+                                onTap: _create,
+                              ),
                             ),
-                          )
-                        : Semantics(
-                            identifier: 'exercise-${found[index].id}',
-                            child: ListTile(
-                              title: Text(found[index].name),
-                              subtitle: Text(found[index].muscle.label(l10n)),
-                              onTap: () => Navigator.pop(context, found[index]),
+                          if (more.isNotEmpty)
+                            ListTile(
+                              title: Text(
+                                l10n.gymExerciseMore,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             ),
-                          ),
+                        ],
+                      ),
+                      _list(l10n, library, more),
+                    ],
                   ),
                 ),
               ],
@@ -116,6 +145,48 @@ class _ExercisePickerState extends State<ExercisePicker> {
       ),
     );
   }
+
+  Widget _list(
+    PhysiqueStrings l10n,
+    ExerciseLibrary library,
+    List<Exercise> exercises,
+  ) => SliverList.builder(
+    itemCount: exercises.length,
+    itemBuilder: (context, index) {
+      final exercise = exercises[index];
+      void show() => ExerciseHistoryScreen.open(context, exercise);
+      return Semantics(
+        identifier: 'exercise-${exercise.id}',
+        child: ListTile(
+          leading: ExerciseThumbnail(
+            exercise,
+            otherwise: const SizedBox.square(
+              dimension: 48,
+              child: Icon(Icons.fitness_center_rounded),
+            ),
+          ),
+          title: Text(exercise.name),
+          subtitle: Text(
+            [
+              exercise.muscle.label(l10n),
+              ?library.guideOf(exercise)?.equipment,
+            ].join(' · '),
+          ),
+          trailing: widget.browse || library.guideOf(exercise) == null
+              ? null
+              : Semantics(
+                  identifier: 'exercise-show-${exercise.id}',
+                  child: IconButton(
+                    tooltip: l10n.gymExerciseShow(exercise.name),
+                    icon: const Icon(Icons.info_outline_rounded),
+                    onPressed: show,
+                  ),
+                ),
+          onTap: widget.browse ? show : () => Navigator.pop(context, exercise),
+        ),
+      );
+    },
+  );
 }
 
 class _NewExerciseDialog extends StatefulWidget {

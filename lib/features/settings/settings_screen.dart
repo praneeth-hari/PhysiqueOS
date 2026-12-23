@@ -53,8 +53,10 @@ import 'package:opennutritracker/features/settings/presentation/widgets/per_meal
 import 'package:opennutritracker/features/settings/presentation/widgets/settings_rows.dart';
 import 'package:opennutritracker/features/settings/presentation/support/support_screen.dart';
 // PhysiqueOS seam: B4
+import 'package:opennutritracker/physiqueos/core/brand/app_credits.dart';
 import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 // PhysiqueOS seam: S4
+import 'package:opennutritracker/physiqueos/features/settings/app_sounds_tile.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/targets_settings_tiles.dart';
 
@@ -460,6 +462,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: S.of(context).settingsNutrientsSubtitle,
                     onTap: () => _openNutrientVisibilityScreen(context),
                   ),
+                  // PhysiqueOS seam: S4 (adds App sounds)
+                  ...physiqueOSDisplayTiles(palette),
                 ],
               ),
               const SizedBox(height: Dimens.spacing20),
@@ -1521,6 +1525,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         applicationVersion: packageInfo.version,
         applicationLegalese: S.of(context).appLicenseLabel,
         children: [
+          // PhysiqueOS seam: B4
+          const SizedBox(height: Dimens.spacing16),
+          const AppCreditsLinks(),
           TextButton(
             onPressed: () {
               _launchSourceCodeUrl(context);

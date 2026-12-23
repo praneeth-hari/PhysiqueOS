@@ -2,14 +2,15 @@
 
 import 'package:collection/collection.dart';
 import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
+import 'package:opennutritracker/core/domain/entity/user_activity_entity.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/physiqueos/features/steps/domain/daily_steps.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/personal_records.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 
-/// Everything stored that a [ProgressReport] is made from, by day key where it
-/// belongs to a day.
+/// Everything stored that a [ProgressReport] or a weekly recap is made from, by
+/// day key where it belongs to a day.
 class ProgressData {
   final Map<String, TrackedDayEntity> days;
 
@@ -18,6 +19,10 @@ class ProgressData {
   final Map<String, double> weightKg;
   final List<WorkoutSession> workouts;
   final Map<String, DailySteps> steps;
+
+  /// Every activity in the diary, also the ones a workout put there.
+  final Map<String, List<UserActivityEntity>> activities;
+  final Map<String, int> waterMl;
 
   /// The key of the day a workout counts for.
   final String Function(DateTime moment) dayOf;
@@ -28,6 +33,8 @@ class ProgressData {
     required this.weightKg,
     required this.workouts,
     required this.steps,
+    required this.activities,
+    required this.waterMl,
     required this.dayOf,
   });
 }

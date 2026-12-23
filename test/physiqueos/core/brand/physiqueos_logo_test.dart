@@ -95,6 +95,11 @@ void main() {
     (tester) async {
       await tester.pumpWidget(app(const SplashScreen(userInitialized: true)));
       expect(find.byType(PhysiqueOSSplashMark), findsOneWidget);
+      expect(
+        tester.getCenter(find.byType(PhysiqueOSSplashMark)),
+        tester.getCenter(find.byType(Scaffold)),
+      );
+      expect(find.text('Developed by Hari Praneeth'), findsOneWidget);
       expect(find.byType(SvgPicture), findsNothing);
       expect(symbolColor(tester), PhysiqueOSBrandColors.lime);
       final circle = tester.widget<DecoratedBox>(

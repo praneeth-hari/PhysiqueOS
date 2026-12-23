@@ -7610,6 +7610,55 @@
    ]
   },
   {
+   "food_id": 910000255,
+   "source": "fdc_survey",
+   "source_code": "2707451",
+   "name": "Soya chunks (soy protein), dry",
+   "state": "raw",
+   "dairy": false,
+   "energy_kcal_100": 366.0,
+   "proteins_100": 51.1,
+   "carbohydrates_100": 32.9,
+   "fat_100": 3.33,
+   "sugars_100": 16.42,
+   "fiber_100": 17.5,
+   "saturated_fat_100": 0.136,
+   "monounsaturated_fat_100": 0.208,
+   "polyunsaturated_fat_100": 0.533,
+   "cholesterol_100": 0.0,
+   "sodium_100": 2.0,
+   "potassium_100": 2480.0,
+   "magnesium_100": 313.0,
+   "calcium_100": 338.0,
+   "iron_100": 7.34,
+   "zinc_100": 4.44,
+   "phosphorus_100": 726.0,
+   "vitamin_a_100": 2.0,
+   "vitamin_c_100": 0.0,
+   "vitamin_d_100": 0.0,
+   "vitamin_b6_100": 0.618,
+   "vitamin_b12_100": 0.0,
+   "niacin_100": 3.43,
+   "serving_size": "1 cup, coarse grain",
+   "serving_gram_weight": 68.0,
+   "aliases": [
+    "meal maker",
+    "soya chunk",
+    "soya granules",
+    "soya nuggets"
+   ],
+   "portions": [
+    {
+     "label": "1 cup, coarse grain",
+     "gram_weight": 68.0
+    },
+    {
+     "label": "1 cup, fine grain",
+     "gram_weight": 120.0
+    }
+   ]
+  },
+  {
    "food_id": 910000165,
    "source": "fdc_sr_legacy",
    "source_code": "172420",

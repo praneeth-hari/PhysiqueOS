@@ -1,0 +1,7 @@
+# RepDB's data and pictures: free inside an app, not to be republished, and this
+# repository is public. tool/physiqueos/exercises/fetch_exercises.dart puts them
+# here. Our own pictures (own-*) are committed.
+*
+!.gitignore
+!README.md
+!own-*.webp

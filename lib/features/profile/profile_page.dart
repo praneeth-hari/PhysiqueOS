@@ -35,6 +35,7 @@ import 'package:opennutritracker/features/settings/presentation/bloc/settings_bl
 import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/water_goal_dialog.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/recomposition/recomposition_option.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -128,13 +129,16 @@ class _ProfilePageState extends State<ProfilePage> {
               subtitle: user.pal.getName(context),
               onTap: () => _showSetPALCategoryDialog(context, user),
             ),
-            _ProfileTile(
-              identifier: 'profile-goal',
-              palette: palette,
-              icon: Icons.flag_rounded,
-              title: S.of(context).goalLabel,
-              subtitle: user.goal.getName(context),
-              onTap: () => _showSetGoalDialog(context, user),
+            // PhysiqueOS seam: S14
+            FollowsRecomposition(
+              builder: (context) => _ProfileTile(
+                identifier: 'profile-goal',
+                palette: palette,
+                icon: Icons.flag_rounded,
+                title: S.of(context).goalLabel,
+                subtitle: user.goal.getName(context),
+                onTap: () => _showSetGoalDialog(context, user),
+              ),
             ),
             _ProfileTile(
               identifier: 'profile-weekly-goal',
@@ -447,7 +451,9 @@ class _ProfilePageState extends State<ProfilePage> {
     );
     if (selectedGoal != null) {
       userEntity.goal = selectedGoal;
-      _profileBloc.updateUser(userEntity);
+      // PhysiqueOS seam: S14 (awaits upstream's call, then leaves the goal)
+      await _profileBloc.updateUser(userEntity);
+      await leaveRecomposition();
     }
   }
 

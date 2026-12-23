@@ -13,6 +13,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repos
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercises_editor.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/finish_workout_sheet.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -83,6 +84,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       startedOn: _stamp,
     );
     if (!finished || !mounted) return;
+    await NewRecordsDialog.showFor(context, _session.id);
+    if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => SessionScreen(id: _session.id)),
     );
