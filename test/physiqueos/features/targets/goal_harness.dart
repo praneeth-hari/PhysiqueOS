@@ -98,6 +98,9 @@ import '../../../helpers/fake_hive_db_provider.dart';
 
 class _FakeHomeBloc extends Fake implements HomeBloc {
   @override
+  DateTime currentDay = GoalHarness.day;
+
+  @override
   void add(HomeEvent event) {}
 }
 

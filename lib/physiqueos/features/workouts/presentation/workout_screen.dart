@@ -9,10 +9,12 @@ import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercises_editor.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/finish_workout_sheet.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/live_workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
@@ -48,6 +50,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         if (session.isFinished && session.start.isBefore(_session.start))
           session,
     ];
+    // For the bar and its plates.
+    await ExerciseLibraryLoader.library;
     return (
       unit: LiftUnit.of(await locator<GetConfigUsecase>().getConfig()),
       last: {
@@ -113,7 +117,22 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     final running = !widget.session.isFinished;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_session.name),
+        title: running
+            ? MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Column(
+                  children: [
+                    RunningClock(since: _session.start),
+                    Text(
+                      _session.name,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : Text(_session.name),
         actions: [
           if (running)
             Semantics(
@@ -138,16 +157,24 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       body: SafeArea(
         child: LoadOrRetry<_Loaded>(
           load: _load,
-          builder: (context, loaded, _) => SingleChildScrollView(
-            padding: const EdgeInsets.all(Dimens.spacing16),
-            child: ExercisesEditor(
-              initial: _session.exercises,
-              unit: loaded.unit,
-              last: loaded.last,
-              canTick: true,
-              onChanged: _save,
-            ),
-          ),
+          builder: (context, loaded, _) => running
+              ? LiveWorkout(
+                  initial: _session.exercises,
+                  unit: loaded.unit,
+                  last: loaded.last,
+                  onChanged: _save,
+                  onFinish: _finish,
+                )
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(Dimens.spacing16),
+                  child: ExercisesEditor(
+                    initial: _session.exercises,
+                    unit: loaded.unit,
+                    last: loaded.last,
+                    canTick: true,
+                    onChanged: _save,
+                  ),
+                ),
         ),
       ),
     );

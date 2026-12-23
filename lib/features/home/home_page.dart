@@ -31,7 +31,10 @@ import 'package:opennutritracker/features/home/presentation/widgets/quick_water_
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/quick_weight_widget.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/home/calories_card.dart';
 import 'package:opennutritracker/physiqueos/features/home/physiqueos_today_cards.dart';
+import 'package:opennutritracker/physiqueos/features/home/today_tiles.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -172,49 +175,75 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (showDisclaimerDialog) {
       _showDisclaimerDialog(context);
     }
+    // PhysiqueOS seam: S3 — moved out of the list, to go below the calories.
+    final isPhysiqueOS = locator.isRegistered<PhysiqueStore>();
+    final chips = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimens.spacing16,
+        Dimens.spacing16,
+        Dimens.spacing16,
+        Dimens.spacing4,
+      ),
+      // Wrap rather than Row so the two chips drop onto a second line
+      // at large text scale instead of overflowing off the edge.
+      child: Wrap(
+        spacing: Dimens.spacing12,
+        runSpacing: Dimens.spacing8,
+        children: [
+          QuickWeightWidget(
+            weightKg: userWeightKg,
+            bodyWeightUnit: bodyWeightUnit,
+          ),
+          if (!isPhysiqueOS)
+            QuickWaterWidget(
+              waterMlToday: waterMlToday,
+              waterGoalMl: waterGoalMl,
+              usesImperialUnits: usesImperialUnits,
+            ),
+        ],
+      ),
+    );
     return Stack(
       children: [
         ListView(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Dimens.spacing16,
-                Dimens.spacing16,
-                Dimens.spacing16,
-                Dimens.spacing4,
-              ),
-              // Wrap rather than Row so the two chips drop onto a second line
-              // at large text scale instead of overflowing off the edge.
-              child: Wrap(
-                spacing: Dimens.spacing12,
-                runSpacing: Dimens.spacing8,
-                children: [
-                  QuickWeightWidget(
-                    weightKg: userWeightKg,
-                    bodyWeightUnit: bodyWeightUnit,
-                  ),
-                  QuickWaterWidget(
-                    waterMlToday: waterMlToday,
-                    waterGoalMl: waterGoalMl,
-                    usesImperialUnits: usesImperialUnits,
-                  ),
-                ],
-              ),
-            ),
+            // PhysiqueOS seam: S3
+            ...physiqueOSTodayTop(context),
+            if (!isPhysiqueOS) chips,
             const FastingHomeChip(),
             const SizedBox(height: Dimens.spacing8),
-            DashboardWidget(
-              totalKcalDaily: totalKcalDaily,
-              totalKcalLeft: totalKcalLeft,
-              totalKcalSupplied: totalKcalSupplied,
-              totalKcalBurned: totalKcalBurned,
-              totalCarbsIntake: totalCarbsIntake,
-              totalFatsIntake: totalFatsIntake,
-              totalProteinsIntake: totalProteinsIntake,
-              totalCarbsGoal: totalCarbsGoal,
-              totalFatsGoal: totalFatsGoal,
-              totalProteinsGoal: totalProteinsGoal,
-            ),
+            // PhysiqueOS seam: S3
+            if (isPhysiqueOS)
+              CaloriesCard(
+                kcalGoal: totalKcalDaily,
+                kcalLeft: totalKcalLeft,
+                kcalEaten: totalKcalSupplied,
+                kcalBurned: totalKcalBurned,
+                protein: (eaten: totalProteinsIntake, goal: totalProteinsGoal),
+                carbs: (eaten: totalCarbsIntake, goal: totalCarbsGoal),
+                fat: (eaten: totalFatsIntake, goal: totalFatsGoal),
+              )
+            else
+              DashboardWidget(
+                totalKcalDaily: totalKcalDaily,
+                totalKcalLeft: totalKcalLeft,
+                totalKcalSupplied: totalKcalSupplied,
+                totalKcalBurned: totalKcalBurned,
+                totalCarbsIntake: totalCarbsIntake,
+                totalFatsIntake: totalFatsIntake,
+                totalProteinsIntake: totalProteinsIntake,
+                totalCarbsGoal: totalCarbsGoal,
+                totalFatsGoal: totalFatsGoal,
+                totalProteinsGoal: totalProteinsGoal,
+              ),
+            if (isPhysiqueOS) ...[
+              TodayTiles(
+                waterMl: waterMlToday,
+                waterGoalMl: waterGoalMl,
+                usesImperialUnits: usesImperialUnits,
+              ),
+              chips,
+            ],
             // PhysiqueOS seam: S3
             ...physiqueOSTodayCards(context),
             // Day-one / empty-day guidance: when nothing is logged yet, point

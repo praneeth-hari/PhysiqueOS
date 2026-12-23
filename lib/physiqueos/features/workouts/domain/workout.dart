@@ -57,13 +57,18 @@ class WorkoutSet {
   bool get counts => isDone && !isWarmUp && (count ?? 0) > 0;
 }
 
+typedef RepRange = ({int from, int to});
+
 /// The sets of one exercise. Keeps the exercise as it was, so a session still
 /// reads right after a custom exercise is renamed or deleted.
 class SessionExercise {
   final Exercise exercise;
   final List<WorkoutSet> sets;
 
-  const SessionExercise(this.exercise, this.sets);
+  /// The repetitions, or seconds, a plan asks for: 8 to 12.
+  final RepRange? goal;
+
+  const SessionExercise(this.exercise, this.sets, {this.goal});
 
   factory SessionExercise.fromJson(Map<String, dynamic> json) =>
       SessionExercise(
@@ -75,16 +80,21 @@ class SessionExercise {
           for (final set in json['sets'] as List<dynamic>)
             WorkoutSet.fromJson(set as Map<String, dynamic>),
         ],
+        goal: switch (json['goal']) {
+          [final int from, final int to] => (from: from, to: to),
+          _ => null,
+        },
       );
 
   Map<String, dynamic> toJson() => {
     'id': exercise.id,
     'exercise': exercise.toJson(),
     'sets': [for (final set in sets) set.toJson()],
+    if (goal case final goal?) 'goal': [goal.from, goal.to],
   };
 
   SessionExercise withSets(List<WorkoutSet> sets) =>
-      SessionExercise(exercise, sets);
+      SessionExercise(exercise, sets, goal: goal);
 
   /// Weight times repetitions over the counting sets, in kg.
   double get volume => exercise.kind == ExerciseKind.timed

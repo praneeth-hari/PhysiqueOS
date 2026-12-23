@@ -48,6 +48,8 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         // PhysiqueOS seam: S13
         PhysiqueSounds.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+        // PhysiqueOS seam: S15
+        PhysiqueMusic(this, flutterEngine.dartExecutor.binaryMessenger)
 
         // A cold start: the launching intent is the one held by the activity.
         // Or-ing rather than assigning so an intent that arrived through

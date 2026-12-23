@@ -44,16 +44,17 @@ class ExercisesEditor extends StatefulWidget {
 class _Entry {
   final key = UniqueKey();
   final Exercise exercise;
+  final RepRange? goal;
   final List<({Key key, WorkoutSet set})> sets;
 
-  _Entry(this.exercise, Iterable<WorkoutSet> sets)
+  _Entry(this.exercise, Iterable<WorkoutSet> sets, {this.goal})
     : sets = [for (final set in sets) (key: UniqueKey(), set: set)];
 }
 
 class _ExercisesEditorState extends State<ExercisesEditor> {
   late final List<_Entry> _entries = [
     for (final exercise in widget.initial)
-      _Entry(exercise.exercise, exercise.sets),
+      _Entry(exercise.exercise, exercise.sets, goal: exercise.goal),
   ];
 
   void _change(VoidCallback change) {
@@ -62,7 +63,7 @@ class _ExercisesEditorState extends State<ExercisesEditor> {
       for (final entry in _entries)
         SessionExercise(entry.exercise, [
           for (final row in entry.sets) row.set,
-        ]),
+        ], goal: entry.goal),
     ]);
   }
 
@@ -132,9 +133,21 @@ class _ExercisesEditorState extends State<ExercisesEditor> {
                         ),
                       ),
                       Expanded(
-                        child: Text(
-                          entry.exercise.name,
-                          style: Theme.of(context).textTheme.titleMedium,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              entry.exercise.name,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            if (entry.goal case final goal?)
+                              Text(
+                                l10n.gymGoal(
+                                  goal.label(l10n, entry.exercise.kind),
+                                ),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                          ],
                         ),
                       ),
                     ],
@@ -153,21 +166,26 @@ class _ExercisesEditorState extends State<ExercisesEditor> {
           ],
         ),
         for (final (setIndex, row) in entry.sets.indexed)
-          _SetRow(
+          Padding(
             key: row.key,
-            id: '${index + 1}-${setIndex + 1}',
-            number: setIndex + 1,
-            kind: entry.exercise.kind,
-            unit: widget.unit,
-            set: row.set,
-            last: widget.last[entry.exercise.id]?.elementAtOrNull(setIndex),
-            canTick: widget.canTick,
-            onChanged: (set) => _change(
-              () => entry.sets[entry.sets.indexWhere((r) => r.key == row.key)] =
-                  (key: row.key, set: set),
+            padding: const EdgeInsets.only(top: Dimens.spacing12),
+            child: _SetRow(
+              id: '${index + 1}-${setIndex + 1}',
+              number: setIndex + 1,
+              kind: entry.exercise.kind,
+              unit: widget.unit,
+              set: row.set,
+              last: widget.last[entry.exercise.id]?.elementAtOrNull(setIndex),
+              canTick: widget.canTick,
+              onChanged: (set) => _change(
+                () =>
+                    entry.sets[entry.sets.indexWhere((r) => r.key == row.key)] =
+                        (key: row.key, set: set),
+              ),
+              onRemoved: () => _change(
+                () => entry.sets.removeWhere((r) => r.key == row.key),
+              ),
             ),
-            onRemoved: () =>
-                _change(() => entry.sets.removeWhere((r) => r.key == row.key)),
           ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -205,7 +223,6 @@ class _SetRow extends StatefulWidget {
   final VoidCallback onRemoved;
 
   const _SetRow({
-    super.key,
     required this.id,
     required this.number,
     required this.kind,

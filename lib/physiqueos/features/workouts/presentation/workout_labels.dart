@@ -153,3 +153,13 @@ String describeSet(
       ? '$count'
       : '${unit.format(context, weight)} × $count';
 }
+
+extension RepRangeLabel on RepRange {
+  /// "8–12 reps", "30 s"
+  String label(PhysiqueStrings l10n, ExerciseKind kind) {
+    final range = from == to ? '$from' : '$from–$to';
+    return kind == ExerciseKind.timed
+        ? l10n.gymGoalSeconds(range)
+        : l10n.gymGoalReps(range);
+  }
+}

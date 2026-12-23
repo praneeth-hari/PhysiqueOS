@@ -13,6 +13,8 @@ class MealSearchBar extends StatefulWidget {
   // Nullable so callers that don't surface a barcode flow (e.g. the recipe
   // ingredient picker) can omit the suffix icon entirely.
   final Function()? onBarcodePressed;
+  // PhysiqueOS seam: S8
+  final bool autofocus;
 
   const MealSearchBar({
     super.key,
@@ -20,6 +22,7 @@ class MealSearchBar extends StatefulWidget {
     required this.onSearchSubmit,
     required this.onBarcodePressed,
     this.onSearchChanged,
+    this.autofocus = false,
   });
 
   @override
@@ -56,6 +59,7 @@ class _MealSearchBarState extends State<MealSearchBar> {
             identifier: 'meal-search-field',
             child: TextField(
               controller: _searchTextController,
+              autofocus: widget.autofocus, // PhysiqueOS seam: S8
               textInputAction: TextInputAction.search,
               style: Theme.of(context).textTheme.bodyLarge,
               onChanged: (input) {

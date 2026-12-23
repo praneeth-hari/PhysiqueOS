@@ -19,27 +19,50 @@ If the master changes, update all three; tests compare them.
 
 | Token | Hex | Role |
 |---|---|---|
-| Ink | `#0E1012` | primary dark; icon background (`@color/physiqueos_ink`) |
-| Slate | `#1B1F23` | secondary dark |
-| Off-white | `#F5F6F4` | light neutral |
-| Lime | `#C6FF00` | brand accent; the symbol (`@color/physiqueos_lime`) |
-| Cool slate | `#6E7781` | muted neutral |
+| Training | `#FF7A21` | workouts |
+| Food | `#B8F03A` | food; the app's accent in dark mode and the Add button |
+| Leaf | `#3F7300` | the app's accent in light mode, where Food cannot be read |
+| Water | `#2F9BFF` | water |
+| Walking | `#FFC81E` | steps |
+| Music | `#9A6BFF` | music |
+| Progress | `#FF4F6E` | trends and progress |
+| Ink | `#0E1012` | the symbol's dark; icon background (`@color/physiqueos_ink`) |
+| Slate | `#1B1F23` | dark of the board, not used by the app |
+| Off-white | `#F5F6F4` | light neutral of the board, not used by the app |
+| Lime | `#C6FF00` | the symbol (`@color/physiqueos_lime`) |
+| Cool slate | `#6E7781` | muted neutral of the board, not used by the app |
 
-## Typography (recommended)
+The app's background is `#F2F2F7` in light mode and `#08090B` in dark mode. Each
+part of the app has the one colour above, so a card's colour says what it is
+about. On light cards text takes a darker shade of it.
 
-- Space Grotesk: display and headings.
-- Inter: interface and body.
-- JetBrains Mono: data and metrics.
+The app follows the look of iPhones: a floating bar of glass, large titles,
+iPhone switches, pages that slide in and give at their ends
+(`physiqueThemeData`, `PhysiqueScrollBehavior`). Apple's own font may not be
+used outside its systems.
+
+## Photos
+
+`assets/physiqueos/photos/` holds photos generated with Gemini by the project's
+owner: a person or a dish on black with a warm light from the side.
+
+## Typography
+
+Inter for everything, no heavier than 500 (`physiqueTextTheme`, seam S9). The
+bundled `Inter.ttf` draws every heavier weight as 500 (its `avar` table), so
+upstream's bold text is calm as well.
+Nunito draws the letters it has not, such as Cyrillic. The board recommended
+Space Grotesk and JetBrains Mono as well; they are not used.
 
 ## Where it is applied
 
 | Surface | Status |
 |---|---|
 | Android launcher icon (adaptive, themed) | done (M1, B4) |
-| Android 12+ splash icon | done (M1, B4): the lime "P" on an ink circle; the window keeps upstream's canvas colour so it blends into the Flutter splash |
-| Flutter splash | done (M1, B4): the same lime "P" on an ink circle, with one gentle pulse |
-| Home app-bar logo, version banner, About dialog icon | done (M1, B4): the "P" in ink on light themes and lime on dark ones (`PhysiqueOSLogo`) |
+| Android 12+ splash icon | done (M1, B4): the lime "P" on an ink circle; the window is black, like the Flutter splash after it |
+| Flutter splash | done (M1, B4): the same lime "P", which gives way to a photo and the greeting; black in both modes |
+| Version banner, About dialog icon | done (M1, B4): the "P" in ink on light themes and lime on dark ones (`PhysiqueOSLogo`) |
 | App name in the app's text, every language | done (M1, B6): `tool/physiqueos/rebrand_arb.dart` |
-| App palette | done (M2, S9): `AppPalette.light` and `AppPalette.dark` use the brand neutrals; the default accent is ink on light surfaces (lime is 1.1:1 there, so never text or an icon) and lime on dark; muted text is cool slate adjusted to pass AA. Material You and a saved accent still override the accent (`lib/physiqueos/core/theme/physique_theme.dart`) |
-| Fonts | Nunito stays; Inter is bundled for the weekly recap's pictures only; Space Grotesk, JetBrains Mono and Inter elsewhere are a later step (they must be bundled for offline use) |
+| App palette | done (M2, S9): `AppPalette.light` and `AppPalette.dark` are green on light grey and on black (`lib/physiqueos/core/theme/physique_theme.dart`); text passes AA. Material You and a saved accent still override the accent |
+| Fonts | done (S9): Inter, bundled for offline use, with Nunito as fallback |
 | iOS | not in scope (plan D4) |

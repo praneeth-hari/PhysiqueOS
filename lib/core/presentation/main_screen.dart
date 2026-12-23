@@ -8,6 +8,8 @@ import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/meal_type_suggester.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/shell/physique_shell.dart';
 import 'package:opennutritracker/physiqueos/features/shell/physiqueos_shell_tabs.dart';
 import 'package:opennutritracker/physiqueos/features/shell/shell_tab.dart';
 
@@ -109,7 +111,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
-    return Scaffold(
+    // PhysiqueOS seam: S2 — was `return Scaffold(`
+    final screen = Scaffold(
       appBar: _appbarPages[_selectedPageIndex],
       body: Column(
         children: [
@@ -159,6 +162,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
+    );
+    // PhysiqueOS seam: S2
+    if (!locator.isRegistered<PhysiqueStore>()) return screen;
+    return PhysiqueShell(
+      tabs: _tabs,
+      selected: _selectedPageIndex,
+      onSelect: _setPage,
+      onAdd: () => _onFabPressed(context),
+      body: screen.body!,
     );
   }
 

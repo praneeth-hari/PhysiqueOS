@@ -12,6 +12,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repos
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_plan.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/start_workout.dart';
@@ -21,56 +22,121 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 class WorkoutSplits extends StatelessWidget {
   const WorkoutSplits({super.key});
 
-  static const _icons = [
-    Icons.looks_one_rounded,
-    Icons.looks_two_rounded,
-    Icons.looks_3_rounded,
-  ];
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, space) {
+      final isWide =
+          space.maxWidth >= 300 &&
+          MediaQuery.textScalerOf(context).scale(10) <= 11.5;
+      final cards = [
+        for (final plan in WorkoutPlan.splits)
+          _SplitCard(plan: plan, isTall: isWide),
+      ];
+      return isWide
+          ? IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Dimens.spacing8,
+                children: [for (final card in cards) Expanded(child: card)],
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Dimens.spacing8,
+              children: cards,
+            );
+    },
+  );
+}
+
+/// A split with its picture, which is dark on every page.
+class _SplitCard extends StatelessWidget {
+  final WorkoutPlan plan;
+  final bool isTall;
+
+  const _SplitCard({required this.plan, required this.isTall});
+
+  static const _ground = Color(0xFF120C09);
 
   @override
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, plan) in WorkoutPlan.splits.indexed)
-          Padding(
-            padding: const EdgeInsets.only(top: Dimens.spacing8),
-            child: Semantics(
-              identifier: 'gym-split-${plan.name}',
-              button: true,
-              child: AppCard(
-                padding: const EdgeInsets.all(Dimens.spacing16),
-                onTap: () => PlanScreen.open(context, plan),
-                child: Row(
+    final texts = Theme.of(
+      context,
+    ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
+    return Semantics(
+      identifier: 'gym-split-${plan.name}',
+      button: true,
+      child: Material(
+        color: _ground,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => PlanScreen.open(context, plan),
+          child: Stack(
+            children: [
+              if (isTall)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 132,
+                  child: ExcludeSemantics(
+                    child: DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: const Alignment(0, 0.1),
+                          end: Alignment.bottomCenter,
+                          colors: [_ground.withValues(alpha: 0), _ground],
+                        ),
+                      ),
+                      child: _picture(),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(12, isTall ? 112 : 12, 8, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
                   children: [
-                    Icon(_icons[index], size: Dimens.spacing32),
-                    const SizedBox(width: Dimens.spacing16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            plan.level(l10n)!,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          Text(
-                            '${plan.label(l10n)} · ${plan.days(l10n)}',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                    Text(
+                      plan.label(l10n),
+                      style: texts.titleSmall?.copyWith(height: 1.2),
+                    ),
+                    Text(
+                      plan.level(l10n)!,
+                      style: texts.bodySmall?.copyWith(
+                        color: const Color(0xFFCFC9C4),
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded),
+                    Text(
+                      plan.days(l10n),
+                      style: texts.bodySmall?.copyWith(
+                        color: PhysiqueOSColors.training,
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
-      ],
+        ),
+      ),
+    );
+  }
+
+  Widget _picture() {
+    final (photo, alignment) = switch (plan) {
+      WorkoutPlan.upperLower => ('bench', Alignment.center),
+      WorkoutPlan.pushPullLegs => ('pull-up', Alignment.topCenter),
+      _ => ('squat', const Alignment(0, -0.75)),
+    };
+    return Image.asset(
+      'assets/physiqueos/photos/$photo.webp',
+      fit: BoxFit.cover,
+      alignment: alignment,
     );
   }
 }

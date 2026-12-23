@@ -17,6 +17,9 @@ class ShellTab {
   final Widget page;
   final PreferredSizeWidget Function(BuildContext context) appBar;
 
+  /// A button beside the page's large title.
+  final WidgetBuilder? action;
+
   const ShellTab({
     required this.id,
     required this.icon,
@@ -24,6 +27,7 @@ class ShellTab {
     required this.label,
     required this.page,
     required this.appBar,
+    this.action,
   });
 }
 

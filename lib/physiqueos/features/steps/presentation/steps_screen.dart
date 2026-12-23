@@ -14,6 +14,7 @@ import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart'
 import 'package:opennutritracker/physiqueos/features/steps/data/step_repository.dart';
 import 'package:opennutritracker/physiqueos/features/steps/domain/daily_steps.dart';
 import 'package:opennutritracker/physiqueos/features/steps/domain/step_service.dart';
+import 'package:opennutritracker/physiqueos/features/steps/presentation/count_with_phone.dart';
 import 'package:opennutritracker/physiqueos/features/steps/presentation/step_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -84,33 +85,8 @@ class _StepsScreenState extends State<StepsScreen> {
   Future<void> _usePhone(bool on) async {
     if (_busy) return;
     setState(() => _busy = true);
-    final l10n = physiqueStringsOf(context);
-    final messenger = ScaffoldMessenger.of(context);
-    PhoneCounting? result;
-    await saveOrTell(context, () async {
-      if (on) {
-        result = await _service.startCountingWithPhone(startedOn: _stamp);
-      } else {
-        await _service.stopCountingWithPhone(startedOn: _stamp);
-      }
-    });
+    await setCountsWithPhone(context, on: on, startedOn: _stamp);
     if (mounted) setState(() => _busy = false);
-    messenger.hideCurrentSnackBar();
-    switch (result) {
-      case PhoneCounting.notAllowed:
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(l10n.stepsPhoneDenied),
-            action: SnackBarAction(
-              label: l10n.stepsPhoneSettings,
-              onPressed: _service.phone.openSettings,
-            ),
-          ),
-        );
-      case PhoneCounting.noAnswer:
-        messenger.showSnackBar(SnackBar(content: Text(l10n.stepsPhoneMissing)));
-      case PhoneCounting.started || null:
-    }
   }
 
   Future<void> _useHealthConnect() async {

@@ -19,6 +19,8 @@ import 'package:opennutritracker/features/profile/presentation/widgets/weight_tr
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_calc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
+import 'package:opennutritracker/physiqueos/features/trends/presentation/training_trends.dart';
 
 class TrendsPage extends StatefulWidget {
   const TrendsPage({super.key});
@@ -56,6 +58,8 @@ class _TrendsView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
     return BlocBuilder<TrendsBloc, TrendsState>(
+      // PhysiqueOS seam: S17
+      buildWhen: keepsTrendsWhileLoading,
       builder: (context, state) {
         if (state is! TrendsLoaded) {
           return const Center(child: CircularProgressIndicator());
@@ -64,6 +68,8 @@ class _TrendsView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(
               Dimens.spacing16, Dimens.spacing8, Dimens.spacing16, Dimens.spacing32),
           children: [
+            // PhysiqueOS seam: S17
+            ...physiqueOSTrends(context, state),
             _StreakCard(
               days: state.days,
               priorWeek: state.priorWeek,
@@ -71,7 +77,12 @@ class _TrendsView extends StatelessWidget {
               palette: palette,
             ),
             const SizedBox(height: Dimens.spacing16),
-            _RangeSelector(rangeDays: state.rangeDays),
+            // PhysiqueOS seam: S17
+            physiqueOSRange(
+              context,
+              rangeDays: state.rangeDays,
+              upstream: _RangeSelector(rangeDays: state.rangeDays),
+            ),
             const SizedBox(height: Dimens.spacing16),
             _CaloriesTrendCard(
                 days: state.days, rangeDays: state.windowDays, palette: palette),
@@ -365,7 +376,8 @@ class _WaterTrendCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final color = palette.proteinColor;
+    // PhysiqueOS seam: S17 — was `palette.proteinColor`
+    final color = trendsWaterColor(palette);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final spots = <FlSpot>[];
@@ -404,8 +416,9 @@ class _WaterTrendCard extends StatelessWidget {
                     ? S.of(context).waterChipLabelFlOz(
                         _toUnit(avgMl).round(), goal.round())
                     : S.of(context).waterChipLabel(avgMl, goalMl),
+                // PhysiqueOS seam: S17
                 style: text.bodySmall?.copyWith(
-                    color: palette.textMuted, fontWeight: FontWeight.w700),
+                    color: palette.textMuted, fontWeight: physiqueBold),
               ),
             ],
           ),
@@ -512,7 +525,8 @@ class _MacrosTrendCard extends StatelessWidget {
                 ),
                 const SizedBox(width: Dimens.spacing8),
                 Text('${intake.toInt()} / ${goal.toInt()} g',
-                    style: text.bodySmall?.copyWith(color: palette.textStrong, fontWeight: FontWeight.w700)),
+                    // PhysiqueOS seam: S17
+                    style: text.bodySmall?.copyWith(color: palette.textStrong, fontWeight: physiqueBold)),
               ],
             ),
             const SizedBox(height: 6),

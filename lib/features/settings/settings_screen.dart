@@ -59,6 +59,8 @@ import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 import 'package:opennutritracker/physiqueos/features/settings/app_sounds_tile.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/targets_settings_tiles.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
+import 'package:opennutritracker/physiqueos/features/you/settings_part.dart';
 
 /// What the settings route was opened *for*.
 ///
@@ -85,7 +87,10 @@ class SettingsScreen extends StatefulWidget {
   /// route uses the default (full-screen) form.
   final bool embedded;
 
-  const SettingsScreen({super.key, this.embedded = false});
+  // PhysiqueOS seam: S18
+  final SettingsPart? part;
+
+  const SettingsScreen({super.key, this.embedded = false, this.part});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -702,7 +707,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ];
 
           if (widget.embedded) {
-            return Column(mainAxisSize: MainAxisSize.min, children: children);
+            // PhysiqueOS seam: S18
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: widget.part == null
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.stretch,
+              children: settingsOfPart(context, widget.part, children),
+            );
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -1654,7 +1666,8 @@ class _SettingsSwitchTile extends StatelessWidget {
       secondary: SettingsIconChip(palette: palette, icon: icon, color: accent),
       title: Text(
         title,
-        style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        // PhysiqueOS seam: S18
+        style: text.titleMedium?.copyWith(fontWeight: physiqueBold),
       ),
       subtitle: subtitle != null
           ? Text(

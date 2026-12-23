@@ -90,10 +90,10 @@ void main() {
     }
 
     test('hand-tuned default palettes keep their onAccent', () {
-      // PhysiqueOS seam: S9 — the brand palette's on-colours: lime on the ink
-      // accent (light), ink on the lime accent (dark).
-      expect(AppPalette.light.onAccent, const Color(0xFFC6FF00));
-      expect(AppPalette.dark.onAccent, const Color(0xFF0E1012));
+      // PhysiqueOS seam: S9 — the brand palette's on-colours: white on the
+      // dark green accent (light), ink on the bright one (dark).
+      expect(AppPalette.light.onAccent, const Color(0xFFFFFFFF));
+      expect(AppPalette.dark.onAccent, const Color(0xFF101600));
     });
   });
 }

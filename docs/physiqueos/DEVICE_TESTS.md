@@ -43,6 +43,16 @@ Write the phone, the Android version and pass or fail next to each test.
 | 20 | Finish it, close and open the app several times | one activity in the diary | two |
 | 21 | Allow Health Connect workouts, with a watch that recorded the same one | the app asks which to keep | both count |
 | 22 | Finish one just after midnight | on the day it started | on the wrong day, or twice |
+| 37 | Gym → Music: refuse, then allow it in the settings; come back | the songs show; no podcasts or ringtones | stuck on the question |
+| 38 | Play a playlist; lock the phone for 10 minutes; use the lock screen's buttons | it goes on; pause and next work | it stops |
+| 39 | While it plays: a call, headphones pulled out, the end of a set | it pauses for the first two; the set's sound does not stop it | it plays into the call |
+| 40 | While it plays: swipe the app away, then open it | the music goes on, and Music shows the right song | wrong or no song |
+| 41 | Diary, after importing a plan: log the next meal, then scroll | it gets a check, the numbers rise and the page stays where it is | it jumps to the top or logs twice |
+| 42 | Diary, on yesterday: the scan button | the scanned food is logged on yesterday | it lands on today |
+| 43 | Finish a workout, then open Trends | today's square is lit and Workouts went up by one | the old numbers until a restart |
+| 44 | Open You, turn "Music while training" off and start a workout, then turn "Always dark" on and off | the player is gone from the workout; the whole app turns dark at once, then follows the phone again | the player still there, or a setting forgotten after a restart |
+| 45 | Tap +, add 250 ml of water, then tap + again and "Undo last"; tap + and "Search food"; tap + and "Scan" | the water on Today goes up and down again; the keyboard is up at once; the camera opens | the sheet stays open after adding, or the amount does not change |
+| 46 | Close the app fully and open it, once with the phone in light and once in dark mode | black with the "P", then the photo with "Hi NAME, ready to train?" | a white flash, a jump of the "P", or the words over the photo |
 | 23 | The steps list in [STEPS.md](STEPS.md#to-check-on-a-phone) | as written there | negative or doubled steps |
 
 ## System
