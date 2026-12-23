@@ -2,9 +2,7 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
@@ -14,19 +12,6 @@ import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 import 'package:opennutritracker/physiqueos/features/recap/domain/weekly_recap.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
-
-bool _fontLicenseRegistered = false;
-
-/// Lists Inter's licence on the licence page.
-void registerRecapFontLicense() {
-  if (_fontLicenseRegistered) return; // Entries cannot be removed.
-  _fontLicenseRegistered = true;
-  LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks([
-      'Inter',
-    ], await rootBundle.loadString('assets/physiqueos/fonts/Inter-OFL.txt'));
-  });
-}
 
 enum RecapTemplate { training, nutrition, complete }
 

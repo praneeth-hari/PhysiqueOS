@@ -1,0 +1,305 @@
+// PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/intake_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/tracked_day_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/user_activity_data_source.dart';
+import 'package:opennutritracker/core/data/repository/config_repository.dart';
+import 'package:opennutritracker/core/data/repository/intake_repository.dart';
+import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
+import 'package:opennutritracker/core/data/repository/tracked_day_repository.dart';
+import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
+import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
+import 'package:opennutritracker/core/domain/usecase/delete_intake_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/delete_user_activity_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_tracked_day_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/get_user_activity_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/update_intake_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/update_user_activity_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/add_sheet/add_sheet.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
+import 'package:opennutritracker/features/diary/diary_page.dart';
+import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
+import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
+import 'package:opennutritracker/features/diary/presentation/widgets/diary_table_calendar.dart';
+import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
+import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
+import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
+import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
+import 'package:opennutritracker/physiqueos/features/plan_import/domain/plan_draft.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
+
+import '../../../helpers/hive_test_setup.dart';
+import '../../../helpers/test_l10n.dart';
+import '../../physique_app.dart';
+import '../meal_templates/log_intakes_usecase_test.dart'
+    show logIntakes, templateItems;
+import '../targets/goal_harness.dart';
+
+final _l10n = physiqueStringsFor(const Locale('en'));
+
+TemplateItem _meal(
+  String when,
+  IntakeTypeEntity type,
+  String food,
+  double kcal,
+) => PlanImporter.itemOf(
+  MealDraft(
+    when: when,
+    type: type,
+    food: food,
+    kcal: kcal,
+    protein: 30,
+    carbs: 50,
+    fat: 10,
+  ),
+);
+
+final _plan = [
+  _meal('8:00 am', IntakeTypeEntity.breakfast, 'Porridge', 500),
+  _meal('11:00 am', IntakeTypeEntity.snack, 'Apple', 80),
+  _meal('1:00 pm', IntakeTypeEntity.lunch, 'Chicken with rice', 700),
+  _meal('9:00 pm', IntakeTypeEntity.snack, 'Yoghurt', 150),
+];
+
+/// The Diary's real blocs over the harness' storage.
+void registerDiary(GoalHarness h) {
+  final config = ConfigRepository(ConfigDataSource(h.db));
+  final getConfig = GetConfigUsecase(config);
+  final intakes = IntakeRepository(IntakeDataSource(h.db));
+  final activities = UserActivityRepository(UserActivityDataSource(h.db));
+  final getDay = GetTrackedDayUsecase(
+    TrackedDayRepository(TrackedDayDataSource(h.db)),
+  );
+  final getIntake = GetIntakeUsecase(
+    intakes,
+    RecipeRepository(RecipeDataSource(h.db)),
+  );
+  locator
+    ..allowReassignment = true
+    ..registerSingleton<PhysiqueStore>(h.store)
+    ..registerSingleton(MealTemplateRepository(h.store))
+    ..registerSingleton<LogIntakesUsecase>(logIntakes(h))
+    ..registerSingleton<GetIntakeUsecase>(getIntake)
+    ..registerSingleton<MealDetailBloc>(h.mealDetailBloc)
+    ..registerSingleton<ActivityDetailBloc>(h.activityDetailBloc)
+    ..registerSingleton<DiaryBloc>(DiaryBloc(getDay, getConfig, getIntake))
+    ..registerSingleton<CalendarDayBloc>(
+      CalendarDayBloc(
+        GetUserActivityUsecase(activities),
+        getIntake,
+        DeleteIntakeUsecase(intakes),
+        DeleteUserActivityUsecase(activities, config),
+        getDay,
+        h.addTrackedDay,
+        UpdateIntakeUsecase(intakes),
+        UpdateUserActivityUsecase(activities, h.getUser),
+        getConfig,
+        h.addConfig,
+      ),
+    );
+}
+
+void main() {
+  final today = GoalHarness.day;
+  late GoalHarness h;
+
+  setUpAll(registerHiveAdaptersOnce);
+
+  Future<void> show(
+    WidgetTester tester, {
+    List<TemplateItem> plan = const [],
+    Future<void> Function()? arrange,
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+    Size size = const Size(420, 2400),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      h = await GoalHarness.create(physiqueOS: true);
+      await h.targets.recordCutOverDay(noLaterThan: DateTime(2026, 10));
+      h.registerForScreens();
+      registerDiary(h);
+      if (plan.isNotEmpty) {
+        await locator<MealTemplateRepository>().save(
+          MealTemplate(
+            id: PlanImporter.dayTemplateId,
+            name: 'Whole day',
+            isDay: true,
+            items: plan,
+          ),
+        );
+      }
+      await arrange?.call();
+    });
+    addTearDown(
+      () => tester.runAsync(() async {
+        await locator<DiaryBloc>().close();
+        await locator<CalendarDayBloc>().close();
+        await h.dispose();
+      }),
+    );
+    await tester.pumpWidget(
+      physiqueApp(
+        const Scaffold(body: DiaryPage()),
+        locale: locale,
+        textScale: textScale,
+      ),
+    );
+    await settleStorage(tester);
+    await settleStorage(tester);
+  }
+
+  Future<void> log(List<TemplateItem> items, {DateTime? on}) => logIntakes(
+    h,
+  ).logItems(items, day: on ?? today, operationId: '${on ?? today}');
+
+  Finder inEaten(String text) => find.descendant(
+    of: find.bySemanticsIdentifier('diary-eaten'),
+    matching: find.text(text),
+  );
+
+  testWidgets('the plan in time order, and its next meal is logged', (
+    tester,
+  ) async {
+    await show(tester, plan: _plan, arrange: () => log([_plan[0]]));
+
+    final tops = [
+      for (final food in ['Porridge', 'Apple', 'Chicken with rice', 'Yoghurt'])
+        tester.getTopLeft(find.text(food)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    expect(find.text('11:00 am'), findsOneWidget);
+    await tester.tap(find.text('Yoghurt'));
+    await tester.pump();
+    expect(tester.widget<Text>(find.text('Yoghurt')).maxLines, isNull);
+    expect(find.text('80 kcal, 30 g protein'), findsOneWidget);
+    // Only the next meal has the green button.
+    expect(find.widgetWithText(FilledButton, _l10n.diaryLog), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-entry-1-log'), findsNothing);
+    expect(inEaten('500'), findsOneWidget);
+
+    await tester.tapId('diary-entry-2-log');
+    await settleStorage(tester);
+
+    expect(h.db.intakeBox.values.map((i) => i.meal.name), [
+      'Porridge',
+      'Apple',
+    ]);
+    expect(h.db.intakeBox.values.last.type.name, 'snack');
+    expect(inEaten('580'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-entry-2-log'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.bySemanticsIdentifier('diary-entry-3-log'),
+        matching: find.byType(FilledButton),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('without a plan the food is listed with its meal', (
+    tester,
+  ) async {
+    await show(tester, arrange: () => log(templateItems));
+    expect(find.textContaining('Breakfast, 570 kcal'), findsOneWidget);
+    expect(find.textContaining('Lunch, 760 kcal'), findsOneWidget);
+  });
+
+  testWidgets('an empty day says so, and claims no goals', (tester) async {
+    await show(tester);
+    expect(find.text(_l10n.diaryEmpty), findsOneWidget);
+    expect(inEaten('0'), findsOneWidget);
+    expect(inEaten('0 g'), findsNWidgets(3));
+
+    await tester.tapId('diary-add');
+    expect(find.byType(AddSheet), findsOneWidget);
+  });
+
+  testWidgets('a logged food is deleted with a long press', (tester) async {
+    await show(tester, plan: _plan, arrange: () => log([_plan[0]]));
+    await tester.longPress(find.text('Porridge'));
+    await settleStorage(tester);
+    await tester.tap(find.text(l10nEn.dialogOKLabel));
+    await settleStorage(tester);
+    await settleStorage(tester);
+    expect(h.db.intakeBox.values, isEmpty);
+    // Back to a meal of the plan.
+    expect(find.bySemanticsIdentifier('diary-entry-1-log'), findsOneWidget);
+  });
+
+  testWidgets('another day shows what was eaten, not the plan', (tester) async {
+    await show(
+      tester,
+      plan: _plan,
+      arrange: () => log([_plan[2]], on: GoalHarness.yesterday),
+    );
+    // Wednesday the 14th is today.
+    await tester.tapId('diary-day-2');
+    await settleStorage(tester);
+    expect(locator<CalendarDayBloc>().shownDay, GoalHarness.yesterday);
+    expect(find.text('Chicken with rice'), findsOneWidget);
+    expect(find.text('1:00 pm'), findsOneWidget);
+    expect(find.text('Porridge'), findsNothing);
+    expect(find.text(_l10n.diaryLog), findsNothing);
+
+    await tester.tapId('diary-today');
+    await settleStorage(tester);
+    expect(find.text('Porridge'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-today'), findsNothing);
+  });
+
+  testWidgets('the week turns, and the month opens on demand', (tester) async {
+    await show(tester);
+    await tester.fling(
+      find.bySemanticsIdentifier('diary-day-4'),
+      const Offset(300, 0),
+      1000,
+    );
+    await settleStorage(tester);
+    expect(locator<CalendarDayBloc>().shownDay, DateTime(2026, 10, 7));
+
+    expect(find.byType(DiaryTableCalendar), findsNothing);
+    await tester.tapId('diary-month');
+    expect(find.byType(DiaryTableCalendar), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-day-4'), findsNothing);
+  });
+
+  testWidgets('the details are the lists by meal', (tester) async {
+    await show(tester, arrange: () => log(templateItems));
+    expect(find.byType(IntakeVerticalList), findsNothing);
+    await tester.tapId('diary-details');
+    expect(find.byType(IntakeVerticalList), findsNWidgets(4));
+    expect(find.bySemanticsIdentifier('intake-section-menu'), findsNWidgets(4));
+    expect(find.bySemanticsIdentifier('add-activity-placeholder'), findsOne);
+  });
+
+  for (final (name, locale, scale) in [
+    ('twice the text size', const Locale('en'), 2.0),
+    ('Arabic', const Locale('ar'), 1.0),
+  ]) {
+    testWidgets('fits a narrow phone with $name', (tester) async {
+      await show(
+        tester,
+        plan: _plan,
+        arrange: () => log([_plan[0], ...templateItems]),
+        locale: locale,
+        textScale: scale,
+        size: const Size(320, 3600),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Porridge'), findsOneWidget);
+    });
+  }
+}

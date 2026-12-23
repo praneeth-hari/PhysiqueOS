@@ -243,12 +243,16 @@ void main() {
     testWidgets('the Gym tab offers a split for each level', (tester) async {
       await show(tester);
       for (final (plan, level, about) in [
-        ('fullBody', 'Beginner', 'Full body · 3 days a week'),
-        ('upperLower', 'Intermediate', 'Upper and lower body · 4 days a week'),
-        ('pushPullLegs', 'Advanced', 'Push, pull, legs · 6 days a week'),
+        ('fullBody', 'Beginner', ['Full body', '3 days a week']),
+        (
+          'upperLower',
+          'Intermediate',
+          ['Upper and lower body', '4 days a week'],
+        ),
+        ('pushPullLegs', 'Advanced', ['Push, pull, legs', '6 days a week']),
       ]) {
         final split = find.bySemanticsIdentifier('gym-split-$plan');
-        for (final text in [level, about]) {
+        for (final text in [level, ...about]) {
           expect(
             find.descendant(of: split, matching: find.text(text)),
             findsOneWidget,

@@ -9,6 +9,7 @@ import 'package:opennutritracker/features/home/home_page.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/scan_button.dart';
 import 'package:opennutritracker/physiqueos/features/shell/shell_tab.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
@@ -26,7 +27,9 @@ List<ShellTab> physiqueOSShellTabs(BuildContext context) {
       id: 'nav-home',
       icon: Icons.home_outlined,
       selectedIcon: Icons.home_rounded,
-      label: (context) => S.of(context).homeLabel,
+      label: (context) => locator.isRegistered<WorkoutRepository>()
+          ? physiqueStringsOf(context).weekToday
+          : S.of(context).homeLabel,
       page: const HomePage(),
       appBar: (context) => const HomeAppbar(),
     ),
@@ -38,6 +41,7 @@ List<ShellTab> physiqueOSShellTabs(BuildContext context) {
       page: const DiaryPage(),
       appBar: (context) =>
           MainAppbar(title: l10n.diaryLabel, iconData: Icons.book),
+      action: (_) => const ScanButton(),
     ),
     if (locator.isRegistered<WorkoutRepository>())
       ShellTab(

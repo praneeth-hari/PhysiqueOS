@@ -3,6 +3,7 @@ import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/badged_title.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 
 // The building blocks of a Settings-style screen: muted category headers
 // over cards of rows. Shared by the Settings screen and the Support page so
@@ -32,7 +33,8 @@ class SettingsCategoryHeader extends StatelessWidget {
         label,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
           color: palette.textMuted,
-          fontWeight: FontWeight.w700,
+          // PhysiqueOS seam: S18
+          fontWeight: physiqueBold,
         ),
       ),
     );
@@ -116,7 +118,8 @@ class SettingsTile extends StatelessWidget {
   /// settings row.
   Widget _title(TextTheme text) {
     final style = text.titleMedium?.copyWith(
-      fontWeight: FontWeight.w700,
+      // PhysiqueOS seam: S18
+      fontWeight: physiqueBold,
       color: titleColor,
     );
     if (singleLineTitle && badge == null) {

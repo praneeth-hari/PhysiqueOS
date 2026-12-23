@@ -7,6 +7,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:health/health.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/photo_files.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/photo_repository.dart';
 import 'package:opennutritracker/physiqueos/features/progress/domain/progress_service.dart';
@@ -37,6 +39,7 @@ import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
 import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
 import 'package:opennutritracker/physiqueos/features/diet/data/diet_repository.dart';
 import 'package:opennutritracker/physiqueos/features/diet/data/off_dairy_data_source.dart';
@@ -49,7 +52,6 @@ import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_te
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/recap/domain/recap_reminder.dart';
 import 'package:opennutritracker/physiqueos/features/recap/domain/recap_service.dart';
-import 'package:opennutritracker/physiqueos/features/recap/presentation/recap_picture.dart';
 import 'package:opennutritracker/physiqueos/features/recomposition/recomposition.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
@@ -178,6 +180,9 @@ Future<void> registerPhysiqueOS(
   locator.registerLazySingleton<PhotoRepository>(
     () => PhotoRepository(locator<PhysiqueStore>()),
   );
+  locator.registerLazySingleton<MusicPlayer>(
+    () => MusicPlayer(const ChannelPhoneMusic(), locator<PhysiqueStore>()),
+  );
   locator.registerLazySingleton<RecapService>(
     () => RecapService(
       locator<ProgressService>(),
@@ -191,7 +196,7 @@ Future<void> registerPhysiqueOS(
       FlutterLocalNotificationsPlugin(),
     ),
   );
-  registerRecapFontLicense();
+  registerFontLicense();
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
@@ -262,6 +267,7 @@ Future<void> registerPhysiqueOS(
   }
 
   unawaited(locator<AppSounds>().load());
+  unawaited(locator<MusicPlayer>().loadSetting());
 
   // Before upstream's startup steps, which can create day rows.
   await _recordCutOverDay(locator);
@@ -280,6 +286,7 @@ Future<void> registerPhysiqueOS(
   }).start();
   CatchUp(changes, () => locator<Recomposition>().load()).start();
   CatchUp(changes, () => locator<StepService>().refresh()).start();
+  CatchUp(changes, () => locator<MusicPlayer>().reloadPlaylists()).start();
   CatchUp(
     changes,
     () => locator<RecapReminder>().refresh(

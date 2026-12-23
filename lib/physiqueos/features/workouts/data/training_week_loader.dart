@@ -27,12 +27,26 @@ Future<DateTime> loadToday() async {
   );
 }
 
+/// Every workout on the day it counts for, a running one included.
+Future<List<DoneWorkout>> loadDoneWorkouts() async {
+  final config = await locator<GetConfigUsecase>().getConfig();
+  return [
+    for (final session in await locator<WorkoutRepository>().getSessions())
+      (
+        day: DayBoundaryCalc.logicalDayOfMinutes(
+          session.start,
+          config.dayStartOffsetTotalMinutes,
+        ),
+        session: session,
+      ),
+  ];
+}
+
 /// This week by the user's plan. Null when they have none.
 Future<TrainingWeek?> loadTrainingWeek() async {
   final workouts = locator<WorkoutRepository>();
   final plan = await workouts.getPlan();
   if (plan == null) return null;
-  final config = await locator<GetConfigUsecase>().getConfig();
   final today = await loadToday();
   return TrainingWeek.of(
     plan: plan,
@@ -40,16 +54,7 @@ Future<TrainingWeek?> loadTrainingWeek() async {
     routines: {
       for (final routine in await workouts.getRoutines()) routine.id: routine,
     },
-    done: [
-      for (final session in await workouts.getSessions())
-        (
-          day: DayBoundaryCalc.logicalDayOfMinutes(
-            session.start,
-            config.dayStartOffsetTotalMinutes,
-          ),
-          session: session,
-        ),
-    ],
+    done: await loadDoneWorkouts(),
     today: today,
     musclesOf: await loadKnownMuscles(),
   );

@@ -108,6 +108,8 @@ dependencies:
   # PhysiqueOS seam: B7 — the phone's step counter, and the permission it needs.
   pedometer: ^4.2.0
   permission_handler: ^12.0.1
+  # PhysiqueOS seam: B7 — reads the PDF of a training and diet plan.
+  dart_pdf_reader: ^2.2.0
 
 dev_dependencies:
   flutter_test:
@@ -157,6 +159,7 @@ flutter:
     # PhysiqueOS seam: B7 — bundled offline food catalog (plan AD-6).
     - assets/physiqueos/catalog/indian_food_catalog.json
     - assets/physiqueos/exercises/
+    - assets/physiqueos/photos/
     - assets/physiqueos/fonts/Inter-OFL.txt
 
   fonts:
@@ -197,7 +200,7 @@ flutter:
     - family: Nunito
       fonts:
       - asset: fonts/Nunito.ttf
-    # PhysiqueOS seam: B7 — weights 300-500, for the pictures of the weekly recap.
+    # PhysiqueOS seam: B7 — for the whole app. Bold is drawn as 500.
     - family: Inter
       fonts:
       - asset: assets/physiqueos/fonts/Inter.ttf

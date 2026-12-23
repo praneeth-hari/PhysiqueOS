@@ -21,7 +21,8 @@ class MealDetailMacroNutrients extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
     final textTheme = Theme.of(context).textTheme;
-    return Column(
+    // PhysiqueOS seam: S7 — three fit beside each other with large text.
+    return Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -45,6 +46,6 @@ class MealDetailMacroNutrients extends StatelessWidget {
           style: textTheme.bodyMedium?.copyWith(color: palette.textMuted),
         ),
       ],
-    );
+    )));
   }
 }

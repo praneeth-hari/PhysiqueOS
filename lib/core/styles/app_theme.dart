@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 
 /// Friendly, highly readable type. Nunito carries everything — rounded enough to
 /// feel warm, calm enough to stay legible in dense lists. Heavy weights give the
@@ -34,9 +35,11 @@ TextTheme appTextTheme(AppPalette p) {
 /// lives in the [AppCard] widget rather than in heavy elevation here.
 ThemeData buildAppTheme(AppPalette p) {
   final scheme = p.colorScheme;
-  final text = appTextTheme(p);
+  // PhysiqueOS seam: S9
+  final text = physiqueTextTheme(appTextTheme(p));
   const pill = StadiumBorder();
-  return ThemeData(
+  // PhysiqueOS seam: S9 — was `return ThemeData(`
+  final theme = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: p.canvas,
@@ -166,4 +169,6 @@ ThemeData buildAppTheme(AppPalette p) {
       },
     ),
   );
+  // PhysiqueOS seam: S9
+  return physiqueThemeData(theme);
 }

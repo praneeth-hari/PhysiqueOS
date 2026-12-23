@@ -56,16 +56,101 @@
   "recompositionCareful": "Ask a doctor first",
   "recompositionCarefulText": "If you have kidney disease, are pregnant or breastfeeding, are under 18, or have had an eating disorder, talk to a doctor or dietitian before you choose this goal.",
   "recompositionChoose": "Choose this goal",
-  "splashHi": "Hi!",
-  "splashHiName": "Hi {name}!",
-  "@splashHiName": {
+  "todayHi": "Hi {name},",
+  "@todayHi": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "splashReady": "Ready to train?",
+  "todayHiThere": "Hi there,",
+  "todayReady": "ready to train?",
+  "todayRunning": "keep going!",
+  "todayDone": "well done today!",
+  "todayRest": "today is a rest day.",
+  "todaySetsLabel": "{count, plural, =1{set} other{sets}}",
+  "@todaySetsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayExercisesLabel": "{count, plural, =1{exercise} other{exercises}}",
+  "@todayExercisesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayStart": "Start",
+  "todayResume": "Continue",
+  "todayPlan": "Plan",
+  "todayWater": "Water",
+  "todayMacro": "{eaten} of {goal} g",
+  "@todayMacro": {
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "todayOfGoal": "of {goal}",
+  "@todayOfGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "todayNext": "Next: {weekday}, {workout}",
+  "@todayNext": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "workout": {
+        "type": "String"
+      }
+    }
+  },
+  "todayWeekOver": "You are through with this week’s plan.",
+  "todayProfile": "Your profile",
+  "todayEaten": "{eaten} of {goal} eaten",
+  "@todayEaten": {
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "todayBurned": "{amount} burned",
+  "@todayBurned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nameHi": "Hi {name}!",
+  "@nameHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameAsk": "What should we call you?",
+  "nameAskHelp": "The app greets you by name when it opens. Your name stays on this phone.",
+  "nameNotNow": "Not now",
   "creditDeveloper": "Developed by {name}",
   "@creditDeveloper": {
     "placeholders": {
@@ -1214,5 +1299,398 @@
   "photosShare": "Share the comparison",
   "photosShareAsk": "This picture shows your body. It leaves the app and goes where you send it. Share it?",
   "photosShareYes": "Share",
-  "photosShareFailed": "The picture could not be shared."
+  "photosShareFailed": "The picture could not be shared.",
+  "gymGoal": "Plan: {goal}",
+  "@gymGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "gymGoalReps": "{range} reps",
+  "@gymGoalReps": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "gymGoalSeconds": "{range} s",
+  "@gymGoalSeconds": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "planImport": "Import my plan (PDF)",
+  "planImportHelp": "Reads your workouts and meals from a PDF",
+  "planImportHow": "Choose the PDF with your workout plan, your diet, or both. The app finds the training days, exercises, meals and calories in it. You check everything before it is saved.",
+  "planImportPrivate": "The file is read on this phone. It is not sent anywhere, and the app does not keep it.",
+  "planImportPick": "Choose PDF",
+  "planImportOther": "Choose another PDF",
+  "planImportReading": "Reading your plan…",
+  "planImportLocked": "This PDF is locked with a password. Save a copy without one and try again.",
+  "planImportNoText": "This PDF holds only pictures, like a scan or photos. The app cannot read text in pictures. Use the PDF you get from Word, Google Docs or a website.",
+  "planImportUnreadable": "This file could not be read. Check that it is a PDF and that it opens on your phone.",
+  "planImportNothing": "No workouts or meals were found in this PDF. The app looks for training days with exercises like “Squat: 3 × 8–12”, and for a table of meals with calories.",
+  "planImportCheck": "Check what was found. Tap anything to change it. Nothing is saved until you tap Save.",
+  "planImportWorkouts": "Workouts",
+  "planImportNoWorkouts": "No workouts were found in this PDF.",
+  "planImportMeals": "Meals",
+  "planImportNoMeals": "No meals were found in this PDF.",
+  "planImportMealsHelp": "Calories and macros are the numbers written in your plan. Each meal is saved as one entry.",
+  "planImportSets": "The plan says {stated} sets for this day, but {found} were found. Please compare.",
+  "@planImportSets": {
+    "placeholders": {
+      "stated": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      }
+    }
+  },
+  "planImportInPlan": "In your plan: {name}",
+  "@planImportInPlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planImportNew": "New exercise, added to your list",
+  "planImportChoose": "Not known. Tap to choose the exercise.",
+  "planImportNoKcal": "No calories in the plan. Tap to add them.",
+  "planImportWeek": "Use as my week plan",
+  "planImportWeekHelp": "Each workout gets its day in the Gym tab. Replaces the week plan you have now.",
+  "planImportGoal": "Use as my daily goal",
+  "planImportGoalHelp": "{numbers}. Replaces the goals you have now.",
+  "@planImportGoalHelp": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "planImportAgain": "Replaces the plan you imported before, with any changes you made to it.",
+  "planImportFix": "Finish the entries marked in red, or remove them.",
+  "planImportSaved": "Your plan is saved. Workouts are in the Gym tab, meals under Add, Meal templates.",
+  "planImportDay": "My plan: whole day",
+  "planImportOr": "Your plan allows a choice",
+  "planImportOtherExercise": "Choose another exercise",
+  "planImportSetsLabel": "Sets",
+  "planImportFrom": "From",
+  "planImportTo": "To",
+  "planImportRemove": "Remove from the import",
+  "planImportDone": "Done",
+  "planImportFood": "Food",
+  "planImportKcal": "Calories (kcal)",
+  "planImportProtein": "Protein (g)",
+  "planImportCarbs": "Carbs (g)",
+  "planImportFat": "Fat (g)",
+  "liveSlideStart": "Slide to start",
+  "liveSlideDone": "Slide when the set is done",
+  "liveSlideSave": "Slide to save the set",
+  "liveSlideFinish": "Slide to finish",
+  "liveExercise": "Exercise {number} of {total}",
+  "@liveExercise": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "livePrevious": "Previous exercise",
+  "liveNext": "Next exercise",
+  "liveSet": "Set {number}",
+  "@liveSet": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSetsDone": "of {total} sets",
+  "@liveSetsDone": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "liveRest": "rest",
+  "liveRestLess": "15 seconds less rest",
+  "liveRestMore": "15 seconds more rest",
+  "liveLast": "Last time: {set}",
+  "@liveLast": {
+    "placeholders": {
+      "set": {
+        "type": "String"
+      }
+    }
+  },
+  "liveWeight": "Weight",
+  "liveAllSets": "All sets",
+  "liveBar": "{bar} bar",
+  "@liveBar": {
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "livePlates": "{bar} bar, on each side {plates}",
+  "@livePlates": {
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      },
+      "plates": {
+        "type": "String"
+      }
+    }
+  },
+  "gymTools": "More",
+  "music": "Music",
+  "musicHelp": "The songs on your phone, with a playlist for the gym",
+  "musicGym": "Gym playlist",
+  "musicWarmUp": "Warm-up",
+  "musicAll": "All songs",
+  "musicChoose": "Choose your songs",
+  "musicPlay": "Play",
+  "musicPause": "Pause",
+  "musicNext": "Next song",
+  "musicPrevious": "Previous song",
+  "musicShuffle": "Shuffle",
+  "musicRepeat": "Repeat",
+  "musicRepeatAll": "Repeating all songs",
+  "musicRepeatOne": "Repeating this song",
+  "musicAdd": "Add songs",
+  "musicEmpty": "No songs in this playlist yet.",
+  "musicWelcome": "Train to your own songs",
+  "musicWelcomeHelp": "PhysiqueOS plays the songs saved on your phone. Nothing is uploaded. Android asks you first.",
+  "musicAllow": "Allow access",
+  "musicRefused": "PhysiqueOS may not see your songs. In the phone's settings, open Permissions and allow music and audio.",
+  "musicSettings": "Open settings",
+  "musicNone": "No songs on this phone",
+  "musicNoneHelp": "Copy or download music files to your phone. Songs inside apps such as Spotify cannot be played here.",
+  "musicLookAgain": "Look again",
+  "musicFailed": "This song cannot be played.",
+  "musicSongs": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@musicSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicPlace": "Song {number} of {count}",
+  "@musicPlace": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryMonth": "Shows or hides the month",
+  "diaryLogged": "food logged",
+  "diaryEaten": "{unit} eaten",
+  "@diaryEaten": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryLeft": "{unit} left",
+  "@diaryLeft": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryOver": "{unit} over",
+  "@diaryOver": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryTimeline": "Timeline",
+  "diaryDetails": "Details",
+  "diaryProtein": "{grams} g protein",
+  "@diaryProtein": {
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryLog": "Log",
+  "diaryLogFood": "Log {food}",
+  "@diaryLogFood": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryAdd": "Add food",
+  "diaryEmpty": "Nothing logged yet.",
+  "trendsMonth": "Month",
+  "trendsFourMonths": "4 months",
+  "trendsYear": "Year",
+  "trendsDays": "Your training days",
+  "trendsDaysHelp": "The stronger the red, the more sets you did",
+  "trendsDaysSpoken": "{count, plural, one{1 day with a workout} other{{count} days with a workout}} since {day}",
+  "@trendsDaysSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsDaysEmpty": "No workouts in this time yet. A day lights up when you finish one.",
+  "trendsWeeks": "Weeks in a row",
+  "trendsLongest": "Longest: {weeks}",
+  "@trendsLongest": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsWorkouts": "Workouts",
+  "trendsSince": "Since {day}",
+  "@trendsSince": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsGoal": "Goal: {weight}",
+  "@trendsGoal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsGained": "{gained} gained, {left} to go",
+  "@trendsGained": {
+    "placeholders": {
+      "gained": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsLost": "{lost} lost, {left} to go",
+  "@trendsLost": {
+    "placeholders": {
+      "lost": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsLeft": "{left} to go",
+  "@trendsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsWeightNone": "Log your weight to see it here.",
+  "trendsNoGoal": "Set a target weight under You to see how far you are.",
+  "trendsBest": "Best sets",
+  "trendsBestAll": "All records",
+  "trendsBestSet": "{weight} for {reps}",
+  "@trendsBestSet": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsBestReps": "{reps, plural, one{1 rep} other{{reps} reps}}",
+  "@trendsBestReps": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsFood": "Food and weight",
+  "youGoal": "Daily goal",
+  "youWorkoutPlan": "Workout plan",
+  "youDays": "{days, plural, one{1 day} other{{days} days}}",
+  "@youDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "youNoPlan": "Not set",
+  "youPlanPdf": "Plan from PDF",
+  "youAdded": "Added",
+  "youSteps": "Count my steps",
+  "youSounds": "Tap sounds",
+  "youMusic": "Music while training",
+  "youDark": "Always dark",
+  "youUnits": "Units",
+  "youBackup": "Backup and privacy",
+  "youAllSettings": "All settings",
+  "youAbout": "About you",
+  "youWeightGoal": "{weight}, goal {goal}",
+  "@youWeightGoal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "addTitle": "Add",
+  "addClose": "Close",
+  "addSearch": "Search food",
+  "addMeal": "Meal",
+  "addScan": "Scan",
+  "addRecent": "Eaten lately",
+  "addWater": "Add {amount}",
+  "@addWater": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addWaterUndo": "Undo last",
+  "addActivity": "Other activity",
+  "addActivityHelp": "Running, cycling, yoga and more"
 }

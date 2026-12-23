@@ -3,17 +3,20 @@
 import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
+import 'package:opennutritracker/core/domain/usecase/get_profiles_usecase.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/home/today_top.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/training_plan.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_plan.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/plan_week_screen.dart';
-import 'package:opennutritracker/physiqueos/features/workouts/presentation/today_workout_card.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../../helpers/hive_test_setup.dart';
@@ -25,6 +28,11 @@ final _l10n = physiqueStringsFor(const Locale('en'));
 
 /// Today is Wednesday 14 October.
 final _monday = DateTime(2026, 10, 12);
+
+class NoProfiles extends Fake implements GetProfilesUsecase {
+  @override
+  ProfileEntity? getActiveProfile() => null;
+}
 
 void main() {
   late GoalHarness h;
@@ -48,6 +56,7 @@ void main() {
       h.registerForScreens();
       workouts = WorkoutRepository(h.store);
       locator
+        ..registerSingleton<GetProfilesUsecase>(NoProfiles())
         ..registerSingleton<HiveDBProvider>(h.db)
         ..registerSingleton<PhysiqueStore>(h.store)
         ..registerSingleton(workouts)
@@ -174,25 +183,71 @@ void main() {
     expect(find.bySemanticsIdentifier('week-accept'), findsNothing);
   });
 
-  testWidgets('Today shows a missed workout, then the one of the day', (
+  Future<void> showToday(
+    WidgetTester tester, {
+    WorkoutPlan? split = WorkoutPlan.pushPullLegs,
+    double textScale = 1,
+    Size size = const Size(420, 3000),
+  }) => show(
+    tester,
+    const Scaffold(body: SingleChildScrollView(child: TodayTop())),
+    split: split,
+    textScale: textScale,
+    size: size,
+  );
+
+  testWidgets('Today shows the workout of the day and what was missed', (
     tester,
   ) async {
-    await show(
-      tester,
-      const Scaffold(body: TodayWorkoutCard()),
-      split: WorkoutPlan.pushPullLegs,
-    );
-    await tester.tapId('home-week');
+    await showToday(tester);
+    expect(find.textContaining(_l10n.todayReady), findsOneWidget);
+    expect(find.text(PlanDay.legs.name), findsOneWidget);
+    await tester.tapId('home-missed');
     await tester.tapId('week-keep');
     await tester.pageBack();
     await settleStorage(tester);
-    expect(find.text(PlanDay.legs.name), findsOneWidget);
-    expect(find.text(_l10n.weekToday), findsOneWidget);
+    expect(find.bySemanticsIdentifier('home-missed'), findsNothing);
+    expect(find.bySemanticsIdentifier('home-week'), findsOneWidget);
   });
 
-  testWidgets('Today has no card without a plan', (tester) async {
-    await show(tester, const Scaffold(body: TodayWorkoutCard()), split: null);
-    expect(find.bySemanticsIdentifier('home-week'), findsNothing);
+  testWidgets('the round button on Today starts the workout, and then goes '
+      'back to it', (tester) async {
+    await showToday(tester);
+    await tester.tapId('home-workout-start');
+    expect(find.byType(WorkoutScreen), findsOneWidget);
+    await tester.pageBack();
+    await settleStorage(tester);
+    expect(find.textContaining(_l10n.todayRunning), findsOneWidget);
+    expect(find.bySemanticsIdentifier('home-workout-resume'), findsOneWidget);
+    await tester.tapId('home-workout-start');
+    expect(find.byType(WorkoutScreen), findsOneWidget);
+    expect(await tester.runAsync(workouts.getSessions), hasLength(1));
+  });
+
+  testWidgets('a rest day names the next workout, and has nothing to start', (
+    tester,
+  ) async {
+    await showToday(tester, split: WorkoutPlan.upperLower);
+    expect(find.textContaining(_l10n.todayRest), findsOneWidget);
+    expect(find.text(_l10n.weekRest), findsOneWidget);
+    expect(find.bySemanticsIdentifier('home-workout-start'), findsNothing);
+  });
+
+  testWidgets('without a plan Today offers to make one', (tester) async {
+    await showToday(tester, split: null);
+    await tester.tapId('home-week-plan');
+    expect(find.byType(PlanWeekScreen), findsOneWidget);
+  });
+
+  testWidgets('Today fits a small phone, also at twice the text size', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0]) {
+      await showToday(tester, textScale: scale, size: const Size(320, 3000));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(h.dispose);
+    }
   });
 
   testWidgets('planning can stop, and the routines stay', (tester) async {

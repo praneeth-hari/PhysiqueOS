@@ -97,15 +97,104 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get recompositionChoose => 'Choose this goal';
 
   @override
-  String get splashHi => 'Hi!';
+  String todayHi(String name) {
+    return 'Hi $name,';
+  }
 
   @override
-  String splashHiName(String name) {
+  String get todayHiThere => 'Hi there,';
+
+  @override
+  String get todayReady => 'ready to train?';
+
+  @override
+  String get todayRunning => 'keep going!';
+
+  @override
+  String get todayDone => 'well done today!';
+
+  @override
+  String get todayRest => 'today is a rest day.';
+
+  @override
+  String todaySetsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'sets',
+      one: 'set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayExercisesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'exercises',
+      one: 'exercise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get todayStart => 'Start';
+
+  @override
+  String get todayResume => 'Continue';
+
+  @override
+  String get todayPlan => 'Plan';
+
+  @override
+  String get todayWater => 'Water';
+
+  @override
+  String todayMacro(String eaten, String goal) {
+    return '$eaten of $goal g';
+  }
+
+  @override
+  String todayOfGoal(String goal) {
+    return 'of $goal';
+  }
+
+  @override
+  String todayNext(String weekday, String workout) {
+    return 'Next: $weekday, $workout';
+  }
+
+  @override
+  String get todayWeekOver => 'You are through with this week’s plan.';
+
+  @override
+  String get todayProfile => 'Your profile';
+
+  @override
+  String todayEaten(String eaten, String goal) {
+    return '$eaten of $goal eaten';
+  }
+
+  @override
+  String todayBurned(String amount) {
+    return '$amount burned';
+  }
+
+  @override
+  String nameHi(String name) {
     return 'Hi $name!';
   }
 
   @override
-  String get splashReady => 'Ready to train?';
+  String get nameAsk => 'What should we call you?';
+
+  @override
+  String get nameAskHelp =>
+      'The app greets you by name when it opens. Your name stays on this phone.';
+
+  @override
+  String get nameNotNow => 'Not now';
 
   @override
   String creditDeveloper(String name) {
@@ -2025,4 +2114,555 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get photosShareFailed => 'The picture could not be shared.';
+
+  @override
+  String gymGoal(String goal) {
+    return 'Plan: $goal';
+  }
+
+  @override
+  String gymGoalReps(String range) {
+    return '$range reps';
+  }
+
+  @override
+  String gymGoalSeconds(String range) {
+    return '$range s';
+  }
+
+  @override
+  String get planImport => 'Import my plan (PDF)';
+
+  @override
+  String get planImportHelp => 'Reads your workouts and meals from a PDF';
+
+  @override
+  String get planImportHow =>
+      'Choose the PDF with your workout plan, your diet, or both. The app finds the training days, exercises, meals and calories in it. You check everything before it is saved.';
+
+  @override
+  String get planImportPrivate =>
+      'The file is read on this phone. It is not sent anywhere, and the app does not keep it.';
+
+  @override
+  String get planImportPick => 'Choose PDF';
+
+  @override
+  String get planImportOther => 'Choose another PDF';
+
+  @override
+  String get planImportReading => 'Reading your plan…';
+
+  @override
+  String get planImportLocked =>
+      'This PDF is locked with a password. Save a copy without one and try again.';
+
+  @override
+  String get planImportNoText =>
+      'This PDF holds only pictures, like a scan or photos. The app cannot read text in pictures. Use the PDF you get from Word, Google Docs or a website.';
+
+  @override
+  String get planImportUnreadable =>
+      'This file could not be read. Check that it is a PDF and that it opens on your phone.';
+
+  @override
+  String get planImportNothing =>
+      'No workouts or meals were found in this PDF. The app looks for training days with exercises like “Squat: 3 × 8–12”, and for a table of meals with calories.';
+
+  @override
+  String get planImportCheck =>
+      'Check what was found. Tap anything to change it. Nothing is saved until you tap Save.';
+
+  @override
+  String get planImportWorkouts => 'Workouts';
+
+  @override
+  String get planImportNoWorkouts => 'No workouts were found in this PDF.';
+
+  @override
+  String get planImportMeals => 'Meals';
+
+  @override
+  String get planImportNoMeals => 'No meals were found in this PDF.';
+
+  @override
+  String get planImportMealsHelp =>
+      'Calories and macros are the numbers written in your plan. Each meal is saved as one entry.';
+
+  @override
+  String planImportSets(int stated, int found) {
+    return 'The plan says $stated sets for this day, but $found were found. Please compare.';
+  }
+
+  @override
+  String planImportInPlan(String name) {
+    return 'In your plan: $name';
+  }
+
+  @override
+  String get planImportNew => 'New exercise, added to your list';
+
+  @override
+  String get planImportChoose => 'Not known. Tap to choose the exercise.';
+
+  @override
+  String get planImportNoKcal => 'No calories in the plan. Tap to add them.';
+
+  @override
+  String get planImportWeek => 'Use as my week plan';
+
+  @override
+  String get planImportWeekHelp =>
+      'Each workout gets its day in the Gym tab. Replaces the week plan you have now.';
+
+  @override
+  String get planImportGoal => 'Use as my daily goal';
+
+  @override
+  String planImportGoalHelp(String numbers) {
+    return '$numbers. Replaces the goals you have now.';
+  }
+
+  @override
+  String get planImportAgain =>
+      'Replaces the plan you imported before, with any changes you made to it.';
+
+  @override
+  String get planImportFix =>
+      'Finish the entries marked in red, or remove them.';
+
+  @override
+  String get planImportSaved =>
+      'Your plan is saved. Workouts are in the Gym tab, meals under Add, Meal templates.';
+
+  @override
+  String get planImportDay => 'My plan: whole day';
+
+  @override
+  String get planImportOr => 'Your plan allows a choice';
+
+  @override
+  String get planImportOtherExercise => 'Choose another exercise';
+
+  @override
+  String get planImportSetsLabel => 'Sets';
+
+  @override
+  String get planImportFrom => 'From';
+
+  @override
+  String get planImportTo => 'To';
+
+  @override
+  String get planImportRemove => 'Remove from the import';
+
+  @override
+  String get planImportDone => 'Done';
+
+  @override
+  String get planImportFood => 'Food';
+
+  @override
+  String get planImportKcal => 'Calories (kcal)';
+
+  @override
+  String get planImportProtein => 'Protein (g)';
+
+  @override
+  String get planImportCarbs => 'Carbs (g)';
+
+  @override
+  String get planImportFat => 'Fat (g)';
+
+  @override
+  String get liveSlideStart => 'Slide to start';
+
+  @override
+  String get liveSlideDone => 'Slide when the set is done';
+
+  @override
+  String get liveSlideSave => 'Slide to save the set';
+
+  @override
+  String get liveSlideFinish => 'Slide to finish';
+
+  @override
+  String liveExercise(int number, int total) {
+    return 'Exercise $number of $total';
+  }
+
+  @override
+  String get livePrevious => 'Previous exercise';
+
+  @override
+  String get liveNext => 'Next exercise';
+
+  @override
+  String liveSet(int number) {
+    return 'Set $number';
+  }
+
+  @override
+  String liveSetsDone(int total) {
+    return 'of $total sets';
+  }
+
+  @override
+  String get liveRest => 'rest';
+
+  @override
+  String get liveRestLess => '15 seconds less rest';
+
+  @override
+  String get liveRestMore => '15 seconds more rest';
+
+  @override
+  String liveLast(String set) {
+    return 'Last time: $set';
+  }
+
+  @override
+  String get liveWeight => 'Weight';
+
+  @override
+  String get liveAllSets => 'All sets';
+
+  @override
+  String liveBar(String bar) {
+    return '$bar bar';
+  }
+
+  @override
+  String livePlates(String bar, String plates) {
+    return '$bar bar, on each side $plates';
+  }
+
+  @override
+  String get gymTools => 'More';
+
+  @override
+  String get music => 'Music';
+
+  @override
+  String get musicHelp =>
+      'The songs on your phone, with a playlist for the gym';
+
+  @override
+  String get musicGym => 'Gym playlist';
+
+  @override
+  String get musicWarmUp => 'Warm-up';
+
+  @override
+  String get musicAll => 'All songs';
+
+  @override
+  String get musicChoose => 'Choose your songs';
+
+  @override
+  String get musicPlay => 'Play';
+
+  @override
+  String get musicPause => 'Pause';
+
+  @override
+  String get musicNext => 'Next song';
+
+  @override
+  String get musicPrevious => 'Previous song';
+
+  @override
+  String get musicShuffle => 'Shuffle';
+
+  @override
+  String get musicRepeat => 'Repeat';
+
+  @override
+  String get musicRepeatAll => 'Repeating all songs';
+
+  @override
+  String get musicRepeatOne => 'Repeating this song';
+
+  @override
+  String get musicAdd => 'Add songs';
+
+  @override
+  String get musicEmpty => 'No songs in this playlist yet.';
+
+  @override
+  String get musicWelcome => 'Train to your own songs';
+
+  @override
+  String get musicWelcomeHelp =>
+      'PhysiqueOS plays the songs saved on your phone. Nothing is uploaded. Android asks you first.';
+
+  @override
+  String get musicAllow => 'Allow access';
+
+  @override
+  String get musicRefused =>
+      'PhysiqueOS may not see your songs. In the phone\'s settings, open Permissions and allow music and audio.';
+
+  @override
+  String get musicSettings => 'Open settings';
+
+  @override
+  String get musicNone => 'No songs on this phone';
+
+  @override
+  String get musicNoneHelp =>
+      'Copy or download music files to your phone. Songs inside apps such as Spotify cannot be played here.';
+
+  @override
+  String get musicLookAgain => 'Look again';
+
+  @override
+  String get musicFailed => 'This song cannot be played.';
+
+  @override
+  String musicSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musicPlace(int number, int count) {
+    return 'Song $number of $count';
+  }
+
+  @override
+  String get diaryMonth => 'Shows or hides the month';
+
+  @override
+  String get diaryLogged => 'food logged';
+
+  @override
+  String diaryEaten(String unit) {
+    return '$unit eaten';
+  }
+
+  @override
+  String diaryLeft(String unit) {
+    return '$unit left';
+  }
+
+  @override
+  String diaryOver(String unit) {
+    return '$unit over';
+  }
+
+  @override
+  String get diaryTimeline => 'Timeline';
+
+  @override
+  String get diaryDetails => 'Details';
+
+  @override
+  String diaryProtein(int grams) {
+    return '$grams g protein';
+  }
+
+  @override
+  String get diaryLog => 'Log';
+
+  @override
+  String diaryLogFood(String food) {
+    return 'Log $food';
+  }
+
+  @override
+  String get diaryAdd => 'Add food';
+
+  @override
+  String get diaryEmpty => 'Nothing logged yet.';
+
+  @override
+  String get trendsMonth => 'Month';
+
+  @override
+  String get trendsFourMonths => '4 months';
+
+  @override
+  String get trendsYear => 'Year';
+
+  @override
+  String get trendsDays => 'Your training days';
+
+  @override
+  String get trendsDaysHelp => 'The stronger the red, the more sets you did';
+
+  @override
+  String trendsDaysSpoken(int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with a workout',
+      one: '1 day with a workout',
+    );
+    return '$_temp0 since $day';
+  }
+
+  @override
+  String get trendsDaysEmpty =>
+      'No workouts in this time yet. A day lights up when you finish one.';
+
+  @override
+  String get trendsWeeks => 'Weeks in a row';
+
+  @override
+  String trendsLongest(int weeks) {
+    return 'Longest: $weeks';
+  }
+
+  @override
+  String get trendsWorkouts => 'Workouts';
+
+  @override
+  String trendsSince(String day) {
+    return 'Since $day';
+  }
+
+  @override
+  String trendsGoal(String weight) {
+    return 'Goal: $weight';
+  }
+
+  @override
+  String trendsGained(String gained, String left) {
+    return '$gained gained, $left to go';
+  }
+
+  @override
+  String trendsLost(String lost, String left) {
+    return '$lost lost, $left to go';
+  }
+
+  @override
+  String trendsLeft(String left) {
+    return '$left to go';
+  }
+
+  @override
+  String get trendsWeightNone => 'Log your weight to see it here.';
+
+  @override
+  String get trendsNoGoal =>
+      'Set a target weight under You to see how far you are.';
+
+  @override
+  String get trendsBest => 'Best sets';
+
+  @override
+  String get trendsBestAll => 'All records';
+
+  @override
+  String trendsBestSet(String weight, int reps) {
+    return '$weight for $reps';
+  }
+
+  @override
+  String trendsBestReps(int reps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      reps,
+      locale: localeName,
+      other: '$reps reps',
+      one: '1 rep',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsFood => 'Food and weight';
+
+  @override
+  String get youGoal => 'Daily goal';
+
+  @override
+  String get youWorkoutPlan => 'Workout plan';
+
+  @override
+  String youDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get youNoPlan => 'Not set';
+
+  @override
+  String get youPlanPdf => 'Plan from PDF';
+
+  @override
+  String get youAdded => 'Added';
+
+  @override
+  String get youSteps => 'Count my steps';
+
+  @override
+  String get youSounds => 'Tap sounds';
+
+  @override
+  String get youMusic => 'Music while training';
+
+  @override
+  String get youDark => 'Always dark';
+
+  @override
+  String get youUnits => 'Units';
+
+  @override
+  String get youBackup => 'Backup and privacy';
+
+  @override
+  String get youAllSettings => 'All settings';
+
+  @override
+  String get youAbout => 'About you';
+
+  @override
+  String youWeightGoal(String weight, String goal) {
+    return '$weight, goal $goal';
+  }
+
+  @override
+  String get addTitle => 'Add';
+
+  @override
+  String get addClose => 'Close';
+
+  @override
+  String get addSearch => 'Search food';
+
+  @override
+  String get addMeal => 'Meal';
+
+  @override
+  String get addScan => 'Scan';
+
+  @override
+  String get addRecent => 'Eaten lately';
+
+  @override
+  String addWater(String amount) {
+    return 'Add $amount';
+  }
+
+  @override
+  String get addWaterUndo => 'Undo last';
+
+  @override
+  String get addActivity => 'Other activity';
+
+  @override
+  String get addActivityHelp => 'Running, cycling, yoga and more';
 }

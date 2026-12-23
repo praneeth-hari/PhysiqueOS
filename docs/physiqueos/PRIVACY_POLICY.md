@@ -18,12 +18,16 @@ an optional feature described below. There are no ads and no analytics.
 - what you log: food, water, fasting, activities, workouts, steps, weight,
   notes, and photos of food and of your progress;
 - your own foods, recipes, templates, targets, and whether you avoid dairy;
-- settings, and copies of products you looked up.
+- settings, copies of products you looked up, and your music playlists.
 
 This is kept in the app's private storage, encrypted with a key in the phone's
 secure storage. Photos, and the calorie figures shown by the home screen
 widget, are in the app's private storage without that extra encryption. The app
 is excluded from Android's automatic cloud backup.
+
+Music is played from the files on your phone. The app reads their titles,
+artists and lengths to list them, and sends nothing about them anywhere. A plan
+you import from a PDF is read on your phone, and the file itself is not kept.
 
 ## What leaves your phone
 
@@ -62,6 +66,7 @@ component. Pictures are not sent.
 | Camera | scanning barcodes, taking photos |
 | Microphone | speech input |
 | Notifications, start after a restart | reminders, if you turn them on |
+| Music and audio (files, on Android 12 and older) | playing the songs on your phone, if you allow it in Music |
 | Physical activity | counting steps with the phone, if you turn it on |
 | Health Connect: exercise and calories burned | importing workouts, if you turn it on |
 | Internet | the services above |

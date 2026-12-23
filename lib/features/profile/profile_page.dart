@@ -36,9 +36,14 @@ import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/water_goal_dialog.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/features/recomposition/recomposition_option.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
+import 'package:opennutritracker/physiqueos/features/you/you_page.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  // PhysiqueOS seam: S18
+  final bool showsDetails;
+
+  const ProfilePage({super.key, this.showsDetails = false});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -63,6 +68,8 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     return BlocBuilder<ProfileBloc, ProfileState>(
       bloc: _profileBloc,
+      // PhysiqueOS seam: S18
+      buildWhen: keepsYouWhileLoading,
       builder: (context, state) {
         if (state is ProfileInitial) {
           _profileBloc.add(LoadProfileEvent());
@@ -70,6 +77,8 @@ class _ProfilePageState extends State<ProfilePage> {
         } else if (state is ProfileLoadingState) {
           return _getLoadingContent();
         } else if (state is ProfileLoadedState) {
+          // PhysiqueOS seam: S18
+          if (isPhysiqueOSYou && !widget.showsDetails) return YouPage(state);
           return _getLoadedContent(
             context,
             state.userBMI,
@@ -348,6 +357,8 @@ class _ProfilePageState extends State<ProfilePage> {
           ],
         ),
         const SizedBox(height: Dimens.spacing24),
+        // PhysiqueOS seam: S18 (the You page leads to them)
+        if (!isPhysiqueOSYou)
         // The full settings surface lives inline so You is the single home for
         // identity, goals and app preferences — but collapsed by default so the
         // tab stays scannable. Reuses SettingsScreen unchanged; the pushed route
@@ -694,7 +705,8 @@ class _ProfileTile extends StatelessWidget {
         leading: _IconChip(palette: palette, icon: icon, iconWidget: iconWidget),
         title: Text(
           title,
-          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          // PhysiqueOS seam: S18
+          style: text.titleMedium?.copyWith(fontWeight: physiqueBold),
         ),
         subtitle: subtitleWidget ??
             (subtitle != null
@@ -741,7 +753,8 @@ class _ProfileSwitchTile extends StatelessWidget {
         secondary: _IconChip(palette: palette, icon: icon),
         title: Text(
           title,
-          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          // PhysiqueOS seam: S18
+          style: text.titleMedium?.copyWith(fontWeight: physiqueBold),
         ),
         subtitle: Text(
           subtitle,

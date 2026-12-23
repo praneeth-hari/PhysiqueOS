@@ -7,6 +7,7 @@ import 'package:opennutritracker/core/utils/extensions.dart';
 import 'package:opennutritracker/core/presentation/sources_screen.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/bmi_info_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 
 class BMIOverview extends StatelessWidget {
   final double bmiValue;
@@ -42,14 +43,16 @@ class BMIOverview extends StatelessWidget {
               Text(
                 '${bmiValue.roundToPrecision(1)}',
                 style: text.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  // PhysiqueOS seam: S18
+                  fontWeight: physiqueBold,
                   color: palette.textStrong,
                 ),
               ),
               Text(
                 S.of(context).bmiLabel,
                 style: text.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  // PhysiqueOS seam: S18
+                  fontWeight: physiqueBold,
                   color: palette.textMuted,
                 ),
               ),
@@ -67,7 +70,8 @@ class BMIOverview extends StatelessWidget {
                 minFontSize: 14,
                 overflow: TextOverflow.ellipsis,
                 style: text.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  // PhysiqueOS seam: S18
+                  fontWeight: physiqueBold,
                   color: palette.textStrong,
                 ),
                 textAlign: TextAlign.center,
