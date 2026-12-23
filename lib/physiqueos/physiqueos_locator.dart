@@ -3,9 +3,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:health/health.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/photo_files.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/photo_repository.dart';
 import 'package:opennutritracker/physiqueos/features/progress/domain/progress_service.dart';
 import 'package:opennutritracker/physiqueos/features/steps/data/health_connect_steps.dart';
 import 'package:opennutritracker/physiqueos/features/steps/data/phone_step_counter.dart';
@@ -20,6 +23,7 @@ import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
+import 'package:opennutritracker/core/utils/notification_service.dart';
 import 'package:opennutritracker/core/utils/widget/calorie_widget_writer.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
@@ -30,6 +34,7 @@ import 'package:opennutritracker/physiqueos/core/backup/water_fasting_backup.dar
 import 'package:opennutritracker/physiqueos/core/catch_up.dart';
 import 'package:opennutritracker/physiqueos/core/di/replace_lazy_singleton.dart';
 import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
+import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
@@ -38,8 +43,14 @@ import 'package:opennutritracker/physiqueos/features/diet/data/off_dairy_data_so
 import 'package:opennutritracker/physiqueos/features/diet/domain/diet_service.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/catalog_attribution.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
+import 'package:opennutritracker/physiqueos/features/meal_ideas/data/meal_ideas_repository.dart';
+import 'package:opennutritracker/physiqueos/features/meal_ideas/domain/meal_ideas_service.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/recap/domain/recap_reminder.dart';
+import 'package:opennutritracker/physiqueos/features/recap/domain/recap_service.dart';
+import 'package:opennutritracker/physiqueos/features/recap/presentation/recap_picture.dart';
+import 'package:opennutritracker/physiqueos/features/recomposition/recomposition.dart';
 import 'package:opennutritracker/physiqueos/features/settings/physiqueos_settings_rows.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/target_repository.dart';
 import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup.dart';
@@ -47,8 +58,10 @@ import 'package:opennutritracker/physiqueos/features/targets/domain/target_servi
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// The single PhysiqueOS DI entry point, called once from `initLocator` at
 /// seam S1: after upstream's last registration and before its startup steps
@@ -64,10 +77,17 @@ Future<void> registerPhysiqueOS(
     () => PhysiqueStore(
       locator<HiveDBProvider>(),
       activeBoxSuffix: () => _activeBoxSuffix(locator),
+      eraseFiles: PhotoFiles.deleteAll,
     ),
+  );
+  locator.registerLazySingleton<AppSounds>(
+    () => AppSounds(locator<PhysiqueStore>()),
   );
   locator.registerLazySingleton<TargetRepository>(
     () => TargetRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<Recomposition>(
+    () => Recomposition(locator<PhysiqueStore>(), locator<TargetRepository>()),
   );
   locator.registerLazySingleton<TargetService>(
     () => TargetService(
@@ -96,6 +116,9 @@ Future<void> registerPhysiqueOS(
       locator(),
       locator(),
     ),
+  );
+  locator.registerLazySingleton<ExerciseLibraryLoader>(
+    ExerciseLibraryLoader.new,
   );
   locator.registerLazySingleton<WorkoutRepository>(
     () => WorkoutRepository(locator<PhysiqueStore>()),
@@ -132,8 +155,43 @@ Future<void> registerPhysiqueOS(
       locator<WorkoutRepository>(),
       locator<StepRepository>(),
       locator(),
+      locator(),
     ),
   );
+  locator.registerLazySingleton<MealIdeasRepository>(
+    () => MealIdeasRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<MealIdeasService>(
+    () => MealIdeasService(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator<MealIdeasRepository>(),
+      locator<DietService>(),
+      () => switch (locator<SpFoodDataSource>()) {
+        final OfflineCatalogFoodDataSource source => source.catalog,
+        _ => OfflineCatalogFoodDataSource().catalog,
+      },
+    ),
+  );
+  locator.registerLazySingleton<PhotoRepository>(
+    () => PhotoRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<RecapService>(
+    () => RecapService(
+      locator<ProgressService>(),
+      locator<WorkoutActivityLinker>(),
+    ),
+  );
+  locator.registerLazySingleton<RecapReminder>(
+    () => RecapReminder(
+      locator<PhysiqueStore>(),
+      locator<NotificationService>(),
+      FlutterLocalNotificationsPlugin(),
+    ),
+  );
+  registerRecapFontLicense();
   locator.registerLazySingleton<BackupContributors>(
     () => BackupContributors([
       WaterIntakeBackupContributor(locator()),
@@ -144,6 +202,8 @@ Future<void> registerPhysiqueOS(
       locator<MealTemplateRepository>().backup,
       locator<WorkoutRepository>().backup,
       locator<StepRepository>().backup,
+      locator<MealIdeasRepository>().backup,
+      locator<PhotoRepository>().backup,
     ]),
   );
 
@@ -201,6 +261,8 @@ Future<void> registerPhysiqueOS(
     registerCatalogAttribution(() => locator<SpFoodDataSource>());
   }
 
+  unawaited(locator<AppSounds>().load());
+
   // Before upstream's startup steps, which can create day rows.
   await _recordCutOverDay(locator);
   CatchUp(
@@ -216,7 +278,14 @@ Future<void> registerPhysiqueOS(
       refreshLoggedDays();
     }
   }).start();
+  CatchUp(changes, () => locator<Recomposition>().load()).start();
   CatchUp(changes, () => locator<StepService>().refresh()).start();
+  CatchUp(
+    changes,
+    () => locator<RecapReminder>().refresh(
+      physiqueStringsFor(PlatformDispatcher.instance.locale),
+    ),
+  ).start();
 }
 
 /// Created by the first widget that needs it. Its callbacks run in the root

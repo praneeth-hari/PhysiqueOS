@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 // PhysiqueOS seam: B4
+import 'package:opennutritracker/physiqueos/core/brand/app_credits.dart';
 import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
+import 'package:opennutritracker/physiqueos/core/brand/splash_greeting.dart';
 
 /// First screen shown on launch: the OpenNutriTracker logo with the spoon
 /// making a single accelerating-then-settling spin, after which it routes on
@@ -82,9 +84,17 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Center(
-        // PhysiqueOS seam: B4 — the PhysiqueOS mark in place of the spoon.
-        child: PhysiqueOSSplashMark(animation: _spin, size: _logoSize),
+        // PhysiqueOS seam: B4 — the PhysiqueOS mark in place of the spoon,
+        // with a greeting.
+        child: SplashGreeting(
+          animation: _controller,
+          markSize: _logoSize,
+          mark: PhysiqueOSSplashMark(animation: _spin, size: _logoSize),
+        ),
       ),
+      // PhysiqueOS seam: B4 — over the body, so the mark stays centred.
+      extendBody: true,
+      bottomNavigationBar: const SplashCredit(),
     );
   }
 }

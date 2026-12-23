@@ -35,6 +35,7 @@ import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/photo_repository.dart';
 import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
 
 class _UpstreamDeleteAll extends Fake implements DeleteAllUserDataUsecase {}
@@ -150,6 +151,8 @@ void main() {
       'physiqueos/meal_templates.json',
       'physiqueos/workouts.json',
       'physiqueos/steps.json',
+      'physiqueos/meal_ideas.json',
+      PhotoBackupContributor,
     ]);
     // Both deletion usecases are replaced; resolving them would need the
     // whole upstream graph, so check the registration was swapped instead.

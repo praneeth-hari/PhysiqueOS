@@ -5,6 +5,8 @@ import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/physiqueos/core/store/json_records.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/training_plan.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 
 /// The active profile's workouts, routines and own exercises.
@@ -14,6 +16,9 @@ class WorkoutRepository {
   final JsonRecords<WorkoutSession> _sessions;
   final JsonRecords<Routine> _routines;
   final JsonRecords<Exercise> _exercises;
+  final JsonRecords<TrainedMuscles> _muscles;
+  final JsonRecords<TrainingPlan> _plan;
+  final JsonRecords<WeekChange> _weeks;
 
   WorkoutRepository(PhysiqueStore store)
     : _sessions = JsonRecords(
@@ -33,11 +38,29 @@ class WorkoutRepository {
         prefix: 'exercise',
         fromJson: Exercise.fromJson,
         toJson: (exercise) => exercise.toJson(),
+      ),
+      _muscles = JsonRecords(
+        store,
+        prefix: 'exerciseMuscles',
+        fromJson: (_, json) => TrainedMuscles.fromJson(json),
+        toJson: (muscles) => muscles.toJson(),
+      ),
+      _plan = JsonRecords(
+        store,
+        prefix: 'trainingPlan',
+        fromJson: (_, json) => TrainingPlan.fromJson(json),
+        toJson: (plan) => plan.toJson(),
+      ),
+      _weeks = JsonRecords(
+        store,
+        prefix: 'trainingWeek',
+        fromJson: (_, json) => WeekChange.fromJson(json),
+        toJson: (change) => change.toJson(),
       );
 
   RecordsBackupContributor get backup => RecordsBackupContributor(
     backupFileName,
-    [_sessions, _routines, _exercises],
+    [_sessions, _routines, _exercises, _muscles, _plan, _weeks],
   );
 
   /// Newest first, a running one included.
@@ -71,4 +94,43 @@ class WorkoutRepository {
 
   Future<void> saveExercise(Exercise exercise, {ProfileStamp? startedOn}) =>
       _exercises.put(exercise.id, exercise, startedOn: startedOn).orThrow;
+
+  /// The muscles the user chose, by the exercise's id.
+  Future<Map<String, TrainedMuscles>> getMuscles() => _muscles.getAll();
+
+  Future<void> saveMuscles(
+    String exerciseId,
+    TrainedMuscles muscles, {
+    ProfileStamp? startedOn,
+  }) => _muscles.put(exerciseId, muscles, startedOn: startedOn).orThrow;
+
+  /// The active profile's one plan for the week.
+  static const _planId = 'plan';
+
+  Future<TrainingPlan?> getPlan() => _plan.get(_planId);
+
+  /// The week from [monday] on starts afresh with the plan.
+  Future<void> savePlan(
+    TrainingPlan plan, {
+    required DateTime monday,
+    ProfileStamp? startedOn,
+  }) async {
+    await _plan.put(_planId, plan, startedOn: startedOn).orThrow;
+    await deleteWeekChange(monday, startedOn: startedOn);
+  }
+
+  Future<void> deletePlan({ProfileStamp? startedOn}) =>
+      _plan.delete(_planId, startedOn: startedOn).orThrow;
+
+  Future<WeekChange?> getWeekChange(DateTime monday) =>
+      _weeks.get(dayKey(monday));
+
+  Future<void> saveWeekChange(
+    DateTime monday,
+    WeekChange change, {
+    ProfileStamp? startedOn,
+  }) => _weeks.put(dayKey(monday), change, startedOn: startedOn).orThrow;
+
+  Future<void> deleteWeekChange(DateTime monday, {ProfileStamp? startedOn}) =>
+      _weeks.delete(dayKey(monday), startedOn: startedOn).orThrow;
 }

@@ -6,9 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
+import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picker.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -114,9 +117,29 @@ class _ExercisesEditorState extends State<ExercisesEditor> {
         Row(
           children: [
             Expanded(
-              child: Text(
-                entry.exercise.name,
-                style: Theme.of(context).textTheme.titleMedium,
+              child: Semantics(
+                identifier: 'workout-exercise-${index + 1}',
+                button: true,
+                child: InkWell(
+                  onTap: () =>
+                      ExerciseHistoryScreen.open(context, entry.exercise),
+                  child: Row(
+                    children: [
+                      ExerciseThumbnail(
+                        entry.exercise,
+                        padding: const EdgeInsetsDirectional.only(
+                          end: Dimens.spacing12,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          entry.exercise.name,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
             Semantics(
@@ -232,6 +255,7 @@ class _SetRowState extends State<_SetRow> {
   void _tick(bool done) {
     var set = widget.set.copyWith(isDone: done);
     if (done) {
+      AppSounds.instance?.play(AppSound.setDone);
       final last = widget.last;
       if (set.weightKg == null &&
           last?.weightKg != null &&

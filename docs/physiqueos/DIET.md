@@ -27,6 +27,23 @@ product they open, and once per product for 60 days. It sends the barcode, as
 upstream does. After a refusal or an outage it is quiet for 5 minutes. An
 allergen list that is simply empty counts as "not known".
 
+## Meal ideas
+
+Today → What can I eat? shows what is left of the day's calories and macros,
+the same goal and foods as the dashboard, and ideas that fit
+(`lib/physiqueos/features/meal_ideas/`).
+
+- `idea_foods.dart` lists the meals. It says which catalog foods go together,
+  who eats them and in what amounts; every nutrition value comes from the
+  [catalog](CATALOG.md). A food that is not there is never suggested.
+- A meal gets its share of what is left, by the shares set for the meals. No
+  idea has more calories than are left, and there are none once they are used
+  up.
+- The user says whether they eat meat and eggs before the first idea. Avoiding
+  dairy, above, leaves out foods that have or may have it.
+- What the user eats and has at home belongs to the profile and is in the
+  backup (`physiqueos/meal_ideas.json`).
+
 ## Storage
 
 Preferences and corrections belong to the profile and are in the backup

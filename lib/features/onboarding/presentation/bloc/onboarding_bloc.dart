@@ -20,6 +20,7 @@ import 'package:opennutritracker/core/utils/calc/macro_calc.dart';
 import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
 import 'package:opennutritracker/core/utils/url_const.dart';
 import 'package:opennutritracker/features/onboarding/domain/entity/user_data_mask_entity.dart';
+import 'package:opennutritracker/physiqueos/features/recomposition/recomposition.dart';
 
 part 'onboarding_event.dart';
 
@@ -118,6 +119,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     required int? accentColor,
   }) async {
     await _addUserUsecase.addUser(userEntity);
+    // PhysiqueOS seam: S14
+    await Recomposition.instance?.finishOnboarding(userEntity);
     // The weight given here is the first reading, not only the profile's
     // current value: without it Weight history opened empty on a profile
     // that plainly has a weight (#1367). The log is keyed by day and every
@@ -198,7 +201,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final calorieGoal = getOverviewCalorieGoal();
     double? carbsGoal;
     if (userEntity != null && calorieGoal != null) {
-      carbsGoal = MacroCalc.getTotalCarbsGoal(calorieGoal);
+      // PhysiqueOS seam: S14 (and for fat and protein below)
+      carbsGoal =
+          Recomposition.instance?.onboardingPreview(userEntity)?.carbs ??
+          MacroCalc.getTotalCarbsGoal(calorieGoal);
     }
     return carbsGoal;
   }
@@ -208,7 +214,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final calorieGoal = getOverviewCalorieGoal();
     double? fatGoal;
     if (userEntity != null && calorieGoal != null) {
-      fatGoal = MacroCalc.getTotalFatsGoal(calorieGoal);
+      fatGoal =
+          Recomposition.instance?.onboardingPreview(userEntity)?.fat ??
+          MacroCalc.getTotalFatsGoal(calorieGoal);
     }
     return fatGoal;
   }
@@ -218,7 +226,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final calorieGoal = getOverviewCalorieGoal();
     double? proteinGoal;
     if (userEntity != null && calorieGoal != null) {
-      proteinGoal = MacroCalc.getTotalProteinsGoal(calorieGoal);
+      proteinGoal =
+          Recomposition.instance?.onboardingPreview(userEntity)?.protein ??
+          MacroCalc.getTotalProteinsGoal(calorieGoal);
     }
     return proteinGoal;
   }
