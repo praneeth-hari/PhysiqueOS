@@ -1,9 +1,9 @@
 class URLConst {
   static const paCompendium2011URL = "https://pacompendium.com/";
+  // PhysiqueOS seam: B9 — PhysiqueOS's own policy, in English only.
   static const privacyPolicyURLEn =
-      "https://www.iubenda.com/privacy-policy/53501884";
-  static const privacyPolicyURLDe =
-      "https://www.iubenda.com/privacy-policy/53922100";
+      "https://github.com/praneeth-hari/PhysiqueOS/blob/main/docs/physiqueos/PRIVACY_POLICY.md";
+  static const privacyPolicyURLDe = privacyPolicyURLEn;
 
   /// The privacy policy to open for [languageCode], English by default.
   ///

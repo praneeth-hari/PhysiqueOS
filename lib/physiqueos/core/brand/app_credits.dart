@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 const appDeveloper = 'Hari Praneeth';
@@ -44,7 +45,8 @@ class AppCredits extends StatelessWidget {
   }
 }
 
-/// The same in the About dialog, with a link to the original app.
+/// The same in the About dialog, with links to the original app and to the
+/// source of the exercises, whose licence asks for one.
 class AppCreditsLinks extends StatelessWidget {
   const AppCreditsLinks({super.key});
 
@@ -61,20 +63,34 @@ class AppCreditsLinks extends StatelessWidget {
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: Dimens.spacing8),
-        Semantics(
-          identifier: 'about-upstream',
-          link: true,
-          child: TextButton(
-            onPressed: () => openUrlOrShowError(context, _upstreamUrl),
-            child: Row(
-              children: [
-                const Icon(Icons.favorite_outline_rounded),
-                const SizedBox(width: Dimens.spacing8),
-                Expanded(child: Text(l10n.creditUpstream(_upstreamName))),
-              ],
+        for (final (id, icon, text, url) in [
+          (
+            'about-upstream',
+            Icons.favorite_outline_rounded,
+            l10n.creditUpstream(_upstreamName),
+            _upstreamUrl,
+          ),
+          (
+            'about-exercises',
+            Icons.fitness_center_rounded,
+            l10n.gymExerciseCredit(ExerciseLibrary.creditName),
+            ExerciseLibrary.creditUrl,
+          ),
+        ])
+          Semantics(
+            identifier: id,
+            link: true,
+            child: TextButton(
+              onPressed: () => openUrlOrShowError(context, url),
+              child: Row(
+                children: [
+                  Icon(icon),
+                  const SizedBox(width: Dimens.spacing8),
+                  Expanded(child: Text(text)),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
