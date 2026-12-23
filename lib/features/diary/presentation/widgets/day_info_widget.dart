@@ -22,6 +22,8 @@ import 'package:opennutritracker/features/diary/presentation/widgets/daily_nutri
 import 'package:opennutritracker/features/diary/presentation/widgets/diary_sort_type.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/intake_vertical_list.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/diary_day.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/diary_header.dart';
 import 'package:provider/provider.dart';
 
 class DayInfoWidget extends StatefulWidget {
@@ -187,9 +189,12 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
   Widget build(BuildContext context) {
     final trackedDay = widget.trackedDayEntity;
     final textTheme = Theme.of(context).textTheme;
-    return Column(
+    // PhysiqueOS seam: S16 — was `return Column(`
+    final day = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // PhysiqueOS seam: S16
+        if (!isPhysiqueOSDiary)
         Padding(
           padding: const EdgeInsets.fromLTRB(
             Dimens.spacing20,
@@ -206,13 +211,14 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            trackedDay == null
+            // PhysiqueOS seam: S16 — `&& !isPhysiqueOSDiary`, here and below
+            trackedDay == null && !isPhysiqueOSDiary
                 ? EmptyHint(
                     icon: Icons.restaurant_rounded,
                     title: S.of(context).nothingAddedLabel,
                   )
                 : const SizedBox(),
-            trackedDay != null
+            trackedDay != null && !isPhysiqueOSDiary
                 ? Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
                     child: AppCard(
@@ -404,6 +410,14 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
         ),
       ],
     );
+    // PhysiqueOS seam: S16
+    return isPhysiqueOSDiary
+        ? DiaryDay(
+            day: widget,
+            onIntakeLongPressed: onIntakeItemLongPressed,
+            byMeal: day,
+          )
+        : day;
   }
 
   // #182: Compute from actual intakes instead of stale cached values

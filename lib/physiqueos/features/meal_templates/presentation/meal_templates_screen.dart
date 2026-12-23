@@ -9,6 +9,7 @@ import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_te
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/presentation/meal_template_screen.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/presentation/new_template_sheet.dart';
+import 'package:opennutritracker/physiqueos/features/plan_import/presentation/plan_import_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// The saved templates. Opening one logs it on [day].
@@ -66,6 +67,25 @@ class MealTemplatesScreen extends StatelessWidget {
                       if (await NewTemplateSheet.show(context, day)) {
                         await reload();
                       }
+                    },
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Dimens.spacing16,
+                  0,
+                  Dimens.spacing16,
+                  Dimens.spacing16,
+                ),
+                child: Semantics(
+                  identifier: 'meal-template-import',
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.picture_as_pdf_rounded),
+                    label: Text(l10n.planImport),
+                    onPressed: () async {
+                      await PlanImportScreen.open(context);
+                      await reload();
                     },
                   ),
                 ),

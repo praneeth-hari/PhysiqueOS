@@ -5,11 +5,11 @@ import 'package:opennutritracker/core/styles/app_palette.dart';
 
 /// The PhysiqueOS colours (see `docs/physiqueos/BRAND.md`).
 ///
-/// [lime] is the brand accent, but it is only 1.1:1 against the light canvas,
-/// so it is never text, an icon or a ring there. On light surfaces the default
-/// accent is [ink] (with lime content on it); on dark surfaces the default
-/// accent is lime (with ink content on it). A saved accent or Material You
-/// still replaces either through `AppPalette.withAccent`.
+/// [ink] and [lime] are the symbol's. Every part of the app has a light of its
+/// own: [training], [food], [water], [walking], [music] and [progress]. The
+/// accent is [food] on black, and [leaf] on white, where [food] cannot be read.
+/// A saved accent or Material You still replaces it through
+/// `AppPalette.withAccent`.
 class PhysiqueOSColors {
   PhysiqueOSColors._();
 
@@ -18,44 +18,46 @@ class PhysiqueOSColors {
   static const offWhite = Color(0xFFF5F6F4);
   static const lime = Color(0xFFC6FF00);
   static const coolSlate = Color(0xFF6E7781);
+
+  static const training = Color(0xFFFF7A21);
+  static const food = Color(0xFFB8F03A);
+  static const leaf = Color(0xFF3F7300);
+  static const water = Color(0xFF2F9BFF);
+  static const walking = Color(0xFFFFC81E);
+  static const music = Color(0xFF9A6BFF);
+  static const progress = Color(0xFFFF4F6E);
 }
 
 /// The default light palette (seam S9, installed as `AppPalette.light`).
-///
-/// Only the neutrals, the accent and the muted text differ from upstream; the
-/// macro colours stay fixed so the dashboard always reads the same.
 const physiqueOSLightPalette = AppPalette(
   brightness: Brightness.light,
-  canvas: PhysiqueOSColors.offWhite,
+  canvas: Color(0xFFF2F2F7),
   surface: Color(0xFFFFFFFF),
-  surfaceMuted: Color(0xFFECEEEB),
-  border: Color(0xFFDDE1DD),
-  shadow: Color(0x140E1012),
-  accent: PhysiqueOSColors.ink,
-  onAccent: PhysiqueOSColors.lime,
-  carbsColor: Color(0xFFB87410),
-  fatColor: Color(0xFFD05536),
-  proteinColor: Color(0xFF1F8E80),
-  textStrong: PhysiqueOSColors.ink,
-  // Cool slate (#6E7781) is 4.2:1 on the canvas; this is the same hue
-  // darkened to 5.6:1 so secondary text passes WCAG AA.
-  textMuted: Color(0xFF5A636B),
+  surfaceMuted: Color(0xFFE7E8ED),
+  border: Color(0xFFE7E8ED),
+  shadow: Color(0x0D1A2030),
+  accent: PhysiqueOSColors.leaf,
+  onAccent: Color(0xFFFFFFFF),
+  carbsColor: Color(0xFFAE6D0C),
+  fatColor: Color(0xFFCB4F31),
+  proteinColor: Color(0xFF1C8477),
+  textStrong: Color(0xFF0D0F12),
+  textMuted: Color(0xFF5B606A),
 );
 
 /// The default dark palette (seam S9, installed as `AppPalette.dark`).
 const physiqueOSDarkPalette = AppPalette(
   brightness: Brightness.dark,
-  canvas: PhysiqueOSColors.ink,
-  surface: PhysiqueOSColors.slate,
-  surfaceMuted: Color(0xFF252A2F),
-  border: Color(0xFF2E343A),
+  canvas: Color(0xFF08090B),
+  surface: Color(0xFF17181C),
+  surfaceMuted: Color(0xFF26282E),
+  border: Color(0xFF212328),
   shadow: Color(0x33000000),
-  accent: PhysiqueOSColors.lime,
-  onAccent: PhysiqueOSColors.ink,
-  carbsColor: Color(0xFFF2B45A),
-  fatColor: Color(0xFFFF937B),
-  proteinColor: Color(0xFF49C9B8),
-  textStrong: PhysiqueOSColors.offWhite,
-  // Cool slate lightened to 4.8:1 on the muted fill, 6.3:1 on the canvas.
-  textMuted: Color(0xFF8B95A0),
+  accent: PhysiqueOSColors.food,
+  onAccent: Color(0xFF101600),
+  carbsColor: Color(0xFFF0A72B),
+  fatColor: Color(0xFFFF7C62),
+  proteinColor: Color(0xFF37C99A),
+  textStrong: Color(0xFFF6F7F9),
+  textMuted: Color(0xFFA1A5AE),
 );

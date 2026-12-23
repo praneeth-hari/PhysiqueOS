@@ -150,6 +150,10 @@ flutter {
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 
+    // PhysiqueOS seam: S15 — plays the phone's songs (Apache-2.0).
+    implementation 'androidx.media3:media3-exoplayer:1.11.2'
+    implementation 'androidx.media3:media3-session:1.11.2'
+
     // Read finished workouts without the health plugin's distance and steps
     // reads — see HealthConnectWorkoutReader. Pinned to the version the
     // plugin itself depends on so both resolve to one client rather than

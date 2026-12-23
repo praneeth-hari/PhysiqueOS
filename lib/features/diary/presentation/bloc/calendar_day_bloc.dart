@@ -38,6 +38,9 @@ class CalendarDayBloc extends Bloc<CalendarDayEvent, CalendarDayState> {
 
   DateTime? _currentDay;
 
+  // PhysiqueOS seam: S16
+  DateTime? get shownDay => _currentDay;
+
   CalendarDayBloc(
     this._getUserActivityUsecase,
     this._getIntakeUsecase,

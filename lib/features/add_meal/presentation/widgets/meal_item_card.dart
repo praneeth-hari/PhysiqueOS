@@ -18,6 +18,7 @@ import 'package:opennutritracker/features/add_meal/util/food_emoji_resolver.dart
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/core/utils/extensions.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/features/diet/presentation/diet_widgets.dart';
 
 class MealItemCard extends StatelessWidget {
@@ -77,7 +78,7 @@ class MealItemCard extends StatelessWidget {
                     TextSpan(
                       text: mealEntity.name ?? "?",
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: physiqueBold, // PhysiqueOS seam: S18
                         color: palette.textStrong,
                       ),
                       children: [

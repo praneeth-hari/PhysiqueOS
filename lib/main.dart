@@ -56,6 +56,7 @@ import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/config/crash_reporting_config.dart';
 import 'package:opennutritracker/physiqueos/core/sound/physique_binding.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -373,6 +374,8 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
     return MaterialApp(
       onGenerateTitle: (context) => S.of(context).appTitle,
       debugShowCheckedModeBanner: false,
+      // PhysiqueOS seam: S9
+      scrollBehavior: const PhysiqueScrollBehavior(),
       theme: buildAppTheme(lightPalette),
       darkTheme: buildAppTheme(darkPalette),
       themeMode: Provider.of<ThemeModeProvider>(context).themeMode,
@@ -385,8 +388,10 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
       ],
       supportedLocales: _appLocales,
       // Above the Navigator, so dialogs and sheets are covered too.
-      builder: (context, child) =>
-          KeyboardDismisser(child: child ?? const SizedBox.shrink()),
+      // PhysiqueOS seam: S9
+      builder: (context, child) => PhysiquePageGround(
+        child: KeyboardDismisser(child: child ?? const SizedBox.shrink()),
+      ),
       initialRoute: NavigationOptions.splashRoute,
       routes: {
         NavigationOptions.splashRoute: (context) =>

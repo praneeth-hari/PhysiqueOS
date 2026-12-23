@@ -109,9 +109,8 @@ class SplashCredit extends StatelessWidget {
         child: Text(
           physiqueStringsOf(context).creditDeveloper(appDeveloper),
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          // On the opening screen's black, on every phone.
+          style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white60),
         ),
       ),
     );

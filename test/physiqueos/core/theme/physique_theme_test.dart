@@ -1,12 +1,17 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/styles/accent_colors.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/app_theme.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 
 double _contrast(Color a, Color b) {
@@ -92,32 +97,27 @@ void main() {
       expect(PhysiqueOSColors.offWhite, const Color(0xFFF5F6F4));
       expect(PhysiqueOSColors.lime, const Color(0xFFC6FF00));
       expect(PhysiqueOSColors.coolSlate, const Color(0xFF6E7781));
+      expect(PhysiqueOSColors.training, const Color(0xFFFF7A21));
+      expect(PhysiqueOSColors.food, const Color(0xFFB8F03A));
+      expect(PhysiqueOSColors.leaf, const Color(0xFF3F7300));
+      expect(PhysiqueOSColors.water, const Color(0xFF2F9BFF));
+      expect(PhysiqueOSColors.walking, const Color(0xFFFFC81E));
+      expect(PhysiqueOSColors.music, const Color(0xFF9A6BFF));
+      expect(PhysiqueOSColors.progress, const Color(0xFFFF4F6E));
     });
 
-    test('light: off-white canvas, ink text, ink accent with lime on it', () {
+    test('light: a grey canvas and the green that reads on white', () {
       const p = physiqueOSLightPalette;
       expect(p.brightness, Brightness.light);
-      expect(p.canvas, PhysiqueOSColors.offWhite);
-      expect(p.textStrong, PhysiqueOSColors.ink);
-      expect(p.accent, PhysiqueOSColors.ink);
-      expect(p.onAccent, PhysiqueOSColors.lime);
+      expect(p.canvas, const Color(0xFFF2F2F7));
+      expect(p.accent, PhysiqueOSColors.leaf);
     });
 
-    test('dark: ink canvas, slate surface, lime accent with ink on it', () {
+    test('dark: a black canvas and the green of food', () {
       const p = physiqueOSDarkPalette;
       expect(p.brightness, Brightness.dark);
-      expect(p.canvas, PhysiqueOSColors.ink);
-      expect(p.surface, PhysiqueOSColors.slate);
-      expect(p.accent, PhysiqueOSColors.lime);
-      expect(p.onAccent, PhysiqueOSColors.ink);
-    });
-
-    test('lime is never the accent on the light canvas (1.1:1)', () {
-      expect(
-        _contrast(PhysiqueOSColors.lime, PhysiqueOSColors.offWhite),
-        lessThan(1.2),
-      );
-      expect(AppPalette.light.accent, isNot(PhysiqueOSColors.lime));
+      expect(p.canvas, const Color(0xFF08090B));
+      expect(p.accent, PhysiqueOSColors.food);
     });
   });
 
@@ -149,18 +149,18 @@ void main() {
       final dark = buildAppTheme(AppPalette.dark.withAccent(picked));
       expect(light.colorScheme.primary, picked);
       expect(dark.colorScheme.primary, picked);
-      expect(light.scaffoldBackgroundColor, PhysiqueOSColors.offWhite);
-      expect(dark.scaffoldBackgroundColor, PhysiqueOSColors.ink);
+      expect(light.scaffoldBackgroundColor, AppPalette.light.canvas);
+      expect(dark.scaffoldBackgroundColor, AppPalette.dark.canvas);
     });
 
     test('with no override the theme uses the brand accent', () {
       expect(
         buildAppTheme(AppPalette.light).colorScheme.primary,
-        PhysiqueOSColors.ink,
+        PhysiqueOSColors.leaf,
       );
       expect(
         buildAppTheme(AppPalette.dark).colorScheme.primary,
-        PhysiqueOSColors.lime,
+        PhysiqueOSColors.food,
       );
     });
 
@@ -177,5 +177,132 @@ void main() {
         }
       }
     });
+  });
+
+  test('switches show their state and thumb on any card', () {
+    for (final palette in [AppPalette.light, AppPalette.dark]) {
+      final track = buildAppTheme(palette).switchTheme.trackColor!;
+      for (final states in [
+        {WidgetState.selected},
+        <WidgetState>{},
+      ]) {
+        final color = track.resolve(states)!;
+        _expectAtLeast('thumb', Colors.white, color, _aaGraphic);
+        _expectAtLeast('track', color, palette.surface, _aaGraphic);
+      }
+    }
+  });
+
+  test('the theme moves like an iPhone, and still knows the phone', () {
+    final theme = buildAppTheme(AppPalette.light);
+    expect(
+      theme.pageTransitionsTheme.builders[TargetPlatform.android],
+      isA<CupertinoPageTransitionsBuilder>(),
+    );
+    expect(theme.platform, defaultTargetPlatform);
+  });
+
+  test('text is Inter in calm weights, with Nunito for its gaps', () {
+    final texts = buildAppTheme(AppPalette.light).textTheme;
+    for (final style in [
+      texts.displayLarge,
+      texts.headlineLarge,
+      texts.titleLarge,
+      texts.bodyMedium,
+      texts.labelSmall,
+    ]) {
+      expect(style!.fontFamily, 'Inter');
+      expect(style.fontFamilyFallback, contains('Nunito'));
+      expect(style.fontWeight!.value, lessThanOrEqualTo(500));
+    }
+  });
+
+  testWidgets('bold text is as calm as the rest', (tester) async {
+    final font = File('assets/physiqueos/fonts/Inter.ttf').readAsBytesSync();
+    await tester.runAsync(
+      (FontLoader(
+        'Inter',
+      )..addFont(Future.value(ByteData.sublistView(font)))).load,
+    );
+    double width(FontWeight weight) => (TextPainter(
+      text: TextSpan(
+        text: 'Hamstrings 1,652 kcal',
+        style: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 100,
+          fontWeight: weight,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout()).width;
+    expect(width(FontWeight.w400), lessThan(width(FontWeight.w500)));
+    for (final bold in [FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
+      expect(width(bold), closeTo(width(FontWeight.w500), 1));
+    }
+  });
+
+  for (final palette in [AppPalette.light, AppPalette.dark]) {
+    testWidgets('a chosen chip stands out, ${palette.brightness}', (
+      tester,
+    ) async {
+      final theme = buildAppTheme(palette);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Column(
+              children: [
+                for (final (name, isChosen) in [('Mon', true), ('Sun', false)])
+                  FilterChip(
+                    label: Text(name),
+                    selected: isChosen,
+                    showCheckmark: false,
+                    onSelected: (_) {},
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      Color ground(String name) => tester
+          .widgetList<Ink>(
+            find.descendant(
+              of: find.widgetWithText(FilterChip, name),
+              matching: find.byType(Ink),
+            ),
+          )
+          .map((ink) => (ink.decoration! as ShapeDecoration).color!)
+          .first;
+      Color label(String name) =>
+          DefaultTextStyle.of(tester.element(find.text(name))).style.color!;
+      expect(_contrast(ground('Mon'), ground('Sun')), greaterThan(4.5));
+      expect(_contrast(label('Mon'), ground('Mon')), greaterThan(4.5));
+      expect(_contrast(label('Sun'), ground('Sun')), greaterThan(4.5));
+    });
+  }
+
+  testWidgets('the page colour is behind pages that leave the bars out', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(AppPalette.light),
+        builder: (_, child) => PhysiquePageGround(child: child!),
+        home: const SafeArea(child: Scaffold()),
+      ),
+    );
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find
+                .descendant(
+                  of: find.byType(PhysiquePageGround),
+                  matching: find.byType(ColoredBox),
+                )
+                .first,
+          )
+          .color,
+      AppPalette.light.canvas,
+    );
   });
 }

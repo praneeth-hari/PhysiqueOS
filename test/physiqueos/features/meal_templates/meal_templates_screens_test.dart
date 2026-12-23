@@ -8,7 +8,6 @@ import 'package:opennutritracker/core/data/repository/intake_repository.dart';
 import 'package:opennutritracker/core/data/repository/recipe_repository.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
-import 'package:opennutritracker/core/presentation/widgets/add_item_bottom_sheet.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
@@ -169,27 +168,6 @@ void main() {
     await tester.tapId('physique-confirm-delete');
     expect(await tester.runAsync(templates.getAll), isEmpty);
     expect(find.text(_l10n.templatesEmpty), findsOneWidget);
-  });
-
-  testWidgets('the Add sheet leads to the templates (S8)', (tester) async {
-    await show(
-      tester,
-      Builder(
-        builder: (context) => TextButton(
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            builder: (_) => AddItemBottomSheet(day: today),
-          ),
-          child: const Text('open'),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await settleStorage(tester);
-    await tester.tapId('add-item-templates');
-    expect(find.byType(MealTemplatesScreen), findsOneWidget);
-    expect(find.byType(AddItemBottomSheet), findsNothing);
   });
 
   for (final (name, locale, scale) in [

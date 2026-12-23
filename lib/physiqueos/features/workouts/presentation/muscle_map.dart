@@ -15,13 +15,13 @@ extension MuscleStatusColor on MuscleStatus {
           MuscleStatus.recentlyTrained => const Color(0xFFFF8A73),
           MuscleStatus.trainAgainSoon => const Color(0xFFF5B14C),
           MuscleStatus.potentiallyRecovered => const Color(0xFF45C4B8),
-          MuscleStatus.insufficientData => const Color(0xFF3A4147),
+          MuscleStatus.insufficientData => const Color(0xFF3D4A60),
         }
       : switch (this) {
           MuscleStatus.recentlyTrained => const Color(0xFFD4502F),
           MuscleStatus.trainAgainSoon => const Color(0xFFD08A14),
           MuscleStatus.potentiallyRecovered => const Color(0xFF1E8E82),
-          MuscleStatus.insufficientData => const Color(0xFFD5DAD5),
+          MuscleStatus.insufficientData => const Color(0xFFD2D9E3),
         };
 }
 
@@ -69,65 +69,103 @@ class MuscleMap extends StatelessWidget {
     );
   }
 
-  Widget _figure(BuildContext context, BodyFigure figure) => AspectRatio(
-    aspectRatio: BodyFigure.size.aspectRatio,
-    child: LayoutBuilder(
-      builder: (context, space) => GestureDetector(
-        // The list below the map is the way in for a screen reader.
-        excludeFromSemantics: true,
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (tap) {
-          final scale = BodyFigure.size.width / space.maxWidth;
-          final muscle = figure.at(tap.localPosition * scale);
-          if (muscle != null) onTap(muscle);
-        },
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: _BodyPainter(figure, {
-            for (final muscle in figure.muscles.keys)
-              muscle: (statuses[muscle] ?? MuscleStatus.insufficientData).color(
-                context,
-              ),
-          }, isDark: Theme.of(context).brightness == Brightness.dark),
+  Widget _figure(BuildContext context, BodyFigure figure) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AspectRatio(
+      aspectRatio: BodyFigure.size.aspectRatio,
+      child: LayoutBuilder(
+        builder: (context, space) => GestureDetector(
+          // The list below the map is the way in for a screen reader.
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (tap) {
+            final scale = BodyFigure.size.width / space.maxWidth;
+            final muscle = figure.at(tap.localPosition * scale);
+            if (muscle != null) onTap(muscle);
+          },
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: BodyPainter(
+              figure,
+              {
+                for (final muscle in figure.muscles.keys)
+                  muscle: (statuses[muscle] ?? MuscleStatus.insufficientData)
+                      .color(context),
+              },
+              rest: isDark ? const Color(0xFF2A3548) : const Color(0xFFE6EBF1),
+              skin: isDark ? const Color(0xFF172031) : const Color(0xFFFFFFFF),
+              line: isDark ? const Color(0xFF52617A) : const Color(0xFFB4C0D0),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-class _BodyPainter extends CustomPainter {
+/// Draws a body with its muscles in [colors].
+class BodyPainter extends CustomPainter {
   final BodyFigure figure;
   final Map<Muscle, Color> colors;
-  final bool isDark;
 
-  const _BodyPainter(this.figure, this.colors, {required this.isDark});
+  /// Of the muscles [colors] does not name, and of the other parts.
+  final Color rest;
+  final Color skin;
+  final Color line;
+
+  /// Whether the muscles of [colors] shine.
+  final bool glows;
+
+  const BodyPainter(
+    this.figure,
+    this.colors, {
+    required this.rest,
+    required this.skin,
+    required this.line,
+    this.glows = false,
+  });
+
+  /// Muscles that shine on a dark card.
+  const BodyPainter.glowing(this.figure, this.colors)
+    : rest = const Color(0xFF453A33),
+      skin = const Color(0xFF1F1713),
+      line = const Color(0xFF7D6F66),
+      glows = true;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / BodyFigure.size.width);
-    final skin = Paint()
-      ..color = isDark ? const Color(0xFF1B1F23) : const Color(0xFFFFFFFF);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = isDark ? const Color(0xFF4A5259) : const Color(0xFFC0C6C0);
     for (final part in [figure.outline, BodyFigure.head]) {
       canvas
-        ..drawPath(part, skin)
-        ..drawPath(part, line);
+        ..drawPath(part, Paint()..color = skin)
+        ..drawPath(
+          part,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2
+            ..color = line,
+        );
     }
-    canvas.drawPath(
-      figure.details,
-      Paint()
-        ..color = isDark ? const Color(0xFF262B30) : const Color(0xFFECEFEC),
-    );
+    canvas.drawPath(figure.details, Paint()..color = rest);
+    if (glows) {
+      for (final MapEntry(:key, :value) in colors.entries) {
+        final muscle = figure.muscles[key];
+        if (muscle == null) continue;
+        canvas.drawPath(
+          muscle,
+          Paint()
+            ..color = value.withValues(alpha: 0.55)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+        );
+      }
+    }
     for (final MapEntry(:key, :value) in figure.muscles.entries) {
-      canvas.drawPath(value, Paint()..color = colors[key]!);
+      canvas.drawPath(value, Paint()..color = colors[key] ?? rest);
     }
   }
 
   @override
-  bool shouldRepaint(_BodyPainter old) => true;
+  bool shouldRepaint(BodyPainter old) => true;
 }
 
 /// A status in its color and in words.

@@ -8,8 +8,15 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/inset_group.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/photos_screen.dart';
+import 'package:opennutritracker/physiqueos/features/plan_import/presentation/plan_import_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/training_week.dart';
@@ -32,6 +39,7 @@ typedef _Gym = ({
   List<Routine> routines,
   List<WorkoutSession> sessions,
   TrainingWeek? week,
+  TrainedMuscles? Function(Exercise) musclesOf,
 });
 
 /// The Gym tab: start a workout, the routines, and what was done.
@@ -56,6 +64,7 @@ class _GymPageState extends State<GymPage> {
       routines: await workouts.getRoutines(),
       sessions: await workouts.getSessions(),
       week: await loadTrainingWeek(),
+      musclesOf: await loadKnownMuscles(),
     );
   }
 
@@ -80,7 +89,12 @@ class _GymPageState extends State<GymPage> {
       final splits = [
         _header(context, l10n.gymSplits),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: Dimens.spacing16),
+          padding: EdgeInsets.fromLTRB(
+            Dimens.spacing16,
+            Dimens.spacing8,
+            Dimens.spacing16,
+            0,
+          ),
           child: WorkoutSplits(),
         ),
         _header(context, l10n.weekTitle),
@@ -93,13 +107,13 @@ class _GymPageState extends State<GymPage> {
           ),
           child: WeekCard(
             week: gym.week,
+            musclesOf: gym.musclesOf,
             onStart: running == null ? _start : null,
           ),
         ),
       ];
       return ListView(
-        // Room for the docked Add button.
-        padding: const EdgeInsets.only(bottom: 88),
+        padding: const EdgeInsets.only(bottom: Dimens.spacing32),
         children: [
           // A running workout comes first; else the splits do.
           if (running == null) ...splits,
@@ -108,7 +122,7 @@ class _GymPageState extends State<GymPage> {
             child: running == null
                 ? Semantics(
                     identifier: 'gym-start-empty',
-                    child: FilledButton.icon(
+                    child: OutlinedButton.icon(
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Text(l10n.gymStartEmpty),
                       onPressed: () => _start(null),
@@ -125,6 +139,10 @@ class _GymPageState extends State<GymPage> {
                       Semantics(
                         identifier: 'gym-resume',
                         child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: PhysiqueOSColors.training,
+                            foregroundColor: const Color(0xFF1B0C02),
+                          ),
                           icon: const Icon(Icons.play_arrow_rounded),
                           label: Text(l10n.gymResume),
                           onPressed: () => WorkoutScreen.open(context, running),
@@ -134,109 +152,122 @@ class _GymPageState extends State<GymPage> {
                   ),
           ),
           if (running != null) ...splits,
-          _header(context, l10n.gymRoutines),
-          if (gym.routines.isEmpty) _hint(l10n.gymRoutineHelp),
-          for (final (index, routine) in gym.routines.indexed)
-            Semantics(
-              identifier: 'gym-routine-${index + 1}',
-              child: ListTile(
-                leading: const Icon(Icons.list_alt_rounded),
-                title: Text(routine.name),
-                subtitle: Text(
-                  routine.exercises.map((e) => e.exercise.name).join(', '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () => RoutineScreen.open(context, routine),
-                trailing: running != null
-                    ? null
-                    : Semantics(
-                        identifier: 'gym-routine-start-${index + 1}',
-                        child: IconButton(
-                          tooltip: l10n.gymRoutineStart,
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          onPressed: () => _start(routine),
+          InsetGroup(
+            title: l10n.gymRoutines,
+            children: [
+              if (gym.routines.isEmpty) _hint(l10n.gymRoutineHelp),
+              for (final (index, routine) in gym.routines.indexed)
+                InsetTile(
+                  id: 'gym-routine-${index + 1}',
+                  icon: Icons.fitness_center_rounded,
+                  color: PhysiqueOSColors.training,
+                  title: routine.name,
+                  subtitle: routine.exercises
+                      .map((e) => e.exercise.name)
+                      .join(', '),
+                  onTap: () => RoutineScreen.open(context, routine),
+                  trailing: running != null
+                      ? null
+                      : Semantics(
+                          identifier: 'gym-routine-start-${index + 1}',
+                          child: IconButton(
+                            tooltip: l10n.gymRoutineStart,
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            onPressed: () => _start(routine),
+                          ),
                         ),
-                      ),
+                ),
+              InsetTile(
+                id: 'gym-routine-new',
+                icon: Icons.add_rounded,
+                color: const Color(0xFF6E7781),
+                title: l10n.gymRoutineNew,
+                onTap: () => RoutineScreen.open(context, null),
               ),
-            ),
-          Semantics(
-            identifier: 'gym-routine-new',
-            child: ListTile(
-              leading: const Icon(Icons.add_rounded),
-              title: Text(l10n.gymRoutineNew),
-              onTap: () => RoutineScreen.open(context, null),
-            ),
+            ],
           ),
-          Semantics(
-            identifier: 'gym-plan-home',
-            child: ListTile(
-              leading: const Icon(Icons.home_rounded),
-              title: Text(l10n.gymPlanNoEquipment),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => PlanScreen.open(context, WorkoutPlan.noEquipment),
-            ),
+          InsetGroup(
+            title: l10n.gymTools,
+            children: [
+              if (MusicPlayer.instance case final player?)
+                InsetTile(
+                  id: 'gym-music',
+                  icon: Icons.music_note_rounded,
+                  color: PhysiqueOSColors.music,
+                  title: l10n.music,
+                  subtitle: l10n.musicHelp,
+                  onTap: () => MusicScreen.open(context, player),
+                ),
+              InsetTile(
+                id: 'gym-import-plan',
+                icon: Icons.picture_as_pdf_rounded,
+                color: const Color(0xFFE5484D),
+                title: l10n.planImport,
+                subtitle: l10n.planImportHelp,
+                onTap: () => PlanImportScreen.open(context),
+              ),
+              InsetTile(
+                id: 'gym-plan-home',
+                icon: Icons.home_rounded,
+                color: const Color(0xFF5A9E0C),
+                title: l10n.gymPlanNoEquipment,
+                onTap: () => PlanScreen.open(context, WorkoutPlan.noEquipment),
+              ),
+              InsetTile(
+                id: 'gym-exercises',
+                icon: Icons.menu_book_rounded,
+                color: const Color(0xFF1F7AE0),
+                title: l10n.gymExercises,
+                subtitle: l10n.gymExercisesHelp,
+                onTap: () => ExercisePicker.openToBrowse(context),
+              ),
+              InsetTile(
+                id: 'gym-muscles',
+                icon: Icons.accessibility_new_rounded,
+                color: const Color(0xFFFF4F6E),
+                title: l10n.muscles,
+                subtitle: l10n.musclesHelp,
+                onTap: () => MuscleMapScreen.open(context),
+              ),
+              InsetTile(
+                id: 'gym-records',
+                icon: Icons.emoji_events_rounded,
+                color: const Color(0xFFFFC81E),
+                title: l10n.records,
+                subtitle: l10n.recordsHelp,
+                onTap: () => RecordsScreen.open(context),
+              ),
+              InsetTile(
+                id: 'gym-photos',
+                icon: Icons.photo_library_rounded,
+                color: const Color(0xFF14A3A8),
+                title: l10n.photos,
+                subtitle: l10n.photosHelp,
+                onTap: () => PhotosScreen.open(context),
+              ),
+            ],
           ),
-          Semantics(
-            identifier: 'gym-exercises',
-            child: ListTile(
-              leading: const Icon(Icons.menu_book_rounded),
-              title: Text(l10n.gymExercises),
-              subtitle: Text(l10n.gymExercisesHelp),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => ExercisePicker.openToBrowse(context),
-            ),
-          ),
-          Semantics(
-            identifier: 'gym-muscles',
-            child: ListTile(
-              leading: const Icon(Icons.accessibility_new_rounded),
-              title: Text(l10n.muscles),
-              subtitle: Text(l10n.musclesHelp),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => MuscleMapScreen.open(context),
-            ),
-          ),
-          Semantics(
-            identifier: 'gym-records',
-            child: ListTile(
-              leading: const Icon(Icons.emoji_events_rounded),
-              title: Text(l10n.records),
-              subtitle: Text(l10n.recordsHelp),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => RecordsScreen.open(context),
-            ),
-          ),
-          Semantics(
-            identifier: 'gym-photos',
-            child: ListTile(
-              leading: const Icon(Icons.photo_library_rounded),
-              title: Text(l10n.photos),
-              subtitle: Text(l10n.photosHelp),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => PhotosScreen.open(context),
-            ),
-          ),
-          _header(context, l10n.gymHistory),
-          if (finished.isEmpty) _hint(l10n.gymHistoryEmpty),
-          for (final (index, session) in finished.indexed)
-            Semantics(
-              identifier: 'gym-session-${index + 1}',
-              child: ListTile(
-                leading: const Icon(Icons.fitness_center_rounded),
-                title: Text(session.name),
-                subtitle: Text(
-                  [
+          InsetGroup(
+            title: l10n.gymHistory,
+            children: [
+              if (finished.isEmpty) _hint(l10n.gymHistoryEmpty),
+              for (final (index, session) in finished.indexed)
+                InsetTile(
+                  id: 'gym-session-${index + 1}',
+                  icon: Icons.check_rounded,
+                  color: PhysiqueOSColors.training,
+                  title: session.name,
+                  subtitle: [
                     DateFormat.MMMEd(_locale(context)).format(session.start),
                     l10n.gymMinutes(session.minutes.round()),
                     l10n.gymSets(session.countingSets),
                     if (session.volume > 0)
                       gym.unit.formatTotal(context, session.volume),
-                  ].join(' · '),
+                  ].join(', '),
+                  onTap: () => SessionScreen.open(context, session.id),
                 ),
-                onTap: () => SessionScreen.open(context, session.id),
-              ),
-            ),
+            ],
+          ),
         ],
       );
     },
@@ -259,10 +290,7 @@ class _GymPageState extends State<GymPage> {
   );
 
   static Widget _hint(String text) => Padding(
-    padding: const EdgeInsets.symmetric(
-      horizontal: Dimens.spacing16,
-      vertical: Dimens.spacing8,
-    ),
+    padding: const EdgeInsets.all(Dimens.spacing16),
     child: Text(text),
   );
 }
