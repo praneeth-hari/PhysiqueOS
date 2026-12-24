@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/sp/sp_const.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/sp/sp_food_dto.dart';
@@ -126,6 +127,13 @@ class OfflineCatalogFoodDataSource implements SpFoodDataSource {
           loadCatalog ?? (() => rootBundle.loadString(offlineCatalogAsset));
 
   Future<OfflineCatalog> get catalog => _catalog ??= _load();
+
+  /// The catalog, also where another food source is searched.
+  static Future<OfflineCatalog> bundled() =>
+      switch (locator<SpFoodDataSource>()) {
+        final OfflineCatalogFoodDataSource source => source.catalog,
+        _ => OfflineCatalogFoodDataSource().catalog,
+      };
 
   Future<OfflineCatalog> _load() async {
     try {

@@ -48,6 +48,10 @@
          Android now uses; iOS still reads body fat from HealthKit. -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
+    <!-- PhysiqueOS seam: B3a — the day's steps for the Steps card, asked for
+         only when the user taps "Read from Health Connect". Google Play has to
+         approve it before a release there. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS"/>
 
     <!-- Provide required visibility configuration for API level 30 and above -->
     <queries>
@@ -63,6 +67,8 @@
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- PhysiqueOS seam: S15 — the player the Gym shows and controls. -->
+        <package android:name="com.google.android.apps.youtube.music" />
         <!-- Check whether Health Connect is installed or not -->
         <package android:name="com.google.android.apps.healthdata" />
         <intent>
@@ -106,6 +112,19 @@
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
+        <!-- PhysiqueOS seam: S15 — a link shared from YouTube, for the Gym. -->
+        <activity
+            android:name=".PhysiqueShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
         <!-- Android 14 and above route the same rationale request here. -->
         <activity-alias
             android:name="ViewPermissionUsageActivity"
@@ -125,6 +144,20 @@
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService"/>
             </intent-filter>
+        </service>
+        <!-- PhysiqueOS seam: S15 — what Android asks for before it shows the
+             YouTube Music player. Android is told to send it no
+             notifications. -->
+        <service
+            android:name=".PhysiqueMediaAccess"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations|alerting|silent|ongoing"/>
         </service>
         <!-- #312: Notification scheduling receivers -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>

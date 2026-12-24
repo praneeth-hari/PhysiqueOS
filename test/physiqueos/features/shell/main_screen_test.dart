@@ -31,6 +31,7 @@ import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../../helpers/test_l10n.dart';
 import '../../memory_store.dart';
@@ -113,14 +114,14 @@ final List<_Tab> _tabs = [
   (
     id: 'nav-diary',
     page: DiaryPage,
-    label: l10nEn.diaryLabel,
+    label: physiqueStringsFor(const Locale('en')).mealsTab,
     icon: Icons.book_outlined,
     selectedIcon: Icons.book_rounded,
   ),
   (
     id: 'nav-trends',
     page: TrendsPage,
-    label: l10nEn.trendsLabel,
+    label: physiqueStringsFor(const Locale('en')).progress,
     icon: Icons.insights_outlined,
     selectedIcon: Icons.insights_rounded,
   ),

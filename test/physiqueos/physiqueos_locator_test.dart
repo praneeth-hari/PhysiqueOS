@@ -35,6 +35,7 @@ import 'package:opennutritracker/physiqueos/features/targets/data/targets_backup
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_add_tracked_day_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/usecase/physique_get_macro_goal_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/meal_photo_repository.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/photo_repository.dart';
 import 'package:opennutritracker/physiqueos/physiqueos_locator.dart';
 
@@ -153,6 +154,9 @@ void main() {
       'physiqueos/steps.json',
       'physiqueos/meal_ideas.json',
       PhotoBackupContributor,
+      MealPhotoBackupContributor,
+      'physiqueos/reminders.json',
+      'physiqueos/youtube.json',
     ]);
     // Both deletion usecases are replaced; resolving them would need the
     // whole upstream graph, so check the registration was swapped instead.

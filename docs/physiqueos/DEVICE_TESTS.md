@@ -49,10 +49,17 @@ Write the phone, the Android version and pass or fail next to each test.
 | 40 | While it plays: swipe the app away, then open it | the music goes on, and Music shows the right song | wrong or no song |
 | 41 | Diary, after importing a plan: log the next meal, then scroll | it gets a check, the numbers rise and the page stays where it is | it jumps to the top or logs twice |
 | 42 | Diary, on yesterday: the scan button | the scanned food is logged on yesterday | it lands on today |
-| 43 | Finish a workout, then open Trends | today's square is lit and Workouts went up by one | the old numbers until a restart |
+| 43 | Finish a workout, then open Progress | today's square is lit and Workouts went up by one | the old numbers until a restart |
 | 44 | Open You, turn "Music while training" off and start a workout, then turn "Always dark" on and off | the player is gone from the workout; the whole app turns dark at once, then follows the phone again | the player still there, or a setting forgotten after a restart |
 | 45 | Tap +, add 250 ml of water, then tap + again and "Undo last"; tap + and "Search food"; tap + and "Scan" | the water on Today goes up and down again; the keyboard is up at once; the camera opens | the sheet stays open after adding, or the amount does not change |
-| 46 | Close the app fully and open it, once with the phone in light and once in dark mode | black with the "P", then the photo with "Hi NAME, ready to train?" | a white flash, a jump of the "P", or the words over the photo |
+| 46 | Close the app fully and open it, once with the phone in light and once in dark mode | black with the "P", then a squat, a bench press and a pull-up slide in and out, then the photo with "Hi NAME, ready to train?"; a tap skips it | a white flash, a jump of the "P", a band that stutters or stays without its photo, or the words over the photo |
+| 47 | Gym → the YouTube Music card: Install on a phone without the app, then Allow, turn PhysiqueOS on (if greyed out: app info → ⋮ → Allow restricted settings), play a song in YouTube Music, come back | the card shows the song; previous, pause and next work, also on the workout's player | no song, or a button does nothing |
+| 48 | Steps → "Read from Health Connect", allow; walk, come back | the day's steps show, close to the phone's own health app | nothing, or far off |
+| 49 | Diary → Edit on a meal → Add a picture (camera, then gallery); close and open the app | the picture shows on that meal and under Meal pictures; deleting it removes both | the app restarts from the camera without it, or it is gone |
+| 50 | Today → Add a reminder a few minutes ahead, allow notifications, close the app | a notification around that time, again the next day; a tick on Today is gone the next day | no notification, or a tick that stays |
+| 51 | Gym with a plan; then a running workout: tick a set, try 60/90/120 s and Skip | no splits above the week, "Change plan" shows them; the countdown ends with a sound and a vibration | splits shown, or a silent end with app sounds on |
+| 52 | Gym → YouTube: search, open a video, "Add to my list", go back, tap it. Then start a workout and tap the YouTube button at the top | it plays in both places; pause and next work; it stops when the app is left; back from the player leaves the page | a black box, error 153, or sound after leaving |
+| 53 | In the YouTube app: Share → PhysiqueOS, with the app closed and then open in the background | "Added: …", the video is in Gym → YouTube, and there is one PhysiqueOS in the recent apps | two of them, or nothing is added |
 | 23 | The steps list in [STEPS.md](STEPS.md#to-check-on-a-phone) | as written there | negative or doubled steps |
 
 ## System

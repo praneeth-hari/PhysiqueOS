@@ -111,6 +111,41 @@ void main() {
     expect(running.routineId, PlanDay.upperB.routineId);
   });
 
+  testWidgets('of the routines only that of the chosen day is listed', (
+    tester,
+  ) async {
+    // Lower A on Tuesday, upper B on Thursday; today, Wednesday, is free.
+    await show(tester, const Scaffold(body: GymPage()));
+    Iterable<String> listed() => [
+      for (var i = 1; i <= 4; i++)
+        if (find.bySemanticsIdentifier('gym-routine-$i').evaluate().isNotEmpty)
+          'gym-routine-$i',
+    ];
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(listed(), isEmpty);
+    expect(find.bySemanticsIdentifier('gym-routine-new'), findsNothing);
+
+    Finder tile(String name) => find.widgetWithText(ListTile, name);
+    for (final (day, name) in [
+      (2, WorkoutPlan.upperLower.workouts[1].name),
+      (4, WorkoutPlan.upperLower.workouts[2].name),
+    ]) {
+      await tester.tapId('week-day-$day');
+      expect(listed(), hasLength(1));
+      expect(tile(name), findsOneWidget);
+    }
+
+    await tester.tapId('gym-routines-all');
+    expect(listed(), hasLength(4));
+    expect(find.bySemanticsIdentifier('gym-routine-new'), findsOneWidget);
+
+    // Another day hides the rest again.
+    await tester.tapId('week-day-2');
+    expect(listed(), hasLength(1));
+    semantics.dispose();
+  });
+
   testWidgets('own routines are planned in the order they are tapped', (
     tester,
   ) async {

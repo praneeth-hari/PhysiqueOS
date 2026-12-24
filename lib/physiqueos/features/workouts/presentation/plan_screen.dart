@@ -16,6 +16,9 @@ import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/start_workout.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/body_figure.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_map.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// The three workout splits, by experience, at the top of the Gym tab.
@@ -49,14 +52,15 @@ class WorkoutSplits extends StatelessWidget {
   );
 }
 
-/// A split with its picture, which is dark on every page.
+/// A split with a body, which is dark on every page. The lit muscles tell the
+/// three apart: all of the body, the upper days, and the back.
 class _SplitCard extends StatelessWidget {
   final WorkoutPlan plan;
   final bool isTall;
 
   const _SplitCard({required this.plan, required this.isTall});
 
-  static const _ground = Color(0xFF120C09);
+  static const _bodyHeight = 132.0;
 
   @override
   Widget build(BuildContext context) {
@@ -64,79 +68,85 @@ class _SplitCard extends StatelessWidget {
     final texts = Theme.of(
       context,
     ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
+    final align = isTall ? TextAlign.center : TextAlign.start;
     return Semantics(
       identifier: 'gym-split-${plan.name}',
       button: true,
       child: Material(
-        color: _ground,
-        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => PlanScreen.open(context, plan),
-          child: Stack(
-            children: [
-              if (isTall)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  height: 132,
-                  child: ExcludeSemantics(
-                    child: DecoratedBox(
-                      position: DecorationPosition.foreground,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: const Alignment(0, 0.1),
-                          end: Alignment.bottomCenter,
-                          colors: [_ground.withValues(alpha: 0), _ground],
-                        ),
-                      ),
-                      child: _picture(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(
+            color: PhysiqueOSColors.training.withValues(alpha: 0.25),
+          ),
+        ),
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF2A1608), Color(0xFF121011)],
+            ),
+          ),
+          child: InkWell(
+            onTap: () => PlanScreen.open(context, plan),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 2,
+                children: [
+                  if (isTall)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Center(child: _body()),
+                    ),
+                  Text(
+                    plan.label(l10n),
+                    textAlign: align,
+                    style: texts.titleSmall?.copyWith(height: 1.2),
+                  ),
+                  Text(
+                    plan.level(l10n)!,
+                    textAlign: align,
+                    style: texts.bodySmall?.copyWith(
+                      color: const Color(0xFFCFC9C4),
                     ),
                   ),
-                ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(12, isTall ? 112 : 12, 8, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      plan.label(l10n),
-                      style: texts.titleSmall?.copyWith(height: 1.2),
+                  Text(
+                    plan.days(l10n),
+                    textAlign: align,
+                    style: texts.bodySmall?.copyWith(
+                      color: PhysiqueOSColors.training,
                     ),
-                    Text(
-                      plan.level(l10n)!,
-                      style: texts.bodySmall?.copyWith(
-                        color: const Color(0xFFCFC9C4),
-                      ),
-                    ),
-                    Text(
-                      plan.days(l10n),
-                      style: texts.bodySmall?.copyWith(
-                        color: PhysiqueOSColors.training,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _picture() {
-    final (photo, alignment) = switch (plan) {
-      WorkoutPlan.upperLower => ('bench', Alignment.center),
-      WorkoutPlan.pushPullLegs => ('pull-up', Alignment.topCenter),
-      _ => ('squat', const Alignment(0, -0.75)),
-    };
-    return Image.asset(
-      'assets/physiqueos/photos/$photo.webp',
-      fit: BoxFit.cover,
-      alignment: alignment,
+  Widget _body() {
+    final days = plan == WorkoutPlan.upperLower
+        ? const [PlanDay.upperA, PlanDay.upperB]
+        : plan.workouts;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: _bodyHeight,
+        width: _bodyHeight * BodyFigure.size.aspectRatio,
+        child: BodyView(
+          plan == WorkoutPlan.pushPullLegs ? BodyFigure.back : BodyFigure.front,
+          {
+            for (final day in days)
+              for (final (id, _, _) in day.content)
+                for (final muscle in builtInMuscles[id]!.main)
+                  muscle: PhysiqueOSColors.training,
+          },
+        ),
+      ),
     );
   }
 }

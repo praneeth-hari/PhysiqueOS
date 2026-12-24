@@ -224,15 +224,26 @@ void main() {
       expect((await h.on(14)).steps, 100);
     });
 
-    test('turned off, it is not read; turned on again, the time between is '
-        'not counted', () async {
+    test('turned off, it is not read; turned on again, the phone\'s steps '
+        'in between are added', () async {
       await h.service.stopCountingWithPhone();
       h.phone.reads = 0;
       await h.readAt(DateTime(2026, 10, 14, 10), 6000);
       expect(h.phone.reads, 0);
+      expect((await h.on(14)).steps, isNull);
       await h.service.startCountingWithPhone();
+      expect((await h.on(14)).steps, 1000);
       await h.readAt(DateTime(2026, 10, 14, 11), 6050);
-      expect((await h.on(14)).steps, 50);
+      expect((await h.on(14)).steps, 1050);
+    });
+
+    test('off for days, the steps in between are dropped', () async {
+      await h.service.stopCountingWithPhone();
+      await h.readAt(DateTime(2026, 10, 17, 10), 30000);
+      await h.service.startCountingWithPhone();
+      expect((await h.on(17)).steps, isNull);
+      await h.readAt(DateTime(2026, 10, 17, 11), 30050);
+      expect((await h.on(17)).steps, 50);
     });
 
     test('nothing goes to a profile switched to meanwhile', () async {

@@ -1,5 +1,7 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
@@ -229,8 +231,8 @@ void main() {
         figures.expand((figure) => figure.muscles.keys).toSet(),
         Muscle.values.toSet(),
       );
+      final body = Offset.zero & BodyFigure.size;
       for (final figure in figures) {
-        final body = figure.outline.getBounds().inflate(1);
         for (final MapEntry(:key, :value) in figure.muscles.entries) {
           final bounds = value.getBounds();
           expect(body.contains(bounds.topLeft), isTrue, reason: key.name);
@@ -239,14 +241,25 @@ void main() {
       }
     });
 
-    test('knows the muscle that was tapped, on both sides', () {
-      for (final x in [80.0, 120.0]) {
-        expect(BodyFigure.front.at(Offset(x, 98)), Muscle.chest);
-        expect(BodyFigure.back.at(Offset(x, 218)), Muscle.glutes);
-        expect(BodyFigure.back.at(Offset(x, 340)), Muscle.calves);
+    test('has a picture for both sides', () {
+      for (final figure in figures) {
+        expect(File(figure.picture).existsSync(), isTrue);
       }
-      expect(BodyFigure.front.at(const Offset(100, 28)), isNull);
-      expect(BodyFigure.front.at(const Offset(2, 400)), isNull);
+    });
+
+    test('knows the muscle that was tapped, on both sides', () {
+      for (final x in [445.0, 665.0]) {
+        expect(BodyFigure.front.at(Offset(x, 410)), Muscle.chest);
+      }
+      for (final x in [455.0, 655.0]) {
+        expect(BodyFigure.back.at(Offset(x, 920)), Muscle.glutes);
+      }
+      for (final x in [405.0, 705.0]) {
+        expect(BodyFigure.back.at(Offset(x, 1430)), Muscle.calves);
+      }
+      // The head and the empty corner beside the legs are no muscle.
+      expect(BodyFigure.front.at(const Offset(555, 100)), isNull);
+      expect(BodyFigure.front.at(const Offset(20, 1700)), isNull);
     });
   });
 }

@@ -27,6 +27,13 @@ class _Profiles extends Fake implements GetProfilesUsecase {
   );
 }
 
+final _photo = find.byWidgetPredicate(
+  (widget) =>
+      widget is Image &&
+      widget.image is AssetImage &&
+      (widget.image as AssetImage).assetName.endsWith('/opening.webp'),
+);
+
 /// Seam B4: the greeting while the app opens.
 void main() {
   setUp(locator.reset);
@@ -64,17 +71,22 @@ void main() {
     );
   }
 
-  double opacity(WidgetTester tester, String text) => tester
+  double opacityOf(WidgetTester tester, Finder finder) => tester
       .widget<FadeTransition>(
-        find
-            .ancestor(
-              of: find.text(text),
-              matching: find.byType(FadeTransition),
-            )
-            .first,
+        find.ancestor(of: finder, matching: find.byType(FadeTransition)).first,
       )
       .opacity
       .value;
+
+  double opacity(WidgetTester tester, String word) =>
+      opacityOf(tester, find.text(word));
+
+  Finder lift(String name) => find.byWidgetPredicate(
+    (widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName.endsWith('opening-$name.webp'),
+  );
 
   /// To [ms] after the animation started.
   Future<void> playTo(WidgetTester tester, int ms) async {
@@ -82,33 +94,70 @@ void main() {
     await tester.pump(Duration(milliseconds: ms));
   }
 
-  testWidgets('greets by name, then asks, then opens the app', (tester) async {
+  testWidgets('shows three lifts, greets by name, then opens the app', (
+    tester,
+  ) async {
     await open(tester, name: ' Hari Praneeth ');
+    final screen = tester.getRect(find.byType(Scaffold));
     final mark = find.byType(PhysiqueOSSplashMark);
-    expect(tester.getCenter(mark), tester.getCenter(find.byType(Scaffold)));
-    expect(opacity(tester, 'Hi Hari Praneeth,'), 0);
+    expect(tester.getCenter(mark), screen.center);
+    const lifts = ['squat', 'bench', 'pull-up'];
+    for (final name in lifts) {
+      expect(tester.getRect(lift(name)).overlaps(screen), isFalse);
+    }
 
-    await playTo(tester, 650);
-    expect(opacity(tester, 'Hi Hari Praneeth,'), 1);
-    expect(opacity(tester, 'ready to train?'), 0);
-    expect(
-      tester
-          .widget<FadeTransition>(
-            find
-                .ancestor(of: mark, matching: find.byType(FadeTransition))
-                .first,
-          )
-          .opacity
-          .value,
-      0,
-    );
+    // The mark has gone, and the lifts are there from the top to the bottom.
+    await playTo(tester, 1700);
+    expect(opacityOf(tester, mark), 0);
+    for (final name in lifts) {
+      expect(tester.getRect(lift(name)).overlaps(screen), isTrue);
+    }
+    expect(opacity(tester, 'Hi'), 0);
+    expect(opacityOf(tester, find.textContaining('Developed by')), 0);
 
-    await tester.pump(const Duration(milliseconds: 450));
-    expect(opacity(tester, 'ready to train?'), 1);
+    await tester.pump(const Duration(milliseconds: 1000));
+    for (final name in lifts) {
+      expect(tester.getRect(lift(name)).overlaps(screen), isFalse);
+    }
+    expect(opacity(tester, 'Hi'), greaterThan(opacity(tester, 'Praneeth,')));
+    expect(opacity(tester, 'ready'), 0);
+
+    await tester.pump(const Duration(milliseconds: 1000));
+    for (final word in ['Hi', 'Hari', 'Praneeth,', 'ready', 'to', 'train?']) {
+      expect(opacity(tester, word), 1);
+    }
+    expect(opacityOf(tester, find.textContaining('Developed by')), 1);
     expect(find.text('main'), findsNothing);
 
     await tester.pumpAndSettle();
     expect(find.text('main'), findsOneWidget);
+  });
+
+  testWidgets('a tap goes on at once, and only once', (tester) async {
+    await open(tester, name: 'Hari');
+    await playTo(tester, 500);
+    await tester.tapAt(const Offset(200, 300));
+    await tester.tapAt(const Offset(200, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('main'), findsOneWidget);
+    expect(find.byType(SplashScreen, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('a tap before it starts goes on too', (tester) async {
+    await open(tester, name: 'Hari');
+    await tester.tapAt(const Offset(200, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('main'), findsOneWidget);
+  });
+
+  testWidgets('the greeting is read out as a sentence', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, name: 'Hari Praneeth');
+    await playTo(tester, 3900);
+    expect(find.bySemanticsLabel(RegExp('Hi Hari Praneeth,')), findsOneWidget);
+    expect(find.bySemanticsIdentifier('splash-skip'), findsOneWidget);
+    await tester.pumpAndSettle();
+    semantics.dispose();
   });
 
   test('the system splash before it is as black, in both modes', () {
@@ -125,8 +174,8 @@ void main() {
 
   testWidgets('without a name it is a plain hi', (tester) async {
     await open(tester, name: '  ', initialized: false);
-    expect(find.text('Hi there,'), findsOneWidget);
-    await playTo(tester, 1650);
+    expect(find.text('there,'), findsOneWidget);
+    await playTo(tester, 3950);
     await tester.pumpAndSettle();
     expect(find.text('onboarding'), findsOneWidget);
   });
@@ -135,8 +184,15 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     await open(tester, name: 'Hari');
-    expect(opacity(tester, 'Hi Hari,'), 1);
-    expect(opacity(tester, 'ready to train?'), 1);
+    expect(opacity(tester, 'Hari,'), 1);
+    expect(opacity(tester, 'train?'), 1);
+    expect(opacityOf(tester, find.textContaining('Developed by')), 1);
+    expect(
+      tester
+          .getRect(lift('bench'))
+          .overlaps(tester.getRect(find.byType(Scaffold))),
+      isFalse,
+    );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(find.text('main'), findsOneWidget);
@@ -155,14 +211,14 @@ void main() {
         size: size,
         textScale: scale,
       );
-      await playTo(tester, 1400);
+      await playTo(tester, 3900);
       expect(tester.takeException(), isNull);
       expect(
-        tester.getRect(find.byType(Image)).bottom,
-        lessThanOrEqualTo(tester.getRect(find.textContaining('Hi ')).top),
+        tester.getRect(_photo).bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('Hi')).top),
       );
       expect(
-        tester.getRect(find.text('ready to train?')).bottom,
+        tester.getRect(find.text('train?')).bottom,
         lessThanOrEqualTo(
           tester.getRect(find.textContaining('Developed by')).top,
         ),

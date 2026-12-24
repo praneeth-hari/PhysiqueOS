@@ -29,7 +29,7 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   static const _logoSize = 168.0;
   static const _startDelay = Duration(milliseconds: 350);
-  static const _spinDuration = Duration(milliseconds: 1700);
+  static const _spinDuration = SplashGreeting.duration; // PhysiqueOS seam: B4
 
   late final AnimationController _controller;
   late final Animation<double> _spin;
@@ -85,16 +85,17 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: SplashGreeting.ground, // PhysiqueOS seam: B4
       body: Center(
         // PhysiqueOS seam: B4 — the PhysiqueOS mark in place of the spoon,
-        // then a photo and a greeting.
+        // then photos and a greeting. A tap skips them.
         child: SplashGreeting(
           animation: _controller,
           markSize: _logoSize,
           mark: PhysiqueOSSplashMark(animation: _spin, size: _logoSize),
+          onSkip: _goNext,
         ),
       ),
       // PhysiqueOS seam: B4 — over the body, so the mark stays centred.
       extendBody: true,
-      bottomNavigationBar: const SplashCredit(),
+      bottomNavigationBar: SplashCredit(animation: _controller),
     );
   }
 }

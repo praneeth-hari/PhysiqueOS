@@ -22,9 +22,13 @@ import 'package:opennutritracker/physiqueos/features/workouts/presentation/worko
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// The week on the Gym tab, a day at a time, or the way to plan one.
-class WeekCard extends StatefulWidget {
+class WeekCard extends StatelessWidget {
   final TrainingWeek? week;
   final TrainedMuscles? Function(Exercise) musclesOf;
+
+  /// The day that is shown, one of the week's.
+  final DateTime? day;
+  final ValueChanged<DateTime> onChoose;
 
   /// Null while a workout is running.
   final ValueChanged<Routine>? onStart;
@@ -33,21 +37,24 @@ class WeekCard extends StatefulWidget {
     super.key,
     required this.week,
     required this.musclesOf,
+    required this.day,
+    required this.onChoose,
     required this.onStart,
   });
 
-  @override
-  State<WeekCard> createState() => _WeekCardState();
-}
+  static List<DateTime> _daysOf(TrainingWeek week) => [
+    for (var i = 0; i < 7; i++) addDays(week.monday, i),
+  ];
 
-class _WeekCardState extends State<WeekCard> {
-  /// The day the user looks at. Null for today.
-  DateTime? _chosen;
+  /// The day to show when the user chose [chosen]: today without one, and when
+  /// it is of last week, on a page that stayed open.
+  static DateTime dayOf(TrainingWeek week, DateTime? chosen) =>
+      chosen != null && _daysOf(week).contains(chosen) ? chosen : week.today;
 
   @override
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
-    final week = widget.week;
+    final week = this.week;
     if (week == null) {
       return AppCard(
         child: Semantics(
@@ -62,9 +69,7 @@ class _WeekCardState extends State<WeekCard> {
         ),
       );
     }
-    final days = [for (var i = 0; i < 7; i++) addDays(week.monday, i)];
-    // Not one of last week, on a page that stayed open.
-    final day = days.contains(_chosen) ? _chosen! : week.today;
+    final day = this.day ?? week.today;
     final missed = week.missed;
     final due = week.dueToday;
     final workouts = [
@@ -77,9 +82,9 @@ class _WeekCardState extends State<WeekCard> {
       children: [
         _WeekStrip(
           week: week,
-          days: days,
+          days: _daysOf(week),
           selected: day,
-          onSelect: (day) => setState(() => _chosen = day),
+          onSelect: onChoose,
         ),
         if (workouts.isEmpty)
           AppCard(
@@ -97,7 +102,7 @@ class _WeekCardState extends State<WeekCard> {
                 ? weekdayName(context, day)
                 : '${weekdayName(context, day)}, '
                       '${workout.state.label(l10n).toLowerCase()}',
-            musclesOf: widget.musclesOf,
+            musclesOf: musclesOf,
           ),
         if (missed.isNotEmpty)
           AppCard(
@@ -117,8 +122,7 @@ class _WeekCardState extends State<WeekCard> {
               ],
             ),
           ),
-        if (widget.onStart case final onStart?
-            when due != null && day == due.day)
+        if (onStart case final onStart? when due != null && day == due.day)
           SlideAction(
             id: 'week-start',
             icon: Icons.fitness_center_rounded,
@@ -315,6 +319,9 @@ class _LabelledBody extends StatelessWidget {
   static const _labelHeight = 46.0;
   static const _most = 5;
 
+  /// How wide the body is without its hands, to its height.
+  static const _torso = 0.45;
+
   @override
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
@@ -326,11 +333,9 @@ class _LabelledBody extends StatelessWidget {
     final body = SizedBox(
       height: _height,
       width: _height * BodyFigure.size.aspectRatio,
-      child: CustomPaint(
-        painter: BodyPainter.glowing(figure, {
-          for (final muscle in sets.keys) muscle: PhysiqueOSColors.training,
-        }),
-      ),
+      child: BodyView(figure, {
+        for (final muscle in sets.keys) muscle: PhysiqueOSColors.training,
+      }, glows: true),
     );
     Widget label(MapEntry<Muscle, int> entry) => MergeSemantics(
       child: Container(
@@ -366,7 +371,8 @@ class _LabelledBody extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, space) {
         final width = space.maxWidth;
-        final beside = (width - _height * BodyFigure.size.aspectRatio) / 2 + 18;
+        // The labels may reach over the hands.
+        final beside = (width - _height * _torso) / 2 + 18;
         if (beside < 100 || MediaQuery.textScalerOf(context).scale(10) > 12) {
           return Column(
             spacing: Dimens.spacing12,

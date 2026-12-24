@@ -15,6 +15,7 @@ app loses nothing; Gym and Today lead back to it.
   for a bar of 20 kg or 45 lb.
 - The Gym tab shows the week a day at a time. The muscles that shine are the main
   ones of the day's exercises, with the number of their sets.
+  Of the routines only that day's is listed below it; one row shows the others.
 - Only ticked sets that are not warm-ups count: for volume (weight × reps), the
   number of sets, and personal records.
 - Personal records are computed from the workouts, never stored. The one-rep max
@@ -72,7 +73,10 @@ again brings back a deleted routine and leaves a changed one alone.
 ## The muscle map
 
 Gym → Muscle map colors a body, front and back, by how long ago each muscle was
-trained. The drawing is our own (`body_figure.dart`).
+trained. The body is two pictures made for this app with Google Gemini
+(`assets/physiqueos/body/`), a mannequin, not a real person.
+`body_figure.dart` says where each muscle is on them; a new picture needs new
+outlines.
 
 | Status | Rule (`muscle_recovery.dart`) |
 |---|---|

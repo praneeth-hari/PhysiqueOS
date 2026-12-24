@@ -8,7 +8,13 @@ import 'package:get_it/get_it.dart';
 import 'package:health/health.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/youtube_music.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/youtube_library.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/youtube_share.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/meal_photo_repository.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/photo_files.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/photo_repository.dart';
 import 'package:opennutritracker/physiqueos/features/progress/domain/progress_service.dart';
@@ -50,6 +56,8 @@ import 'package:opennutritracker/physiqueos/features/meal_ideas/data/meal_ideas_
 import 'package:opennutritracker/physiqueos/features/meal_ideas/domain/meal_ideas_service.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
+import 'package:opennutritracker/physiqueos/features/reminders/data/reminder_repository.dart';
+import 'package:opennutritracker/physiqueos/features/reminders/domain/reminder_notifications.dart';
 import 'package:opennutritracker/physiqueos/features/recap/domain/recap_reminder.dart';
 import 'package:opennutritracker/physiqueos/features/recap/domain/recap_service.dart';
 import 'package:opennutritracker/physiqueos/features/recomposition/recomposition.dart';
@@ -171,17 +179,26 @@ Future<void> registerPhysiqueOS(
       locator(),
       locator<MealIdeasRepository>(),
       locator<DietService>(),
-      () => switch (locator<SpFoodDataSource>()) {
-        final OfflineCatalogFoodDataSource source => source.catalog,
-        _ => OfflineCatalogFoodDataSource().catalog,
-      },
+      OfflineCatalogFoodDataSource.bundled,
     ),
   );
   locator.registerLazySingleton<PhotoRepository>(
     () => PhotoRepository(locator<PhysiqueStore>()),
   );
+  locator.registerLazySingleton<MealPhotoRepository>(
+    () => MealPhotoRepository(locator<PhysiqueStore>()),
+  );
   locator.registerLazySingleton<MusicPlayer>(
     () => MusicPlayer(const ChannelPhoneMusic(), locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<YouTubeRemote>(
+    () => YouTubeRemote(const ChannelYouTubeMusic()),
+  );
+  locator.registerLazySingleton<YouTubeLibrary>(
+    () => YouTubeLibrary(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<YouTubeStation>(
+    () => YouTubeStation(locator<YouTubeLibrary>()),
   );
   locator.registerLazySingleton<RecapService>(
     () => RecapService(
@@ -192,6 +209,16 @@ Future<void> registerPhysiqueOS(
   locator.registerLazySingleton<RecapReminder>(
     () => RecapReminder(
       locator<PhysiqueStore>(),
+      locator<NotificationService>(),
+      FlutterLocalNotificationsPlugin(),
+    ),
+  );
+  locator.registerLazySingleton<ReminderRepository>(
+    () => ReminderRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<ReminderNotifications>(
+    () => ReminderNotifications(
+      locator<ReminderRepository>(),
       locator<NotificationService>(),
       FlutterLocalNotificationsPlugin(),
     ),
@@ -209,6 +236,9 @@ Future<void> registerPhysiqueOS(
       locator<StepRepository>().backup,
       locator<MealIdeasRepository>().backup,
       locator<PhotoRepository>().backup,
+      locator<MealPhotoRepository>().backup,
+      locator<ReminderRepository>().backup,
+      locator<YouTubeLibrary>().backup,
     ]),
   );
 
@@ -287,9 +317,24 @@ Future<void> registerPhysiqueOS(
   CatchUp(changes, () => locator<Recomposition>().load()).start();
   CatchUp(changes, () => locator<StepService>().refresh()).start();
   CatchUp(changes, () => locator<MusicPlayer>().reloadPlaylists()).start();
+  if (YouTubeStation.instance case final station?) {
+    CatchUp(changes, station.load).start();
+    unawaited(
+      YouTubeShare(
+        station,
+        () => physiqueStringsFor(PlatformDispatcher.instance.locale),
+      ).start(),
+    );
+  }
   CatchUp(
     changes,
     () => locator<RecapReminder>().refresh(
+      physiqueStringsFor(PlatformDispatcher.instance.locale),
+    ),
+  ).start();
+  CatchUp(
+    changes,
+    () => locator<ReminderNotifications>().refresh(
       physiqueStringsFor(PlatformDispatcher.instance.locale),
     ),
   ).start();

@@ -96,21 +96,29 @@ class AppCreditsLinks extends StatelessWidget {
   }
 }
 
-/// The developer's name at the foot of the opening screen.
+/// The developer's name at the foot of the opening screen, there when the
+/// photos in its place have gone. [animation] is that of `SplashGreeting`.
 class SplashCredit extends StatelessWidget {
-  const SplashCredit({super.key});
+  final Animation<double> animation;
+
+  const SplashCredit({super.key, required this.animation});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(Dimens.spacing24),
-        child: Text(
-          physiqueStringsOf(context).creditDeveloper(appDeveloper),
-          textAlign: TextAlign.center,
-          // On the opening screen's black, on every phone.
-          style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white60),
+    return FadeTransition(
+      opacity: MediaQuery.disableAnimationsOf(context)
+          ? kAlwaysCompleteAnimation
+          : animation.drive(CurveTween(curve: const Interval(0.72, 0.85))),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(Dimens.spacing24),
+          child: Text(
+            physiqueStringsOf(context).creditDeveloper(appDeveloper),
+            textAlign: TextAlign.center,
+            // On the opening screen's black, on every phone.
+            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white60),
+          ),
         ),
       ),
     );
