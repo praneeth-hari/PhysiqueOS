@@ -10,6 +10,9 @@ class StepRepository {
   static const backupFileName = 'physiqueos/steps.json';
   static const _phone = 'last';
 
+  /// The last reading before the user turned counting off.
+  static const _off = 'off';
+
   final JsonRecords<DailySteps> _days;
 
   /// The phone's last counter reading, there while the user counts with the
@@ -68,14 +71,31 @@ class StepRepository {
 
   Future<bool> countsWithPhone() async => await _readings.get(_phone) != null;
 
-  Future<void> stopCountingWithPhone({ProfileStamp? startedOn}) =>
-      _readings.delete(_phone, startedOn: startedOn).orThrow;
+  Future<void> stopCountingWithPhone({ProfileStamp? startedOn}) async {
+    final last = await _readings.get(_phone, startedOn: startedOn);
+    if (last != null) {
+      await _readings.put(_off, last, startedOn: startedOn).orThrow;
+    }
+    await _readings.delete(_phone, startedOn: startedOn).orThrow;
+  }
 
-  /// Counting starts at [reading]: what the counter already has is from before.
+  /// Counting starts at [reading], the first time: what the counter already
+  /// has is from before. After a break the phone's steps in it are added to
+  /// [day], as after any time without a reading.
   Future<void> startCountingWithPhone(
+    String day,
     SensorReading reading, {
     ProfileStamp? startedOn,
-  }) => _readings.put(_phone, reading, startedOn: startedOn).orThrow;
+  }) async {
+    if (await _readings.get(_phone, startedOn: startedOn) == null) {
+      final before = await _readings.get(_off, startedOn: startedOn);
+      await _readings
+          .put(_phone, before ?? reading, startedOn: startedOn)
+          .orThrow;
+      await _readings.delete(_off, startedOn: startedOn).orThrow;
+    }
+    await addReading(day, reading, startedOn: startedOn);
+  }
 
   /// Adds the steps since the last reading to [day], and keeps this one as the
   /// new last. Does nothing when the user does not count with the phone.

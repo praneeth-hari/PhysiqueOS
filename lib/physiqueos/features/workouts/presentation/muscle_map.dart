@@ -15,13 +15,13 @@ extension MuscleStatusColor on MuscleStatus {
           MuscleStatus.recentlyTrained => const Color(0xFFFF8A73),
           MuscleStatus.trainAgainSoon => const Color(0xFFF5B14C),
           MuscleStatus.potentiallyRecovered => const Color(0xFF45C4B8),
-          MuscleStatus.insufficientData => const Color(0xFF3D4A60),
+          MuscleStatus.insufficientData => const Color(0xFF55555A),
         }
       : switch (this) {
           MuscleStatus.recentlyTrained => const Color(0xFFD4502F),
           MuscleStatus.trainAgainSoon => const Color(0xFFD08A14),
           MuscleStatus.potentiallyRecovered => const Color(0xFF1E8E82),
-          MuscleStatus.insufficientData => const Color(0xFFD2D9E3),
+          MuscleStatus.insufficientData => const Color(0xFF6E6E73),
         };
 }
 
@@ -70,7 +70,6 @@ class MuscleMap extends StatelessWidget {
   }
 
   Widget _figure(BuildContext context, BodyFigure figure) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AspectRatio(
       aspectRatio: BodyFigure.size.aspectRatio,
       child: LayoutBuilder(
@@ -83,84 +82,70 @@ class MuscleMap extends StatelessWidget {
             final muscle = figure.at(tap.localPosition * scale);
             if (muscle != null) onTap(muscle);
           },
-          child: CustomPaint(
-            size: Size.infinite,
-            painter: BodyPainter(
-              figure,
-              {
-                for (final muscle in figure.muscles.keys)
-                  muscle: (statuses[muscle] ?? MuscleStatus.insufficientData)
-                      .color(context),
-              },
-              rest: isDark ? const Color(0xFF2A3548) : const Color(0xFFE6EBF1),
-              skin: isDark ? const Color(0xFF172031) : const Color(0xFFFFFFFF),
-              line: isDark ? const Color(0xFF52617A) : const Color(0xFFB4C0D0),
-            ),
-          ),
+          child: BodyView(figure, {
+            for (final muscle in figure.muscles.keys)
+              // Without enough data, the muscle stays as the picture has it.
+              if (statuses[muscle] case final status?
+                  when status != MuscleStatus.insufficientData)
+                muscle: status.color(context),
+          }),
         ),
       ),
     );
   }
 }
 
-/// Draws a body with its muscles in [colors].
-class BodyPainter extends CustomPainter {
+/// A body with its muscles in [colors].
+class BodyView extends StatelessWidget {
   final BodyFigure figure;
   final Map<Muscle, Color> colors;
-
-  /// Of the muscles [colors] does not name, and of the other parts.
-  final Color rest;
-  final Color skin;
-  final Color line;
 
   /// Whether the muscles of [colors] shine.
   final bool glows;
 
-  const BodyPainter(
-    this.figure,
-    this.colors, {
-    required this.rest,
-    required this.skin,
-    required this.line,
-    this.glows = false,
-  });
+  const BodyView(this.figure, this.colors, {super.key, this.glows = false});
 
-  /// Muscles that shine on a dark card.
-  const BodyPainter.glowing(this.figure, this.colors)
-    : rest = const Color(0xFF453A33),
-      skin = const Color(0xFF1F1713),
-      line = const Color(0xFF7D6F66),
-      glows = true;
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    // Painted over the picture, so that the colors keep its shading.
+    foregroundPainter: BodyPainter(figure, colors, glows: glows),
+    child: Image.asset(
+      figure.picture,
+      fit: BoxFit.fill,
+      excludeFromSemantics: true,
+      gaplessPlayback: true,
+    ),
+  );
+}
+
+/// Lights up the muscles of [colors] on a body's picture.
+class BodyPainter extends CustomPainter {
+  final BodyFigure figure;
+  final Map<Muscle, Color> colors;
+  final bool glows;
+
+  const BodyPainter(this.figure, this.colors, {this.glows = false});
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / BodyFigure.size.width);
-    for (final part in [figure.outline, BodyFigure.head]) {
-      canvas
-        ..drawPath(part, Paint()..color = skin)
-        ..drawPath(
-          part,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = line,
-        );
-    }
-    canvas.drawPath(figure.details, Paint()..color = rest);
-    if (glows) {
-      for (final MapEntry(:key, :value) in colors.entries) {
-        final muscle = figure.muscles[key];
-        if (muscle == null) continue;
+    for (final MapEntry(:key, :value) in colors.entries) {
+      final muscle = figure.muscles[key];
+      if (muscle == null) continue;
+      if (glows) {
         canvas.drawPath(
           muscle,
           Paint()
-            ..color = value.withValues(alpha: 0.55)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+            ..color = value.withValues(alpha: 0.45)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 30),
         );
       }
-    }
-    for (final MapEntry(:key, :value) in figure.muscles.entries) {
-      canvas.drawPath(value, Paint()..color = colors[key] ?? rest);
+      canvas.drawPath(
+        muscle,
+        Paint()
+          ..blendMode = BlendMode.screen
+          ..color = value.withValues(alpha: 0.8),
+      );
     }
   }
 

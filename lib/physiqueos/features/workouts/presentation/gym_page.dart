@@ -14,7 +14,11 @@ import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_card.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_screen.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/photos_screen.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/presentation/plan_import_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
@@ -30,6 +34,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/presentation/routi
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/start_workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_card.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -56,6 +61,14 @@ class _GymPageState extends State<GymPage> {
     locator<PhysiqueStore>().replaced,
   ]);
   final _starter = WorkoutStarter();
+
+  bool _showsSplits = false;
+
+  /// The day of the week the user looks at. Null for today.
+  DateTime? _chosenDay;
+
+  /// Whether the routines of other days are listed as well.
+  bool _showsAllRoutines = false;
 
   Future<_Gym> _load() async {
     final workouts = locator<WorkoutRepository>();
@@ -86,6 +99,10 @@ class _GymPageState extends State<GymPage> {
         for (final session in gym.sessions)
           if (session.isFinished) session,
       ];
+      final week = gym.week;
+      final day = week == null ? null : WeekCard.dayOf(week, _chosenDay);
+      // With a plan the splits wait behind a link.
+      final hasPlan = week != null || gym.routines.isNotEmpty;
       final splits = [
         _header(context, l10n.gymSplits),
         const Padding(
@@ -97,6 +114,8 @@ class _GymPageState extends State<GymPage> {
           ),
           child: WorkoutSplits(),
         ),
+      ];
+      final weekSection = [
         _header(context, l10n.weekTitle),
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -106,17 +125,37 @@ class _GymPageState extends State<GymPage> {
             0,
           ),
           child: WeekCard(
-            week: gym.week,
+            week: week,
             musclesOf: gym.musclesOf,
+            day: day,
+            onChoose: (day) => setState(() {
+              _chosenDay = day;
+              _showsAllRoutines = false;
+            }),
             onStart: running == null ? _start : null,
           ),
         ),
       ];
+      final changePlan = [
+        Align(
+          child: Semantics(
+            identifier: 'gym-change-plan',
+            child: TextButton(
+              onPressed: () => setState(() => _showsSplits = !_showsSplits),
+              child: Text(_showsSplits ? l10n.gymPlanKeep : l10n.gymPlanChange),
+            ),
+          ),
+        ),
+        if (_showsSplits) ...splits,
+      ];
+      final top = hasPlan
+          ? [...weekSection, ...changePlan]
+          : [...splits, ...weekSection];
       return ListView(
         padding: const EdgeInsets.only(bottom: Dimens.spacing32),
         children: [
-          // A running workout comes first; else the splits do.
-          if (running == null) ...splits,
+          // A running workout comes first; else the plan does.
+          if (running == null) ...top,
           Padding(
             padding: const EdgeInsets.all(Dimens.spacing16),
             child: running == null
@@ -151,41 +190,9 @@ class _GymPageState extends State<GymPage> {
                     ],
                   ),
           ),
-          if (running != null) ...splits,
-          InsetGroup(
-            title: l10n.gymRoutines,
-            children: [
-              if (gym.routines.isEmpty) _hint(l10n.gymRoutineHelp),
-              for (final (index, routine) in gym.routines.indexed)
-                InsetTile(
-                  id: 'gym-routine-${index + 1}',
-                  icon: Icons.fitness_center_rounded,
-                  color: PhysiqueOSColors.training,
-                  title: routine.name,
-                  subtitle: routine.exercises
-                      .map((e) => e.exercise.name)
-                      .join(', '),
-                  onTap: () => RoutineScreen.open(context, routine),
-                  trailing: running != null
-                      ? null
-                      : Semantics(
-                          identifier: 'gym-routine-start-${index + 1}',
-                          child: IconButton(
-                            tooltip: l10n.gymRoutineStart,
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            onPressed: () => _start(routine),
-                          ),
-                        ),
-                ),
-              InsetTile(
-                id: 'gym-routine-new',
-                icon: Icons.add_rounded,
-                color: const Color(0xFF6E7781),
-                title: l10n.gymRoutineNew,
-                onTap: () => RoutineScreen.open(context, null),
-              ),
-            ],
-          ),
+          if (running != null) ...top,
+          _routines(context, gym, week, day, isRunning: running != null),
+          if (YouTubeRemote.instance case final youtube?) YouTubeCard(youtube),
           InsetGroup(
             title: l10n.gymTools,
             children: [
@@ -197,6 +204,15 @@ class _GymPageState extends State<GymPage> {
                   title: l10n.music,
                   subtitle: l10n.musicHelp,
                   onTap: () => MusicScreen.open(context, player),
+                ),
+              if (YouTubeStation.instance case final station?)
+                InsetTile(
+                  id: 'gym-youtube',
+                  icon: Icons.smart_display_rounded,
+                  color: PhysiqueOSColors.music,
+                  title: l10n.youtube,
+                  subtitle: l10n.youtubeHelp,
+                  onTap: () => YouTubeScreen.open(context, station),
                 ),
               InsetTile(
                 id: 'gym-import-plan',
@@ -272,6 +288,71 @@ class _GymPageState extends State<GymPage> {
       );
     },
   );
+
+  /// With a planned week only the workout of [day], and a way to the others.
+  Widget _routines(
+    BuildContext context,
+    _Gym gym,
+    TrainingWeek? week,
+    DateTime? day, {
+    required bool isRunning,
+  }) {
+    final l10n = physiqueStringsOf(context);
+    final ofDay = {
+      for (final workout in week?.workouts ?? const <WeekWorkout>[])
+        if (workout.day == day) workout.routine.id,
+    };
+    final isPlanned = week != null && gym.routines.isNotEmpty;
+    final showsAll = !isPlanned || _showsAllRoutines;
+    return InsetGroup(
+      title: showsAll || ofDay.isEmpty
+          ? l10n.gymRoutines
+          : weekdayName(context, day!),
+      children: [
+        if (gym.routines.isEmpty) _hint(l10n.gymRoutineHelp),
+        for (final (index, routine) in gym.routines.indexed)
+          if (showsAll || ofDay.contains(routine.id))
+            InsetTile(
+              id: 'gym-routine-${index + 1}',
+              icon: Icons.fitness_center_rounded,
+              color: PhysiqueOSColors.training,
+              title: routine.name,
+              subtitle: routine.exercises
+                  .map((e) => e.exercise.name)
+                  .join(', '),
+              onTap: () => RoutineScreen.open(context, routine),
+              trailing: isRunning
+                  ? null
+                  : Semantics(
+                      identifier: 'gym-routine-start-${index + 1}',
+                      child: IconButton(
+                        tooltip: l10n.gymRoutineStart,
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        onPressed: () => _start(routine),
+                      ),
+                    ),
+            ),
+        if (isPlanned)
+          InsetTile(
+            id: 'gym-routines-all',
+            icon: Icons.list_rounded,
+            color: const Color(0xFF6E7781),
+            title: showsAll ? l10n.gymRoutinesOfDay : l10n.gymRoutinesAll,
+            value: showsAll ? null : '${gym.routines.length}',
+            trailing: showsAll ? const Icon(Icons.expand_less_rounded) : null,
+            onTap: () => setState(() => _showsAllRoutines = !showsAll),
+          ),
+        if (showsAll)
+          InsetTile(
+            id: 'gym-routine-new',
+            icon: Icons.add_rounded,
+            color: const Color(0xFF6E7781),
+            title: l10n.gymRoutineNew,
+            onTap: () => RoutineScreen.open(context, null),
+          ),
+      ],
+    );
+  }
 
   static String _locale(BuildContext context) =>
       Localizations.localeOf(context).toLanguageTag();

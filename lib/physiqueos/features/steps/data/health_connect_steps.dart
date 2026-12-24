@@ -4,10 +4,9 @@ import 'package:health/health.dart';
 
 /// Whether the app's manifest declares Health Connect's `READ_STEPS`.
 ///
-/// Off until Google Play has approved the permission for PhysiqueOS (seam B3b,
-/// plan AD-10). Flip it in the same change that adds the permission; a test
-/// compares the two.
-const healthConnectStepsDeclared = false;
+/// On (seam B3b): the APK is installed by hand. Google Play has to approve the
+/// permission before a release there. A test compares this with the manifest.
+const healthConnectStepsDeclared = true;
 
 /// Steps added up by Health Connect, which counts none twice when several apps
 /// recorded the same walk.

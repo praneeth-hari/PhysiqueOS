@@ -37,10 +37,12 @@ List<ShellTab> physiqueOSShellTabs(BuildContext context) {
       id: 'nav-diary',
       icon: Icons.book_outlined,
       selectedIcon: Icons.book_rounded,
-      label: (context) => S.of(context).diaryLabel,
+      label: (context) => physiqueStringsOf(context).mealsTab,
       page: const DiaryPage(),
-      appBar: (context) =>
-          MainAppbar(title: l10n.diaryLabel, iconData: Icons.book),
+      appBar: (context) => MainAppbar(
+        title: physiqueStringsOf(context).mealsTab,
+        iconData: Icons.book,
+      ),
       action: (_) => const ScanButton(),
     ),
     if (locator.isRegistered<WorkoutRepository>())
@@ -59,10 +61,12 @@ List<ShellTab> physiqueOSShellTabs(BuildContext context) {
       id: 'nav-trends',
       icon: Icons.insights_outlined,
       selectedIcon: Icons.insights_rounded,
-      label: (context) => S.of(context).trendsLabel,
+      label: (context) => physiqueStringsOf(context).progress,
       page: const TrendsPage(),
-      appBar: (context) =>
-          MainAppbar(title: l10n.trendsLabel, iconData: Icons.insights),
+      appBar: (context) => MainAppbar(
+        title: physiqueStringsOf(context).progress,
+        iconData: Icons.insights,
+      ),
     ),
     ShellTab(
       id: 'nav-you',

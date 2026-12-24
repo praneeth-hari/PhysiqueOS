@@ -1,5 +1,8 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
@@ -22,7 +25,10 @@ import 'package:opennutritracker/core/domain/usecase/get_user_activity_usecase.d
 import 'package:opennutritracker/core/domain/usecase/update_intake_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/update_user_activity_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/add_sheet/add_sheet.dart';
+import 'package:opennutritracker/core/presentation/widgets/edit_dialog.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
+import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/features/diary/diary_page.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
@@ -237,6 +243,126 @@ void main() {
     expect(h.db.intakeBox.values, isEmpty);
     // Back to a meal of the plan.
     expect(find.bySemanticsIdentifier('diary-entry-1-log'), findsOneWidget);
+  });
+
+  group('a meal is edited', () {
+    final bowl = _meal(
+      '8:00 am',
+      IntakeTypeEntity.breakfast,
+      'Bowl: 100 g oats, 1 banana + 20 g dragon dust',
+      800,
+    );
+    final plan = [bowl, ..._plan.skip(1)];
+
+    Future<void> open(WidgetTester tester, int entry) async {
+      locator.registerSingleton<SpFoodDataSource>(
+        OfflineCatalogFoodDataSource(
+          loadCatalog: () async => File(offlineCatalogAsset).readAsStringSync(),
+        ),
+      );
+      await tester.tapId('diary-entry-$entry-edit');
+      await settleStorage(tester);
+    }
+
+    testWidgets('without what was not eaten, and then again', (tester) async {
+      await show(tester, plan: plan);
+      await open(tester, 1);
+      await tester.tapId('diary-edit-part-1');
+      expect(find.text(_l10n.diaryEditTakenOff), findsOneWidget);
+      await tester.tapId('diary-edit-save');
+      await settleStorage(tester);
+
+      final eaten = h.db.intakeBox.values.single;
+      expect(eaten.meal.name, 'Bowl: 1 banana, 20 g dragon dust');
+      final oats =
+          (jsonDecode(File(offlineCatalogAsset).readAsStringSync())['foods']
+                  as List)
+              .singleWhere((food) => food['name'] == 'Oats, raw');
+      expect(
+        eaten.meal.nutriments.energyKcal100,
+        closeTo(800 - (oats['energy_kcal_100'] as num), 0.01),
+      );
+      // It still fills its place in the plan.
+      expect(find.bySemanticsIdentifier('diary-entry-1-log'), findsNothing);
+      expect(find.bySemanticsIdentifier('diary-entry-5'), findsNothing);
+
+      await open(tester, 1);
+      await tester.tapId('diary-edit-part-1');
+      await tester.tapId('diary-edit-save');
+      await settleStorage(tester);
+      final whole = h.db.intakeBox.values.single;
+      expect(whole.meal.name, bowl.meal.name);
+      expect(whole.meal.nutriments.energyKcal100, 800);
+      expect(inEaten('800'), findsOneWidget);
+    });
+
+    testWidgets('and says what it cannot take off', (tester) async {
+      await show(tester, plan: plan);
+      await open(tester, 1);
+      await tester.tapId('diary-edit-part-3');
+      expect(
+        find.text(_l10n.diaryEditStillCounted('20 g dragon dust')),
+        findsOneWidget,
+      );
+      await tester.tapId('diary-edit-calories');
+      await tester.enterId('physique-text-input', '700');
+      await tester.tapId('physique-text-ok');
+      await tester.tapId('diary-edit-save');
+      await settleStorage(tester);
+      expect(inEaten('700'), findsOneWidget);
+    });
+
+    testWidgets('nothing eaten cannot be saved', (tester) async {
+      await show(tester, plan: plan);
+      await open(tester, 1);
+      for (final part in [1, 2, 3]) {
+        await tester.tapId('diary-edit-part-$part');
+      }
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, _l10n.diaryEditLog),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('or removed from the day and put back', (tester) async {
+      await show(tester, plan: plan, arrange: () => log([bowl]));
+      await open(tester, 2);
+      await tester.tapId('diary-edit-remove');
+      await settleStorage(tester);
+      expect(find.text('Apple'), findsNothing);
+
+      // A logged one does not come back as planned.
+      await open(tester, 1);
+      await tester.tapId('diary-edit-remove');
+      await settleStorage(tester);
+      await settleStorage(tester);
+      expect(h.db.intakeBox.values, isEmpty);
+      expect(find.textContaining('oats'), findsNothing);
+
+      await tester.tap(find.text(_l10n.diaryPutBack(2)));
+      await settleStorage(tester);
+      expect(find.text('Apple'), findsOneWidget);
+      expect(find.textContaining('oats'), findsOneWidget);
+    });
+
+    testWidgets('another food keeps its nutrients', (tester) async {
+      await show(tester, arrange: () => log(templateItems));
+      await open(tester, 1);
+      expect(find.bySemanticsIdentifier('diary-edit-save'), findsNothing);
+      await tester.tapId('diary-edit-amount');
+      await settleStorage(tester);
+      expect(find.byType(EditDialog), findsOneWidget);
+    });
+
+    testWidgets('with large text', (tester) async {
+      await show(tester, plan: plan, textScale: 2);
+      await open(tester, 1);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('another day shows what was eaten, not the plan', (tester) async {

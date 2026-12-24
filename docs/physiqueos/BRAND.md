@@ -60,7 +60,7 @@ Space Grotesk and JetBrains Mono as well; they are not used.
 |---|---|
 | Android launcher icon (adaptive, themed) | done (M1, B4) |
 | Android 12+ splash icon | done (M1, B4): the lime "P" on an ink circle; the window is black, like the Flutter splash after it |
-| Flutter splash | done (M1, B4): the same lime "P", which gives way to a photo and the greeting; black in both modes |
+| Flutter splash | done (M1, B4): the same lime "P", which gives way to three lifts, then a photo and the greeting; black in both modes |
 | Version banner, About dialog icon | done (M1, B4): the "P" in ink on light themes and lime on dark ones (`PhysiqueOSLogo`) |
 | App name in the app's text, every language | done (M1, B6): `tool/physiqueos/rebrand_arb.dart` |
 | App palette | done (M2, S9): `AppPalette.light` and `AppPalette.dark` are green on light grey and on black (`lib/physiqueos/core/theme/physique_theme.dart`); text passes AA. Material You and a saved accent still override the accent |

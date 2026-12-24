@@ -384,7 +384,26 @@
   },
   "templatesCopyHelp": "A template keeps its own copy of each food. Later changes to a food do not change it.",
   "templatesLogError": "The food could not be logged. Nothing was added. Please try again.",
+  "todaySetsDone": "{done} of {total} sets done",
+  "@todaySetsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reminders": "Reminders",
+  "remindersHelp": "What to remember every day",
+  "reminderAdd": "Add a reminder",
+  "reminderHint": "Soak chia seeds",
+  "reminderDelete": "Delete reminder",
+  "reminderBody": "Tick it off in PhysiqueOS when it is done.",
+  "reminderNotAllowed": "Notifications are off for PhysiqueOS, so it only shows on Today.",
   "gymTab": "Gym",
+  "mealsTab": "Meals",
   "gymStartEmpty": "Start empty workout",
   "gymResume": "Resume workout",
   "gymRunning": "Running since {time}",
@@ -396,6 +415,8 @@
     }
   },
   "gymRoutines": "Routines",
+  "gymRoutinesAll": "All routines",
+  "gymRoutinesOfDay": "Only the day’s workout",
   "gymRoutineNew": "New routine",
   "gymRoutineName": "Routine name",
   "gymRoutineHelp": "A routine is a list of exercises to start a workout from.",
@@ -542,6 +563,8 @@
     }
   },
   "gymSplits": "Workout splits",
+  "gymPlanChange": "Change plan",
+  "gymPlanKeep": "Keep my plan",
   "gymLevelBeginner": "Beginner",
   "gymLevelIntermediate": "Intermediate",
   "gymLevelAdvanced": "Advanced",
@@ -606,6 +629,7 @@
   },
   "steps": "Steps",
   "stepsNone": "No steps for today yet",
+  "stepsOff": "Not counting. Tap to turn it on.",
   "stepsNoneDay": "No steps",
   "stepsManual": "Entered by you",
   "stepsHealthConnect": "Health Connect",
@@ -623,7 +647,7 @@
   "stepsPhoneHelp": "Counts while you carry this phone, read whenever you open the app. Steps from before a restart, or from more than a day without opening the app, are missed. Steps after you last opened the app in the evening count for the next day. So the number is an estimate.",
   "stepsPhoneDenied": "Android did not allow it. You can allow “Physical activity” in the app's settings.",
   "stepsPhoneSettings": "Open settings",
-  "stepsPhoneMissing": "This phone's step counter did not answer. Not every phone has one.",
+  "stepsPhoneMissing": "This phone's step counter did not answer. Walk a few steps and try again. Not every phone has one.",
   "stepsHealthConnectAsk": "Read from Health Connect",
   "stepsHealthConnectHelp": "Adds up the steps of your watch and other apps without counting any twice.",
   "stepsHealthConnectDenied": "Health Connect did not allow reading steps.",
@@ -1250,6 +1274,10 @@
   "photosAdd": "Add a photo",
   "photosCamera": "Take a photo",
   "photosGallery": "Choose from the gallery",
+  "mealPhotos": "Meal pictures",
+  "mealPhotoAdd": "Add a picture",
+  "mealPhotosEmpty": "No pictures yet. Take one of your next meal.",
+  "mealPhotosPrivate": "Your meals, to look back at. They stay on this phone and are in your backup.",
   "photosGalleryHelp": "The app makes its own copy. The one in your gallery stays there.",
   "photosCompare": "Compare",
   "photosPickFailed": "The photo could not be opened. If you refused access to the camera, you can allow it in the phone's settings.",
@@ -1424,6 +1452,16 @@
     }
   },
   "liveRest": "rest",
+  "liveRestStart": "Rest timer",
+  "liveRestStop": "Skip",
+  "liveRestSeconds": "{seconds} s",
+  "@liveRestSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "liveRestLess": "15 seconds less rest",
   "liveRestMore": "15 seconds more rest",
   "liveLast": "Last time: {set}",
@@ -1457,6 +1495,31 @@
   },
   "gymTools": "More",
   "music": "Music",
+  "youtube": "YouTube",
+  "youtubeHelp": "Search, keep and play videos for the gym",
+  "youtubeSearch": "Search YouTube or paste a link",
+  "youtubePaste": "Add the copied link",
+  "youtubeEmpty": "Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.",
+  "youtubeChoose": "Choose a video",
+  "youtubeVideo": "YouTube video",
+  "youtubeOpenOne": "Open a video to add it",
+  "youtubeAdd": "Add to my list",
+  "youtubeRemove": "Remove from my list",
+  "youtubeAdded": "Added: {title}",
+  "@youtubeAdded": {"placeholders": {"title": {"type": "String"}}},
+  "youtubeNoLink": "That is not a link to a YouTube video or playlist.",
+  "youtubeNotFound": "YouTube cannot find this video, or it is private.",
+  "youtubeNotAllowed": "The owner lets this one play on YouTube only.",
+  "youtubeOffline": "YouTube cannot be reached. Check your internet.",
+  "youtubeFailed": "This video does not play here.",
+  "youtubeOpen": "Open in YouTube",
+  "musicYouTube": "YouTube Music",
+  "musicYouTubeIdle": "Nothing is playing. Open it and choose a song.",
+  "musicYouTubeMissing": "YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.",
+  "musicYouTubeInstall": "Install YouTube Music",
+  "musicYouTubeOpen": "Open YouTube Music",
+  "musicYouTubeAccess": "To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.",
+  "musicYouTubeRestricted": "Greyed out? In the phone's Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.",
   "musicHelp": "The songs on your phone, with a playlist for the gym",
   "musicGym": "Gym playlist",
   "musicWarmUp": "Warm-up",
@@ -1542,6 +1605,53 @@
     "placeholders": {
       "food": {
         "type": "String"
+      }
+    }
+  },
+  "diaryEdit": "Edit",
+  "diaryEditFood": "Edit {food}",
+  "@diaryEditFood": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryEditTitle": "Edit meal",
+  "diaryEditHelp": "Untick what you did not eat. This changes only this day, not your plan.",
+  "diaryEditAbout": "about {energy}",
+  "@diaryEditAbout": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryEditUnknown": "Not in the food database",
+  "diaryEditEaten": "What you ate",
+  "diaryEditNumbers": "Tap a number to change it.",
+  "diaryEditTakenOff": "What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.",
+  "diaryEditStillCounted": "Still counted, as it is not in the food database: {foods}. Tap a number to change it.",
+  "@diaryEditStillCounted": {
+    "placeholders": {
+      "foods": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryEditCalories": "Calories",
+  "diaryEditProtein": "Protein",
+  "diaryEditCarbs": "Carbs",
+  "diaryEditFat": "Fat",
+  "diaryEditLog": "Log what I ate",
+  "diaryEditSave": "Save",
+  "diaryEditAmount": "Change the amount",
+  "diaryEditRemove": "Remove from this day",
+  "diaryPutBack": "{count, plural, one{Put back 1 removed meal} other{Put back {count} removed meals}}",
+  "@diaryPutBack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
