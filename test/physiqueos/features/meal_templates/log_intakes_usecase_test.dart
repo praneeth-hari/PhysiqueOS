@@ -163,6 +163,30 @@ void main() {
     expect(await reconcileTrackedDays(h.db, offsetMinutes: 0), 0);
   });
 
+  test('an entry is replaced, or stays when that fails', () async {
+    final [breakfast, lunch] = templateItems;
+    await logIntakes(h).logItems([breakfast], day: today, operationId: 'a');
+    IntakeEntity logged() =>
+        IntakeEntity.fromIntakeDBO(h.db.intakeBox.values.single);
+    final before = logged();
+    await expectLater(
+      logIntakes(
+        h,
+        failAt: 1,
+      ).logItems([lunch], day: today, operationId: 'b', replacing: before),
+      throwsStateError,
+    );
+    expect(logged().id, before.id);
+    expect(tracked(), closeTo(kcalOf(150), 1e-6));
+
+    await logIntakes(
+      h,
+    ).logItems([lunch], day: today, operationId: 'b', replacing: before);
+    expect(logged().amount, 200);
+    expect(tracked(), closeTo(kcalOf(200), 1e-6));
+    expect(await reconcileTrackedDays(h.db, offsetMinutes: 0), 0);
+  });
+
   test('nothing is written into another profile', () async {
     final stamp = ProfileStamp.now();
     await h.switchTo('_b');
@@ -198,9 +222,12 @@ void main() {
       items: templateItems,
     );
     await templates.save(template);
+    await templates.setLeftOut(today, {'x|8:00 am'});
     final archive = await h.exportBackup();
 
     await templates.delete(template.id);
+    await templates.setLeftOut(today, const {});
+    expect(await templates.leftOutOn(today), isEmpty);
     await h.importBackup(old, dir);
     expect(await templates.getAll(), isEmpty);
 
@@ -209,6 +236,8 @@ void main() {
     final [restored] = await templates.getAll();
     expect(jsonEncode(restored.toJson()), jsonEncode(template.toJson()));
     expect(restored.kcal, closeTo(kcalOf(350), 1e-6));
+    expect(await templates.leftOutOn(today), {'x|8:00 am'});
+    expect(await templates.leftOutOn(GoalHarness.yesterday), isEmpty);
   });
 
   test('a template with a broken amount is refused', () {

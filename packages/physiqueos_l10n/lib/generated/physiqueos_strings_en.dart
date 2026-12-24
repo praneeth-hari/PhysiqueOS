@@ -648,7 +648,37 @@ class PhysiqueStringsEn extends PhysiqueStrings {
       'The food could not be logged. Nothing was added. Please try again.';
 
   @override
+  String todaySetsDone(int done, int total) {
+    return '$done of $total sets done';
+  }
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get remindersHelp => 'What to remember every day';
+
+  @override
+  String get reminderAdd => 'Add a reminder';
+
+  @override
+  String get reminderHint => 'Soak chia seeds';
+
+  @override
+  String get reminderDelete => 'Delete reminder';
+
+  @override
+  String get reminderBody => 'Tick it off in PhysiqueOS when it is done.';
+
+  @override
+  String get reminderNotAllowed =>
+      'Notifications are off for PhysiqueOS, so it only shows on Today.';
+
+  @override
   String get gymTab => 'Gym';
+
+  @override
+  String get mealsTab => 'Meals';
 
   @override
   String get gymStartEmpty => 'Start empty workout';
@@ -663,6 +693,12 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get gymRoutines => 'Routines';
+
+  @override
+  String get gymRoutinesAll => 'All routines';
+
+  @override
+  String get gymRoutinesOfDay => 'Only the day’s workout';
 
   @override
   String get gymRoutineNew => 'New routine';
@@ -922,6 +958,12 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get gymSplits => 'Workout splits';
 
   @override
+  String get gymPlanChange => 'Change plan';
+
+  @override
+  String get gymPlanKeep => 'Keep my plan';
+
+  @override
   String get gymLevelBeginner => 'Beginner';
 
   @override
@@ -1047,6 +1089,9 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get stepsNone => 'No steps for today yet';
 
   @override
+  String get stepsOff => 'Not counting. Tap to turn it on.';
+
+  @override
   String get stepsNoneDay => 'No steps';
 
   @override
@@ -1082,7 +1127,7 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get stepsPhoneMissing =>
-      'This phone\'s step counter did not answer. Not every phone has one.';
+      'This phone\'s step counter did not answer. Walk a few steps and try again. Not every phone has one.';
 
   @override
   String get stepsHealthConnectAsk => 'Read from Health Connect';
@@ -2014,6 +2059,19 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get photosGallery => 'Choose from the gallery';
 
   @override
+  String get mealPhotos => 'Meal pictures';
+
+  @override
+  String get mealPhotoAdd => 'Add a picture';
+
+  @override
+  String get mealPhotosEmpty => 'No pictures yet. Take one of your next meal.';
+
+  @override
+  String get mealPhotosPrivate =>
+      'Your meals, to look back at. They stay on this phone and are in your backup.';
+
+  @override
   String get photosGalleryHelp =>
       'The app makes its own copy. The one in your gallery stays there.';
 
@@ -2311,6 +2369,17 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get liveRest => 'rest';
 
   @override
+  String get liveRestStart => 'Rest timer';
+
+  @override
+  String get liveRestStop => 'Skip';
+
+  @override
+  String liveRestSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
   String get liveRestLess => '15 seconds less rest';
 
   @override
@@ -2342,6 +2411,89 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get music => 'Music';
+
+  @override
+  String get youtube => 'YouTube';
+
+  @override
+  String get youtubeHelp => 'Search, keep and play videos for the gym';
+
+  @override
+  String get youtubeSearch => 'Search YouTube or paste a link';
+
+  @override
+  String get youtubePaste => 'Add the copied link';
+
+  @override
+  String get youtubeEmpty =>
+      'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.';
+
+  @override
+  String get youtubeChoose => 'Choose a video';
+
+  @override
+  String get youtubeVideo => 'YouTube video';
+
+  @override
+  String get youtubeOpenOne => 'Open a video to add it';
+
+  @override
+  String get youtubeAdd => 'Add to my list';
+
+  @override
+  String get youtubeRemove => 'Remove from my list';
+
+  @override
+  String youtubeAdded(String title) {
+    return 'Added: $title';
+  }
+
+  @override
+  String get youtubeNoLink =>
+      'That is not a link to a YouTube video or playlist.';
+
+  @override
+  String get youtubeNotFound =>
+      'YouTube cannot find this video, or it is private.';
+
+  @override
+  String get youtubeNotAllowed =>
+      'The owner lets this one play on YouTube only.';
+
+  @override
+  String get youtubeOffline =>
+      'YouTube cannot be reached. Check your internet.';
+
+  @override
+  String get youtubeFailed => 'This video does not play here.';
+
+  @override
+  String get youtubeOpen => 'Open in YouTube';
+
+  @override
+  String get musicYouTube => 'YouTube Music';
+
+  @override
+  String get musicYouTubeIdle =>
+      'Nothing is playing. Open it and choose a song.';
+
+  @override
+  String get musicYouTubeMissing =>
+      'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.';
+
+  @override
+  String get musicYouTubeInstall => 'Install YouTube Music';
+
+  @override
+  String get musicYouTubeOpen => 'Open YouTube Music';
+
+  @override
+  String get musicYouTubeAccess =>
+      'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.';
+
+  @override
+  String get musicYouTubeRestricted =>
+      'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.';
 
   @override
   String get musicHelp =>
@@ -2473,6 +2625,79 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   @override
   String diaryLogFood(String food) {
     return 'Log $food';
+  }
+
+  @override
+  String get diaryEdit => 'Edit';
+
+  @override
+  String diaryEditFood(String food) {
+    return 'Edit $food';
+  }
+
+  @override
+  String get diaryEditTitle => 'Edit meal';
+
+  @override
+  String get diaryEditHelp =>
+      'Untick what you did not eat. This changes only this day, not your plan.';
+
+  @override
+  String diaryEditAbout(String energy) {
+    return 'about $energy';
+  }
+
+  @override
+  String get diaryEditUnknown => 'Not in the food database';
+
+  @override
+  String get diaryEditEaten => 'What you ate';
+
+  @override
+  String get diaryEditNumbers => 'Tap a number to change it.';
+
+  @override
+  String get diaryEditTakenOff =>
+      'What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.';
+
+  @override
+  String diaryEditStillCounted(String foods) {
+    return 'Still counted, as it is not in the food database: $foods. Tap a number to change it.';
+  }
+
+  @override
+  String get diaryEditCalories => 'Calories';
+
+  @override
+  String get diaryEditProtein => 'Protein';
+
+  @override
+  String get diaryEditCarbs => 'Carbs';
+
+  @override
+  String get diaryEditFat => 'Fat';
+
+  @override
+  String get diaryEditLog => 'Log what I ate';
+
+  @override
+  String get diaryEditSave => 'Save';
+
+  @override
+  String get diaryEditAmount => 'Change the amount';
+
+  @override
+  String get diaryEditRemove => 'Remove from this day';
+
+  @override
+  String diaryPutBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Put back $count removed meals',
+      one: 'Put back 1 removed meal',
+    );
+    return '$_temp0';
   }
 
   @override

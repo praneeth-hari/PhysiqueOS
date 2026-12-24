@@ -1153,11 +1153,65 @@ abstract class PhysiqueStrings {
   /// **'The food could not be logged. Nothing was added. Please try again.'**
   String get templatesLogError;
 
+  /// No description provided for @todaySetsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} sets done'**
+  String todaySetsDone(int done, int total);
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @remindersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What to remember every day'**
+  String get remindersHelp;
+
+  /// No description provided for @reminderAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder'**
+  String get reminderAdd;
+
+  /// No description provided for @reminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Soak chia seeds'**
+  String get reminderHint;
+
+  /// No description provided for @reminderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder'**
+  String get reminderDelete;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick it off in PhysiqueOS when it is done.'**
+  String get reminderBody;
+
+  /// No description provided for @reminderNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for PhysiqueOS, so it only shows on Today.'**
+  String get reminderNotAllowed;
+
   /// No description provided for @gymTab.
   ///
   /// In en, this message translates to:
   /// **'Gym'**
   String get gymTab;
+
+  /// No description provided for @mealsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get mealsTab;
 
   /// No description provided for @gymStartEmpty.
   ///
@@ -1182,6 +1236,18 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Routines'**
   String get gymRoutines;
+
+  /// No description provided for @gymRoutinesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All routines'**
+  String get gymRoutinesAll;
+
+  /// No description provided for @gymRoutinesOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the day’s workout'**
+  String get gymRoutinesOfDay;
 
   /// No description provided for @gymRoutineNew.
   ///
@@ -1639,6 +1705,18 @@ abstract class PhysiqueStrings {
   /// **'Workout splits'**
   String get gymSplits;
 
+  /// No description provided for @gymPlanChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change plan'**
+  String get gymPlanChange;
+
+  /// No description provided for @gymPlanKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my plan'**
+  String get gymPlanKeep;
+
   /// No description provided for @gymLevelBeginner.
   ///
   /// In en, this message translates to:
@@ -1861,6 +1939,12 @@ abstract class PhysiqueStrings {
   /// **'No steps for today yet'**
   String get stepsNone;
 
+  /// No description provided for @stepsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counting. Tap to turn it on.'**
+  String get stepsOff;
+
   /// No description provided for @stepsNoneDay.
   ///
   /// In en, this message translates to:
@@ -1924,7 +2008,7 @@ abstract class PhysiqueStrings {
   /// No description provided for @stepsPhoneMissing.
   ///
   /// In en, this message translates to:
-  /// **'This phone\'s step counter did not answer. Not every phone has one.'**
+  /// **'This phone\'s step counter did not answer. Walk a few steps and try again. Not every phone has one.'**
   String get stepsPhoneMissing;
 
   /// No description provided for @stepsHealthConnectAsk.
@@ -3367,6 +3451,30 @@ abstract class PhysiqueStrings {
   /// **'Choose from the gallery'**
   String get photosGallery;
 
+  /// No description provided for @mealPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal pictures'**
+  String get mealPhotos;
+
+  /// No description provided for @mealPhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a picture'**
+  String get mealPhotoAdd;
+
+  /// No description provided for @mealPhotosEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pictures yet. Take one of your next meal.'**
+  String get mealPhotosEmpty;
+
+  /// No description provided for @mealPhotosPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your meals, to look back at. They stay on this phone and are in your backup.'**
+  String get mealPhotosPrivate;
+
   /// No description provided for @photosGalleryHelp.
   ///
   /// In en, this message translates to:
@@ -3853,6 +3961,24 @@ abstract class PhysiqueStrings {
   /// **'rest'**
   String get liveRest;
 
+  /// No description provided for @liveRestStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest timer'**
+  String get liveRestStart;
+
+  /// No description provided for @liveRestStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get liveRestStop;
+
+  /// No description provided for @liveRestSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String liveRestSeconds(int seconds);
+
   /// No description provided for @liveRestLess.
   ///
   /// In en, this message translates to:
@@ -3906,6 +4032,150 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Music'**
   String get music;
+
+  /// No description provided for @youtube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube'**
+  String get youtube;
+
+  /// No description provided for @youtubeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, keep and play videos for the gym'**
+  String get youtubeHelp;
+
+  /// No description provided for @youtubeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search YouTube or paste a link'**
+  String get youtubeSearch;
+
+  /// No description provided for @youtubePaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the copied link'**
+  String get youtubePaste;
+
+  /// No description provided for @youtubeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.'**
+  String get youtubeEmpty;
+
+  /// No description provided for @youtubeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a video'**
+  String get youtubeChoose;
+
+  /// No description provided for @youtubeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube video'**
+  String get youtubeVideo;
+
+  /// No description provided for @youtubeOpenOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a video to add it'**
+  String get youtubeOpenOne;
+
+  /// No description provided for @youtubeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my list'**
+  String get youtubeAdd;
+
+  /// No description provided for @youtubeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my list'**
+  String get youtubeRemove;
+
+  /// No description provided for @youtubeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {title}'**
+  String youtubeAdded(String title);
+
+  /// No description provided for @youtubeNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a link to a YouTube video or playlist.'**
+  String get youtubeNoLink;
+
+  /// No description provided for @youtubeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube cannot find this video, or it is private.'**
+  String get youtubeNotFound;
+
+  /// No description provided for @youtubeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner lets this one play on YouTube only.'**
+  String get youtubeNotAllowed;
+
+  /// No description provided for @youtubeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube cannot be reached. Check your internet.'**
+  String get youtubeOffline;
+
+  /// No description provided for @youtubeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This video does not play here.'**
+  String get youtubeFailed;
+
+  /// No description provided for @youtubeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in YouTube'**
+  String get youtubeOpen;
+
+  /// No description provided for @musicYouTube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Music'**
+  String get musicYouTube;
+
+  /// No description provided for @musicYouTubeIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is playing. Open it and choose a song.'**
+  String get musicYouTubeIdle;
+
+  /// No description provided for @musicYouTubeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.'**
+  String get musicYouTubeMissing;
+
+  /// No description provided for @musicYouTubeInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install YouTube Music'**
+  String get musicYouTubeInstall;
+
+  /// No description provided for @musicYouTubeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open YouTube Music'**
+  String get musicYouTubeOpen;
+
+  /// No description provided for @musicYouTubeAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.'**
+  String get musicYouTubeAccess;
+
+  /// No description provided for @musicYouTubeRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.'**
+  String get musicYouTubeRestricted;
 
   /// No description provided for @musicHelp.
   ///
@@ -4122,6 +4392,120 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Log {food}'**
   String diaryLogFood(String food);
+
+  /// No description provided for @diaryEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get diaryEdit;
+
+  /// No description provided for @diaryEditFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {food}'**
+  String diaryEditFood(String food);
+
+  /// No description provided for @diaryEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meal'**
+  String get diaryEditTitle;
+
+  /// No description provided for @diaryEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Untick what you did not eat. This changes only this day, not your plan.'**
+  String get diaryEditHelp;
+
+  /// No description provided for @diaryEditAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'about {energy}'**
+  String diaryEditAbout(String energy);
+
+  /// No description provided for @diaryEditUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the food database'**
+  String get diaryEditUnknown;
+
+  /// No description provided for @diaryEditEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'What you ate'**
+  String get diaryEditEaten;
+
+  /// No description provided for @diaryEditNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a number to change it.'**
+  String get diaryEditNumbers;
+
+  /// No description provided for @diaryEditTakenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.'**
+  String get diaryEditTakenOff;
+
+  /// No description provided for @diaryEditStillCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Still counted, as it is not in the food database: {foods}. Tap a number to change it.'**
+  String diaryEditStillCounted(String foods);
+
+  /// No description provided for @diaryEditCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get diaryEditCalories;
+
+  /// No description provided for @diaryEditProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get diaryEditProtein;
+
+  /// No description provided for @diaryEditCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get diaryEditCarbs;
+
+  /// No description provided for @diaryEditFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get diaryEditFat;
+
+  /// No description provided for @diaryEditLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log what I ate'**
+  String get diaryEditLog;
+
+  /// No description provided for @diaryEditSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get diaryEditSave;
+
+  /// No description provided for @diaryEditAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the amount'**
+  String get diaryEditAmount;
+
+  /// No description provided for @diaryEditRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this day'**
+  String get diaryEditRemove;
+
+  /// No description provided for @diaryPutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Put back 1 removed meal} other{Put back {count} removed meals}}'**
+  String diaryPutBack(int count);
 
   /// No description provided for @diaryAdd.
   ///

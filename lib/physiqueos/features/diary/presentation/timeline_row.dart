@@ -1,5 +1,7 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/presentation/widgets/meal_value_unit_text.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
@@ -34,6 +36,10 @@ class TimelineRow extends StatelessWidget {
 
   /// Null when it is logged, and while another one is being logged.
   final VoidCallback? onLog;
+  final VoidCallback onEdit;
+
+  /// The user's own picture of this meal.
+  final File? picture;
 
   const TimelineRow({
     super.key,
@@ -48,6 +54,8 @@ class TimelineRow extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onLog,
+    required this.onEdit,
+    this.picture,
   });
 
   @override
@@ -65,7 +73,10 @@ class TimelineRow extends StatelessWidget {
       EnergyDisplay.formatWithUnit(context, entry.kcal),
       if (entry.protein.isFinite) l10n.diaryProtein(entry.protein.round()),
     ].join(', ');
-    final photo = photoOf(entry.name);
+    final ImageProvider<Object>? photo = switch (picture) {
+      final file? => ResizeImage(FileImage(file), width: 160),
+      null => photoOf(entry.name),
+    };
     return _Line(
       hasTimes: hasTimes,
       time: when,
@@ -101,9 +112,11 @@ class TimelineRow extends StatelessWidget {
           ),
       ],
       photo: photo,
-      button: entry.isLogged
-          ? null
-          : Semantics(
+      button: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!entry.isLogged)
+            Semantics(
               identifier: '$id-log',
               container: true,
               label: l10n.diaryLogFood(entry.name ?? '?'),
@@ -114,6 +127,23 @@ class TimelineRow extends StatelessWidget {
                   ? _LogButton(onPressed: onLog, label: l10n.diaryLog)
                   : TextButton(onPressed: onLog, child: Text(l10n.diaryLog)),
             ),
+          Semantics(
+            identifier: '$id-edit',
+            container: true,
+            label: l10n.diaryEditFood(entry.name ?? '?'),
+            button: true,
+            excludeSemantics: true,
+            onTap: onEdit,
+            child: TextButton(
+              onPressed: onEdit,
+              style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurfaceVariant,
+              ),
+              child: Text(l10n.diaryEdit),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -309,6 +339,9 @@ class _Line extends StatelessWidget {
                             height: 48,
                             fit: BoxFit.cover,
                             excludeFromSemantics: true,
+                            // The file may be gone.
+                            errorBuilder: (_, _, _) =>
+                                const SizedBox.square(dimension: 48),
                           ),
                         ),
                       ),

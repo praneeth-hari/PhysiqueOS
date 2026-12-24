@@ -47,6 +47,9 @@ class _TodayTilesState extends State<TodayTiles>
 
   /// Of the last seven days, today last.
   List<DailySteps>? _steps;
+
+  /// Whether nothing counts steps, so none will come by themselves.
+  bool _isOff = false;
   int _reads = 0;
 
   // Built anew on scrolling back, it would change and make the page jump.
@@ -78,11 +81,17 @@ class _TodayTilesState extends State<TodayTiles>
     if (service == null) return;
     final read = ++_reads;
     List<DailySteps>? steps;
+    var isOff = false;
     try {
       if ((await locator<GetConfigUsecase>().getConfig())
           .showActivityTracking) {
         final today = DateTime.parse(await service.today());
         final days = await locator<StepRepository>().getAll();
+        isOff =
+            service.phone.isSupported &&
+            !await service.healthConnect.isAvailable() &&
+            !(await locator<StepRepository>().countsWithPhone() &&
+                await service.phone.isAllowed());
         steps = [
           for (var ago = 6; ago >= 0; ago--)
             days[DayBoundaryCalc.dayKeyOf(
@@ -95,7 +104,11 @@ class _TodayTilesState extends State<TodayTiles>
     } on Object catch (e, stack) {
       _log.warning("Could not read today's steps", e, stack);
     }
-    if (mounted && read == _reads) setState(() => _steps = steps);
+    if (!mounted || read != _reads) return;
+    setState(() {
+      _steps = steps;
+      _isOff = isOff;
+    });
   }
 
   @override
@@ -165,7 +178,7 @@ class _TodayTilesState extends State<TodayTiles>
       label: l10n.steps,
       value: today.steps == null ? '–' : formatSteps(context, today.steps!),
       detail: today.steps == null
-          ? l10n.stepsNone
+          ? (_isOff ? l10n.stepsOff : l10n.stepsNone)
           : today.source?.label(l10n) ?? '',
       color: PhysiqueOSColors.walking,
       onLight: const Color(0xFF7A5A00),

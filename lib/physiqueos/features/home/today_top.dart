@@ -22,12 +22,16 @@ import 'package:opennutritracker/physiqueos/features/workouts/presentation/start
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_card.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 typedef _Training = ({
   DateTime today,
   TrainingWeek? week,
   WorkoutSession? running,
+  TrainedMuscles? Function(Exercise) musclesOf,
 });
 
 /// The top of Today (seam S3): the greeting and the day's workout, or the one
@@ -75,6 +79,7 @@ class _TodayTopState extends State<TodayTop>
         week: await loadTrainingWeek(),
         running: (await locator<WorkoutRepository>().getSessions())
             .firstWhereOrNull((session) => !session.isFinished),
+        musclesOf: await loadKnownMuscles(),
       );
     } on Object catch (e, stack) {
       _log.warning("Could not read today's training", e, stack);
@@ -196,13 +201,26 @@ class _TodayTopState extends State<TodayTop>
     );
   }
 
+  /// Null for a workout without a set yet.
+  static String? _setsDone(PhysiqueStrings l10n, WorkoutSession session) {
+    final sets = [
+      for (final exercise in session.exercises)
+        ...exercise.sets.where((set) => !set.isWarmUp),
+    ];
+    if (sets.isEmpty) return null;
+    return l10n.todaySetsDone(
+      sets.where((set) => set.isDone).length,
+      sets.length,
+    );
+  }
+
   /// What to say about the day, and the card that says more.
   (String, Widget) _heroOf(
     BuildContext context,
     PhysiqueStrings l10n,
     _Training training,
   ) {
-    final (:today, :week, :running) = training;
+    final (:today, :week, :running, :musclesOf) = training;
     void openWeek() => WeekScreen.open(context);
     if (running != null) {
       void resume() => WorkoutScreen.open(context, running);
@@ -211,9 +229,13 @@ class _TodayTopState extends State<TodayTop>
         TodayHero(
           id: 'home-workout-resume',
           title: running.name,
-          detail: l10n.gymRunning(
-            TimeOfDay.fromDateTime(running.start).format(context),
-          ),
+          detail: [
+            l10n.gymRunning(
+              TimeOfDay.fromDateTime(running.start).format(context),
+            ),
+            _setsDone(l10n, running),
+          ].nonNulls.join('\n'),
+          muscles: setsPerMuscle(running.exercises, musclesOf),
           onTap: resume,
           onStart: resume,
           startLabel: l10n.todayResume,
@@ -240,6 +262,7 @@ class _TodayTopState extends State<TodayTop>
           id: 'home-week',
           title: due.routine.name,
           exercises: due.routine.exercises,
+          muscles: setsPerMuscle(due.routine.exercises, musclesOf),
           onTap: openWeek,
           onStart: () => _start(due.routine),
           startLabel: l10n.todayStart,
@@ -262,6 +285,9 @@ class _TodayTopState extends State<TodayTop>
         id: 'home-week',
         title: done?.routine.name ?? l10n.weekRest,
         detail: afterwards,
+        muscles: done == null
+            ? const {}
+            : setsPerMuscle(done.routine.exercises, musclesOf),
         isDone: done != null,
         onTap: openWeek,
       ),

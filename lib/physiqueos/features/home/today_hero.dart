@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/body_figure.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_map.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/live_workout.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
-/// The large card on Today: a workout, beside a photo. It is dark on every
-/// page, as the photo is.
+/// The large card on Today: a workout, beside a body with its muscles lit. It
+/// is dark on every page, as the body is.
 class TodayHero extends StatelessWidget {
   final String id;
   final String title;
@@ -16,6 +20,9 @@ class TodayHero extends StatelessWidget {
 
   /// Counted in place of [detail].
   final List<SessionExercise>? exercises;
+
+  /// The sets of each muscle the workout trains, to light them up.
+  final Map<Muscle, int> muscles;
   final bool isDone;
   final VoidCallback onTap;
 
@@ -29,14 +36,14 @@ class TodayHero extends StatelessWidget {
     required this.title,
     this.detail,
     this.exercises,
+    this.muscles = const {},
     this.isDone = false,
     required this.onTap,
     this.onStart,
     this.startLabel,
   });
 
-  static const _ground = Color(0xFF0B0705);
-  static const _photo = AssetImage('assets/physiqueos/photos/barbell.webp');
+  static const _bodyHeight = 270.0;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +53,6 @@ class TodayHero extends StatelessWidget {
       identifier: id,
       container: true,
       child: Material(
-        color: _ground,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(32),
@@ -54,81 +60,54 @@ class TodayHero extends StatelessWidget {
             color: PhysiqueOSColors.training.withValues(alpha: 0.22),
           ),
         ),
-        child: InkWell(
-          onTap: onTap,
-          child: isWide ? _beside(context) : _above(context),
+        child: Ink(
+          decoration: trainingGlow,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(Dimens.spacing16),
+              child: isWide
+                  ? Row(
+                      spacing: Dimens.spacing16,
+                      children: [
+                        _body(),
+                        Expanded(child: _words(context)),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Dimens.spacing16,
+                      children: [
+                        Center(child: _body()),
+                        _words(context),
+                      ],
+                    ),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _beside(BuildContext context) => LayoutBuilder(
-    builder: (context, space) => Stack(
-      children: [
-        Positioned(
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: space.maxWidth * 0.62,
-          child: _fading(
-            const Alignment(0.05, 0),
-            Alignment.centerRight,
-            const Alignment(-0.6, -1),
-          ),
-        ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 256),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              space.maxWidth * 0.53,
-              Dimens.spacing20,
-              Dimens.spacing20,
-              Dimens.spacing20,
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              heightFactor: 1,
-              child: _words(context),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _above(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SizedBox(
-        height: 220,
-        child: _fading(
-          const Alignment(0, 0.3),
-          Alignment.bottomCenter,
-          const Alignment(0, -0.6),
-        ),
+  /// From the side that shows more of the workout.
+  Widget _body() {
+    int setsOn(BodyFigure figure) => [
+      for (final MapEntry(:key, :value) in muscles.entries)
+        if (figure.muscles.containsKey(key)) value,
+    ].sum;
+    final figure = setsOn(BodyFigure.back) > setsOn(BodyFigure.front)
+        ? BodyFigure.back
+        : BodyFigure.front;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: _bodyHeight,
+        width: _bodyHeight * BodyFigure.size.aspectRatio,
+        child: BodyView(figure, {
+          for (final muscle in muscles.keys) muscle: PhysiqueOSColors.training,
+        }, glows: true),
       ),
-      Padding(
-        padding: const EdgeInsets.all(Dimens.spacing20),
-        child: _words(context),
-      ),
-    ],
-  );
-
-  /// The photo, gone into the ground of the card by [end].
-  Widget _fading(Alignment begin, Alignment end, Alignment alignment) =>
-      ExcludeSemantics(
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: begin,
-              end: end,
-              colors: [_ground.withValues(alpha: 0), _ground],
-            ),
-          ),
-          child: Image(image: _photo, fit: BoxFit.cover, alignment: alignment),
-        ),
-      );
+    );
+  }
 
   Widget _words(BuildContext context) {
     final l10n = physiqueStringsOf(context);

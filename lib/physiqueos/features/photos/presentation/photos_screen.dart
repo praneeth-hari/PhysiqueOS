@@ -24,40 +24,9 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 /// Returns null when the user took or chose none.
 typedef PickPhoto = Future<XFile?> Function(ImageSource source);
 
-typedef _Loaded = ({PhotoAlbum album, bool isInBackup});
-
-/// The progress photos by month, the newest first.
-class PhotosScreen extends StatefulWidget {
-  final PickPhoto? pick;
-
-  const PhotosScreen({super.key, this.pick});
-
-  static Future<void> open(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const PhotosScreen()));
-
-  @override
-  State<PhotosScreen> createState() => _PhotosScreenState();
-}
-
-class _PhotosScreenState extends State<PhotosScreen> {
-  static final _log = Logger('PhotosScreen');
-
-  final _stamp = ProfileStamp.now();
-  PhotoAngle? _angle;
-  bool _isPicking = false;
-
-  static Future<_Loaded> _load() async {
-    final photos = locator<PhotoRepository>();
-    return (
-      album: await photos.getAlbum(),
-      isInBackup: await photos.isInBackup(),
-    );
-  }
-
-  Future<void> _add() async {
-    if (_isPicking) return;
-    final source = await showModalBottomSheet<ImageSource>(
+/// The camera or the gallery; null when neither.
+Future<ImageSource?> askPhotoSource(BuildContext context) =>
+    showModalBottomSheet<ImageSource>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -91,6 +60,41 @@ class _PhotosScreenState extends State<PhotosScreen> {
         );
       },
     );
+
+typedef _Loaded = ({PhotoAlbum album, bool isInBackup});
+
+/// The progress photos by month, the newest first.
+class PhotosScreen extends StatefulWidget {
+  final PickPhoto? pick;
+
+  const PhotosScreen({super.key, this.pick});
+
+  static Future<void> open(BuildContext context) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const PhotosScreen()));
+
+  @override
+  State<PhotosScreen> createState() => _PhotosScreenState();
+}
+
+class _PhotosScreenState extends State<PhotosScreen> {
+  static final _log = Logger('PhotosScreen');
+
+  final _stamp = ProfileStamp.now();
+  PhotoAngle? _angle;
+  bool _isPicking = false;
+
+  static Future<_Loaded> _load() async {
+    final photos = locator<PhotoRepository>();
+    return (
+      album: await photos.getAlbum(),
+      isInBackup: await photos.isInBackup(),
+    );
+  }
+
+  Future<void> _add() async {
+    if (_isPicking) return;
+    final source = await askPhotoSource(context);
     if (source == null || !mounted) return;
     _isPicking = true;
     final messenger = ScaffoldMessenger.of(context);

@@ -10,6 +10,7 @@ import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/features/shell/physiqueos_shell_tabs.dart';
 import 'package:opennutritracker/physiqueos/features/shell/shell_tab.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../../helpers/test_l10n.dart';
 
@@ -57,8 +58,8 @@ void main() {
     final context = tester.element(find.byType(SizedBox));
     expect(tabs.map((t) => t.label(context)), [
       l10nEn.homeLabel,
-      l10nEn.diaryLabel,
-      l10nEn.trendsLabel,
+      physiqueStringsFor(const Locale('en')).mealsTab,
+      physiqueStringsFor(const Locale('en')).progress,
       l10nEn.youLabel,
     ]);
     for (final tab in tabs.skip(1)) {

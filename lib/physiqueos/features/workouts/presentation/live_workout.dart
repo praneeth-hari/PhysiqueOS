@@ -13,7 +13,10 @@ import 'package:opennutritracker/physiqueos/core/presentation/slide_action.dart'
 import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_bar.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_panel.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/barbell.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
@@ -132,16 +135,29 @@ class _LiveWorkoutState extends State<LiveWorkout> {
     widget.onChanged(_exercises);
   }
 
-  void _rest() {
+  /// The lengths of a rest that take one tap.
+  static const _rests = [60, 90, 120];
+
+  void _stopRest() {
     _restTimer?.cancel();
     _restSince = null;
-    if (_nextFrom(0) == null) return;
+  }
+
+  /// After a set, while there is another one to do.
+  void _rest() {
+    _stopRest();
+    if (_nextFrom(0) != null) _countDown();
+  }
+
+  void _countDown() {
+    _stopRest();
     _restSince = DateTime.now();
     _restTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_restLeft <= 0) {
         timer.cancel();
         _restSince = null;
         HapticFeedback.heavyImpact();
+        AppSounds.instance?.play(AppSound.workoutDone);
       }
       setState(() {});
     });
@@ -206,6 +222,19 @@ class _LiveWorkoutState extends State<LiveWorkout> {
     final isMusicPinned = MediaQuery.sizeOf(context).height >= 700;
     return Column(
       children: [
+        // Below YouTube's smallest size it may not play at all.
+        if (YouTubeStation.instance case final station?
+            when !isTyping || isMusicPinned)
+          ListenableBuilder(
+            listenable: station,
+            builder: (context, _) => station.isInWorkout
+                ? YouTubePanel(
+                    station,
+                    onChoose: () =>
+                        YouTubeScreen.open(context, station, isChooser: true),
+                  )
+                : const SizedBox.shrink(),
+          ),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
@@ -417,6 +446,44 @@ class _LiveWorkoutState extends State<LiveWorkout> {
           ),
       ],
     );
+    // A length, while it counts down, or the way to start it.
+    final restChoices = Wrap(
+      spacing: Dimens.spacing8,
+      runSpacing: Dimens.spacing8,
+      children: [
+        if (isResting) ...[
+          for (final seconds in _rests)
+            Semantics(
+              identifier: 'live-rest-$seconds',
+              selected: seconds == _restSeconds,
+              button: true,
+              child: _restButton(
+                l10n.liveRestSeconds(seconds),
+                isChosen: seconds == _restSeconds,
+                onTap: () => setState(() {
+                  _restSeconds = seconds;
+                  _countDown();
+                }),
+              ),
+            ),
+          Semantics(
+            identifier: 'live-rest-stop',
+            child: _restButton(
+              l10n.liveRestStop,
+              onTap: () => setState(_stopRest),
+            ),
+          ),
+        ] else
+          Semantics(
+            identifier: 'live-rest-start',
+            child: _restButton(
+              l10n.liveRestStart,
+              icon: Icons.timer_outlined,
+              onTap: () => setState(_countDown),
+            ),
+          ),
+      ],
+    );
     final isWide = MediaQuery.textScalerOf(context).scale(10) <= 13;
     return Material(
       clipBehavior: Clip.antiAlias,
@@ -429,22 +496,48 @@ class _LiveWorkoutState extends State<LiveWorkout> {
       child: Ink(
         decoration: trainingGlow,
         padding: const EdgeInsets.all(Dimens.spacing16),
-        child: isWide
-            ? Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Dimens.spacing12,
+          children: [
+            if (isWide)
+              Row(
                 spacing: Dimens.spacing16,
                 children: [
                   ring,
                   Expanded(child: words),
                 ],
               )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Dimens.spacing12,
-                children: [ring, words],
-              ),
+            else ...[
+              ring,
+              words,
+            ],
+            restChoices,
+          ],
+        ),
       ),
     );
   }
+
+  Widget _restButton(
+    String label, {
+    required VoidCallback onTap,
+    IconData? icon,
+    bool isChosen = false,
+  }) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: isChosen ? Colors.black : Colors.white,
+      backgroundColor: isChosen ? PhysiqueOSColors.training : null,
+      side: BorderSide(
+        color: isChosen ? PhysiqueOSColors.training : Colors.white30,
+      ),
+      minimumSize: const Size(48, 48),
+      padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
+    ),
+    onPressed: onTap,
+    icon: icon == null ? null : Icon(icon, size: 18),
+    label: Text(label),
+  );
 
   Widget _pills(BuildContext context, PhysiqueStrings l10n, _Place place) {
     final theme = Theme.of(context);

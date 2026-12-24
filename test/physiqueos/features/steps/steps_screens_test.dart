@@ -53,7 +53,7 @@ void main() {
     tester,
   ) async {
     await show(tester, home: today);
-    expect(find.text(_l10n.stepsNone), findsOneWidget);
+    expect(find.text(_l10n.stepsOff), findsOneWidget);
     await tester.tapId('home-steps');
     await tester.tapId('steps-day-2026-10-14');
     await tester.enterId('physique-text-input', '8412');
@@ -66,6 +66,18 @@ void main() {
     await tester.tapId('home-steps');
     await tester.tapId('steps-clear-2026-10-14');
     expect(find.text('8,412 · ${_l10n.stepsManual}'), findsNothing);
+  });
+
+  testWidgets('Today says whether anything counts', (tester) async {
+    await show(tester, home: today);
+    await tester.runAsync(h.service.startCountingWithPhone);
+    await settleStorage(tester);
+    expect(find.text(_l10n.stepsNone), findsOneWidget);
+
+    h.phone.allowed = false;
+    await tester.runAsync(h.service.refresh);
+    await settleStorage(tester);
+    expect(find.text(_l10n.stepsOff), findsOneWidget);
   });
 
   testWidgets('the phone\'s steps are labelled partial', (tester) async {

@@ -158,12 +158,20 @@ class PlanImporter {
   }
 
   /// The meal as one entry with the plan's own numbers: 100 % is all of it.
-  static TemplateItem itemOf(MealDraft meal) => TemplateItem(
+  static TemplateItem itemOf(MealDraft meal, {String? code}) => TemplateItem(
     meal: MealEntity(
-      code: physiqueId(
-        'planMeal',
-        [meal.food, meal.kcal, meal.protein, meal.carbs, meal.fat].join('|'),
-      ),
+      code:
+          code ??
+          physiqueId(
+            'planMeal',
+            [
+              meal.food,
+              meal.kcal,
+              meal.protein,
+              meal.carbs,
+              meal.fat,
+            ].join('|'),
+          ),
       name: meal.food,
       url: null,
       mealQuantity: '100',

@@ -158,5 +158,5 @@ counts as failure. Do 1 to 10 first.
 5. Play forms and the health declaration; internal test track.
 6. Error state for Home; feedback for sets without repetitions.
 7. Fill the largest food gaps from a source with a suitable licence.
-8. Steps from Health Connect, after Google approves `READ_STEPS`
-   ([how](STEPS.md#health-connect)).
+8. Google's approval of `READ_STEPS` before a release on Play
+   ([notes](STEPS.md#health-connect)).

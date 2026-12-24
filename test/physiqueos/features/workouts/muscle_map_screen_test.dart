@@ -101,7 +101,7 @@ void main() {
     );
     await tester.tapAt(
       front.topLeft +
-          const Offset(80, 98) * (front.width / BodyFigure.size.width),
+          const Offset(445, 410) * (front.width / BodyFigure.size.width),
     );
     await settleStorage(tester);
     expect(find.widgetWithText(AppBar, _l10n.gymMuscleChest), findsOne);
