@@ -3,6 +3,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:opennutritracker/core/domain/usecase/get_profiles_usecase.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/physiqueos/features/reminders/data/reminder_repository.dart';
+import 'package:opennutritracker/physiqueos/features/reminders/presentation/reminders_card.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/home/name_card.dart';
 import 'package:opennutritracker/physiqueos/features/home/today_top.dart';
@@ -38,6 +40,8 @@ List<Widget> physiqueOSTodayTop(BuildContext context) => [
 /// is not registered.
 List<Widget> physiqueOSTodayCards(BuildContext context) => [
   // Not const, see above.
+  // ignore: prefer_const_constructors
+  if (locator.isRegistered<ReminderRepository>()) RemindersCard(),
   // ignore: prefer_const_constructors
   if (locator.isRegistered<RecapService>()) RecapCard(),
   // ignore: prefer_const_constructors

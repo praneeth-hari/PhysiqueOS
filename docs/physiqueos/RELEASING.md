@@ -69,9 +69,11 @@ about upstream's app (it also has a backend and crash reports).
 | Crash logs, diagnostics | check | check | Sentry is off; ML Kit's own disclosure says what to declare for it |
 | Location | no | no | no permission; nothing derives it |
 
-- **Health apps declaration:** needed for `READ_EXERCISE` and
-  `READ_TOTAL_CALORIES_BURNED`. If it is refused, both have to be removed.
-  `READ_STEPS` is not in the app.
+- **Health apps declaration:** needed for `READ_EXERCISE`,
+  `READ_TOTAL_CALORIES_BURNED` and `READ_STEPS`. A refused one has to be removed
+  ([steps](STEPS.md#health-connect)).
+- **Notification access:** used only to show and control the YouTube Music
+  player; say so if Play asks.
 - **Encrypted in transit:** every address above is HTTPS, except an AI server
   the user runs in their own network, which may be plain HTTP.
 - **Account deletion:** there are no accounts.

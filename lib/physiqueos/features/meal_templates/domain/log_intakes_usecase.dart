@@ -43,11 +43,14 @@ class LogIntakesUsecase {
   /// [operationId], after a double tap or a crash, adds only what is missing.
   /// Returns false, having written nothing, when the profile changed since
   /// [startedOn].
+  ///
+  /// With [replacing], that entry goes as they come.
   Future<bool> logItems(
     List<TemplateItem> items, {
     required DateTime day,
     required String operationId,
     ProfileStamp? startedOn,
+    IntakeEntity? replacing,
   }) async =>
       await withTrackedDayLockOnProfile<bool>(() async {
         final config = await _getConfig.getConfig();
@@ -57,6 +60,7 @@ class LogIntakesUsecase {
         await _createDay(label);
 
         final written = <IntakeEntity>[];
+        IntakeEntity? deleted;
         try {
           for (final (index, item) in items.indexed) {
             final intake = IntakeEntity(
@@ -71,10 +75,15 @@ class LogIntakesUsecase {
             await _addIntake.addIntake(intake);
             written.add(intake);
           }
+          if (replacing != null &&
+              await _getIntake.getIntakeById(replacing.id) != null) {
+            await _deleteIntake.deleteIntake(replacing);
+            deleted = replacing;
+          }
           await _updateTotals(label);
         } on Object catch (e, stack) {
           _log.warning('Taking a template back out', e, stack);
-          await _undo(written, label);
+          await _undo(written, deleted, label);
           rethrow;
         }
         return true;
@@ -122,11 +131,16 @@ class LogIntakesUsecase {
 
   static double _finite(double value) => value.isFinite ? value : 0;
 
-  Future<void> _undo(List<IntakeEntity> written, DateTime day) async {
+  Future<void> _undo(
+    List<IntakeEntity> written,
+    IntakeEntity? deleted,
+    DateTime day,
+  ) async {
     try {
       for (final intake in written) {
         await _deleteIntake.deleteIntake(intake);
       }
+      if (deleted != null) await _addIntake.addIntake(deleted);
       if (await _getTrackedDay.getTrackedDay(day) != null) {
         await _updateTotals(day);
       }

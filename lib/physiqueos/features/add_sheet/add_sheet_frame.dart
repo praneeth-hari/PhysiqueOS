@@ -11,7 +11,15 @@ class AddSheetFrame extends StatelessWidget {
   final String title;
   final Widget child;
 
-  const AddSheetFrame({super.key, required this.title, required this.child});
+  /// Stays below [child] while that scrolls.
+  final Widget? footer;
+
+  const AddSheetFrame({
+    super.key,
+    required this.title,
+    required this.child,
+    this.footer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,54 +27,68 @@ class AddSheetFrame extends StatelessWidget {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: Dimens.spacing16),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 5,
-                margin: const EdgeInsets.only(top: Dimens.spacing8),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.28),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Dimens.spacing20,
-                Dimens.spacing4,
-                Dimens.spacing16,
-                Dimens.spacing4,
-              ),
-              child: Row(
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(title, style: theme.textTheme.headlineSmall),
-                    ),
-                  ),
-                  Semantics(
-                    identifier: 'add-close',
-                    child: DecoratedBox(
-                      decoration: glass(context, shape: .circle),
-                      child: IconButton(
-                        tooltip: physiqueStringsOf(context).addClose,
-                        icon: const Icon(Icons.close_rounded, size: 20),
-                        onPressed: () => Navigator.of(context).pop(),
+                  Center(
+                    child: Container(
+                      width: 38,
+                      height: 5,
+                      margin: const EdgeInsets.only(top: Dimens.spacing8),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.28,
+                        ),
+                        borderRadius: BorderRadius.circular(3),
                       ),
                     ),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Dimens.spacing20,
+                      Dimens.spacing4,
+                      Dimens.spacing16,
+                      Dimens.spacing4,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              style: theme.textTheme.headlineSmall,
+                            ),
+                          ),
+                        ),
+                        Semantics(
+                          identifier: 'add-close',
+                          child: DecoratedBox(
+                            decoration: glass(context, shape: .circle),
+                            child: IconButton(
+                              tooltip: physiqueStringsOf(context).addClose,
+                              icon: const Icon(Icons.close_rounded, size: 20),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  child,
                 ],
               ),
             ),
-            child,
-          ],
-        ),
+          ),
+          ?footer,
+        ],
       ),
     );
   }

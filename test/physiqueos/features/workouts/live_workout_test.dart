@@ -164,6 +164,27 @@ void main() {
     expect(finishes, 1);
   });
 
+  testWidgets('a rest can be started by hand, set to a length and skipped', (
+    tester,
+  ) async {
+    await show(tester, [
+      const SessionExercise(bench, [WorkoutSet(), WorkoutSet()]),
+    ]);
+    expect(find.text(_l10n.liveRest), findsNothing);
+    await tester.tapId('live-rest-start');
+    expect(find.text(_l10n.liveRest), findsOneWidget);
+    await tester.tapId('live-rest-60');
+    expect(find.text('1:00'), findsOneWidget);
+    await tester.tapId('live-rest-stop');
+    expect(find.text(_l10n.liveRest), findsNothing);
+    expect(stored.single.sets.where((set) => set.isDone), isEmpty);
+    // The length is the one for the next rest too.
+    await tester.tapId('live-rest-start');
+    expect(find.text('1:00'), findsOneWidget);
+    await tester.tapId('live-rest-90');
+    await tester.tapId('live-rest-stop');
+  });
+
   testWidgets('the knob does it only at the other end', (tester) async {
     await show(tester, [
       const SessionExercise(bench, [WorkoutSet(count: 5), WorkoutSet()]),

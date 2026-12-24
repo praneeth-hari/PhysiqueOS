@@ -21,6 +21,12 @@ class TimelineEntry {
   double get kcal => intake?.totalKcal ?? planned!.kcal;
 
   double get protein => intake?.totalProteinsGram ?? planned!.protein;
+
+  /// Which meal this is, the same however much of it was eaten.
+  String? get mealKey {
+    final code = intake?.meal.code ?? planned?.meal.code;
+    return code?.replaceFirst(DayTimeline.editedSuffix, '') ?? name;
+  }
 }
 
 /// What was eaten in a day and what the plan still has for it, in time order.
@@ -29,6 +35,10 @@ class TimelineEntry {
 /// order is the plan's, and a food that is not in the plan goes to the others
 /// of its meal.
 class DayTimeline {
+  /// Ends the code of a meal of which only a part was eaten, so it is not
+  /// taken for all of it and still fills its place in the plan.
+  static const editedSuffix = '/edited';
+
   final List<TimelineEntry> entries;
 
   const DayTimeline._(this.entries);
@@ -39,6 +49,9 @@ class DayTimeline {
 
     /// Whether what is planned but not logged is listed.
     required bool showsPlanned,
+
+    /// Whether the user took this meal of the plan out of the day.
+    bool Function(TemplateItem item)? isLeftOut,
   }) {
     final rest = [...intakes];
     final entries = <TimelineEntry>[];
@@ -63,7 +76,9 @@ class DayTimeline {
     }
     return DayTimeline._([
       for (final entry in entries)
-        if (showsPlanned || entry.isLogged) entry,
+        if (entry.isLogged ||
+            showsPlanned && !(isLeftOut?.call(entry.planned!) ?? false))
+          entry,
     ]);
   }
 
@@ -78,7 +93,8 @@ class DayTimeline {
   static bool _isSame(IntakeEntity intake, TemplateItem item) =>
       item.meal.code == null
       ? intake.meal.name == item.meal.name
-      : intake.meal.code == item.meal.code;
+      : intake.meal.code == item.meal.code ||
+            intake.meal.code == '${item.meal.code}$editedSuffix';
 
   static int _order(IntakeTypeEntity type) => switch (type) {
     IntakeTypeEntity.breakfast => 0,

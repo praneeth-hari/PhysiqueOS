@@ -23,6 +23,12 @@ checks them, and nothing is stored before Save.
   estimated: the user enters the calories.
 - The plan's times are kept as written (`when`). The Diary lists the plan's day in
   this order, with a button to log each meal.
+- "Edit" in the Diary changes a meal for that day only (`EditMealSheet`). The
+  plan's text is taken apart into ingredients (`MealIngredients`); what the user
+  unticks is taken off the plan's numbers with the offline catalog's values
+  (`IngredientValues`), shown as an estimate. An ingredient the catalog does not
+  have stays counted, and the sheet says so. Every number can be typed instead.
+  A meal the user removes is kept by day (`mealsLeftOut`) and can be put back.
 - The plan's daily total can become the target.
 
 The ids are fixed (`pdf-…`), so a second import replaces the first. A scanned
@@ -45,3 +51,11 @@ tap or a retry never logs a food twice.
 
 Templates belong to the profile and are in the backup
 (`physiqueos/meal_templates.json`).
+
+## Meal pictures
+
+Edit on a meal of the Diary can keep a picture of it, from the camera or the
+gallery. The newest one shows on that meal, on every day it is listed, and all
+of them under "Meal pictures". They are stored like the progress photos (a
+smaller copy without the place, in the app's private storage), and are in the
+backup.

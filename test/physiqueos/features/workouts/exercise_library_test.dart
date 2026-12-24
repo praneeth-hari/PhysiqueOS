@@ -225,6 +225,12 @@ void main() {
       });
       await tester.pageBack();
       await settleStorage(tester);
+      // With a plan the splits wait behind a link.
+      expect(
+        find.bySemanticsIdentifier('gym-split-pushPullLegs'),
+        findsNothing,
+      );
+      await tester.tapId('gym-change-plan');
       await tester.tapId('gym-split-pushPullLegs');
       await addPlan(tester, 'pushPullLegs');
       expect(

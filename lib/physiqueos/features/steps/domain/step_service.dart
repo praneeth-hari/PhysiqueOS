@@ -108,6 +108,7 @@ class StepService {
     final count = await phone.read();
     if (count == null) return PhoneCounting.noAnswer;
     await _steps.startCountingWithPhone(
+      await today(),
       SensorReading(count, _now()),
       startedOn: startedOn,
     );

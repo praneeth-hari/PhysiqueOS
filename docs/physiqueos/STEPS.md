@@ -16,7 +16,7 @@ reading is not: it means nothing on another phone.
 
 ## The phone's step counter
 
-Off until the user turns it on, which asks for Android's "Physical activity"
+Off until the user turns it on (Today says so), which asks for Android's "Physical activity"
 permission (`ACTIVITY_RECOGNITION`, seam B3a). The sensor counts in hardware
 since the last restart, but Android tells an app only while it is open. So
 PhysiqueOS reads it at startup, on every resume and when the steps page opens,
@@ -28,6 +28,7 @@ and adds the difference to the day it reads it on. This makes it an estimate:
   opened in between;
 - after more than 24 hours without a reading, the steps in between are dropped,
   since they cannot be put on a day;
+- turned off and on again within 24 hours, the steps in between are added too;
 - people who share a phone through profiles each get what the phone counted
   since their own last reading.
 
@@ -39,17 +40,16 @@ That is out of scope.
 The aggregated total for each of the user's days (today and yesterday, since
 watches sync late), which counts nothing twice across apps.
 
-It is **off**: `READ_STEPS` is not in the manifest, because Google Play has to
-approve it for `com.praneethhari.physiqueos` first (seam B3b). Without the
-permission the app never touches Health Connect for steps. After approval, in
-one change:
+`READ_STEPS` is in the manifest (seam B3b), and nothing is read until the user
+taps "Read from Health Connect" on the steps page. On Android 14 and newer,
+Health Connect also counts the phone's own steps once an app holds the
+permission
+([Google](https://developer.android.com/health-and-fitness/health-connect/features/steps)).
 
-1. add `android.permission.health.READ_STEPS` to the main manifest;
-2. set `healthConnectStepsDeclared` to true
-   (`lib/physiqueos/features/steps/data/health_connect_steps.dart`; a test
-   fails while the two differ);
-3. change the expected set in
-   `test/unit_test/health_connect_permissions_test.dart`.
+Google Play has to approve the permission for `com.praneethhari.physiqueos`
+before a release there. Without approval, take out the manifest line, set
+`healthConnectStepsDeclared` to false and restore the expected set in
+`test/unit_test/health_connect_permissions_test.dart`.
 
 A refused, failed or empty read leaves the other sources as they are. The
 plugin's own permission check is not used: it can end the app when Health
