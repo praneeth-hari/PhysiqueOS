@@ -7,14 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
-import 'package:opennutritracker/physiqueos/features/music/data/youtube_music.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/song.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_bar.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_labels.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
-import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_card.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../memory_store.dart';
@@ -110,54 +107,6 @@ class FakePhoneMusic implements PhoneMusic {
   Future<void> repeat(RepeatSongs repeat) async => tell(repeat: repeat);
 }
 
-/// A YouTube Music app that only says what the test tells it to.
-class FakeYouTubeMusic implements YouTubeMusic {
-  YouTubePlayback? playback;
-  final done = <String>[];
-  void Function(YouTubePlayback?)? _onChange;
-
-  FakeYouTubeMusic([this.playback]);
-
-  void tell(YouTubePlayback? now) {
-    playback = now;
-    _onChange?.call(now);
-  }
-
-  @override
-  Future<void> listen(void Function(YouTubePlayback?) onChange) async {
-    _onChange = onChange;
-    onChange(playback);
-  }
-
-  @override
-  Future<void> play() async => done.add('play');
-
-  @override
-  Future<void> pause() async => done.add('pause');
-
-  @override
-  Future<void> next() async => done.add('next');
-
-  @override
-  Future<void> previous() async => done.add('previous');
-
-  @override
-  Future<void> open() async => done.add('open');
-
-  @override
-  Future<void> install() async => done.add('install');
-
-  @override
-  Future<void> openAccessSettings() async => done.add('settings');
-}
-
-const _playing = YouTubePlayback(
-  hasAccess: true,
-  title: 'Leg day mix',
-  artist: 'Somebody',
-  isPlaying: true,
-);
-
 void main() {
   late MemoryHive hive;
   late PhysiqueStore store;
@@ -173,86 +122,6 @@ void main() {
     hive = MemoryHive();
     store = hive.store;
     use(FakePhoneMusic());
-  });
-
-  group('YouTube Music', () {
-    Future<void> show(WidgetTester tester, Widget body) async {
-      await tester.pumpWidget(physiqueApp(Scaffold(body: body)));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('offers the app on a phone without it', (tester) async {
-      final app = FakeYouTubeMusic(
-        const YouTubePlayback(isInstalled: false, hasAccess: false),
-      );
-      await show(tester, YouTubeCard(YouTubeRemote(app)));
-      expect(find.text(_l10n.musicYouTubeMissing), findsOneWidget);
-      expect(find.bySemanticsIdentifier('youtube-open'), findsNothing);
-      expect(find.bySemanticsIdentifier('youtube-allow'), findsNothing);
-      await tester.tapId('youtube-install');
-      expect(app.done, ['install']);
-
-      app.tell(const YouTubePlayback(hasAccess: false));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsIdentifier('youtube-install'), findsNothing);
-      expect(find.bySemanticsIdentifier('youtube-allow'), findsOneWidget);
-    });
-
-    test('understands what Android says of the app', () async {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      const channel = MethodChannel('physiqueos/youtube-music');
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      Object? answer;
-      messenger.setMockMethodCallHandler(channel, (_) async => answer);
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      final heard = <YouTubePlayback?>[];
-      answer = {'installed': false};
-      await const ChannelYouTubeMusic().listen(heard.add);
-      answer = {'access': false};
-      await const ChannelYouTubeMusic().listen(heard.add);
-      expect(heard.map((p) => p!.isInstalled), [false, true]);
-    });
-
-    testWidgets('asks for access, then shows and controls', (tester) async {
-      final app = FakeYouTubeMusic(const YouTubePlayback(hasAccess: false));
-      await show(tester, YouTubeCard(YouTubeRemote(app)));
-      expect(find.text(_l10n.musicYouTubeAccess), findsOneWidget);
-      await tester.tapId('youtube-allow');
-
-      app.tell(const YouTubePlayback(hasAccess: true));
-      await tester.pumpAndSettle();
-      expect(find.text(_l10n.musicYouTubeIdle), findsOneWidget);
-
-      app.tell(_playing);
-      await tester.pumpAndSettle();
-      expect(find.text('Leg day mix'), findsOneWidget);
-      for (final id in ['youtube-previous', 'youtube-play', 'youtube-next']) {
-        await tester.tapId(id);
-      }
-      expect(app.done, ['settings', 'previous', 'pause', 'next']);
-    });
-
-    testWidgets('takes the workout bar while it plays', (tester) async {
-      final app = FakeYouTubeMusic(_playing);
-      await show(tester, MusicBar(player, youtube: YouTubeRemote(app)));
-      expect(find.text('Leg day mix'), findsOneWidget);
-      await tester.tapId('music-bar-play');
-      await tester.tapId('music-bar-next');
-      await tester.tapId('music-bar');
-      expect(app.done, ['pause', 'next', 'open']);
-      expect(phone.playback, isNull);
-    });
-
-    testWidgets('gives the bar back to a song of ours', (tester) async {
-      await player.load();
-      player.play(testSongs);
-      final app = FakeYouTubeMusic(
-        const YouTubePlayback(hasAccess: true, title: 'Paused there'),
-      );
-      await show(tester, MusicBar(player, youtube: YouTubeRemote(app)));
-      expect(find.text('First set'), findsOneWidget);
-    });
   });
 
   group('the player', () {

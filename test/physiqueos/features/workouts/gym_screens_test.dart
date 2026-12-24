@@ -19,6 +19,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_p
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_map.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/records_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/routine_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -246,6 +247,30 @@ void main() {
     await tester.tapId('physique-confirm-delete');
     expect(await tester.runAsync(workouts.getRoutines), isEmpty);
     expect(await sessions(tester), hasLength(1));
+  });
+
+  testWidgets('a routine has a clock for the rests', (tester) async {
+    await show(
+      tester,
+      home: const RoutineScreen(
+        routine: Routine(
+          id: 'push',
+          name: 'Push day',
+          exercises: [
+            SessionExercise(bench, [WorkoutSet()]),
+          ],
+        ),
+      ),
+    );
+    expect(find.text(_l10n.liveRestStart), findsOneWidget);
+    await tester.tapId('rest-clock');
+    expect(find.text('0:00'), findsOneWidget);
+    await tester.tapId('rest-clock');
+    expect(find.text(_l10n.restLast('0:00')), findsOneWidget);
+    // It is no change to save.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('leaving a changed routine asks first', (tester) async {

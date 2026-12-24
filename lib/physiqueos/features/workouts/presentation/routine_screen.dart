@@ -13,6 +13,7 @@ import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart'
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercises_editor.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/rest_clock.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -142,6 +143,10 @@ class _RoutineScreenState extends State<RoutineScreen> {
             ),
           ],
         ),
+        // For those who train from this page; a new one is only being made.
+        bottomNavigationBar: widget.routine == null
+            ? null
+            : const SafeArea(child: RestClock()),
         body: SafeArea(
           child: LoadOrRetry(
             load: () async =>

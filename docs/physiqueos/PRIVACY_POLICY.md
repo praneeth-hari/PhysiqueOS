@@ -10,15 +10,15 @@ is public: do not write anything private there.
 
 What you record stays on your phone. PhysiqueOS has no account and no server of
 ours. It sends something out only when you search for or scan a product, or use
-an optional feature described below. We show no ads and use no analytics.
+an optional feature described below. There are no ads and no analytics.
 
 ## What is kept on your phone
 
-- your profile: birthday, sex, height, weight, activity level and goals;
+- your profile: picture, birthday, sex, height, weight, activity level and goals;
 - what you log: food, water, fasting, activities, workouts, steps, weight,
   notes, photos of food and of your progress, the meal pictures you keep and the reminders you write;
 - your own foods, recipes, templates, targets, and whether you avoid dairy;
-- settings, copies of products you looked up, your music playlists and your list of YouTube videos.
+- settings, copies of products you looked up, and your music playlists.
 
 This is kept in the app's private storage, encrypted with a key in the phone's
 secure storage. Photos, and the calorie figures shown by the home screen
@@ -28,11 +28,6 @@ is excluded from Android's automatic cloud backup.
 Music is played from the files on your phone. The app reads their titles,
 artists and lengths to list them, and sends nothing about them anywhere. A plan
 you import from a PDF is read on your phone, and the file itself is not kept.
-
-If you turn on notification access, the Gym shows the song the YouTube Music app
-plays and can pause or skip it. Android requires that access to see any player;
-PhysiqueOS asks it to send no notifications, looks at no other app's player, and
-keeps and sends nothing of what it sees.
 
 ## What leaves your phone
 
@@ -51,12 +46,6 @@ that service applies. Progress photos are never sent. Your key is kept in the ph
 **Speech input**, only when you use the microphone. Your phone's speech service
 turns speech into text, and may do so on its maker's servers. PhysiqueOS keeps
 only the text.
-
-**YouTube**, only when you use YouTube in the Gym. Its player and its site are
-shown in the app, and work as they do in a browser: Google sees what you search
-for and play, and your internet address, may show ads, and may store cookies.
-The name of a video you add is asked from YouTube. Its privacy policy applies
-(policies.google.com/privacy). The app keeps your list of videos on your phone.
 
 **Links and sharing.** Web links open in your browser. A backup or a meal goes
 wherever you send it. **A backup file is not encrypted**, and holds everything
@@ -79,7 +68,6 @@ component. Pictures are not sent.
 | Notifications, start after a restart | reminders, if you turn them on or add one |
 | Music and audio (files, on Android 12 and older) | playing the songs on your phone, if you allow it in Music |
 | Physical activity | counting steps with the phone, if you turn it on |
-| Notification access | showing and controlling the song in YouTube Music, if you turn it on |
 | Health Connect: exercise and calories burned | importing workouts, if you turn it on |
 | Health Connect: steps | your day's steps, if you turn it on |
 | Internet | the services above |

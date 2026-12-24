@@ -40,6 +40,7 @@ class TimelineRow extends StatelessWidget {
 
   /// The user's own picture of this meal.
   final File? picture;
+  final VoidCallback? onPicture;
 
   const TimelineRow({
     super.key,
@@ -56,6 +57,7 @@ class TimelineRow extends StatelessWidget {
     required this.onLog,
     required this.onEdit,
     this.picture,
+    this.onPicture,
   });
 
   @override
@@ -73,10 +75,6 @@ class TimelineRow extends StatelessWidget {
       EnergyDisplay.formatWithUnit(context, entry.kcal),
       if (entry.protein.isFinite) l10n.diaryProtein(entry.protein.round()),
     ].join(', ');
-    final ImageProvider<Object>? photo = switch (picture) {
-      final file? => ResizeImage(FileImage(file), width: 160),
-      null => photoOf(entry.name),
-    };
     return _Line(
       hasTimes: hasTimes,
       time: when,
@@ -111,7 +109,32 @@ class TimelineRow extends StatelessWidget {
             textStyle: quiet,
           ),
       ],
-      photo: photo,
+      picture: switch (picture) {
+        final file? => Semantics(
+          identifier: '$id-picture',
+          container: true,
+          label: l10n.mealPhotoOpen(entry.name ?? '?'),
+          button: true,
+          excludeSemantics: true,
+          onTap: onPicture,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onPicture,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image(
+                image: ResizeImage(FileImage(file), width: 160),
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover,
+                // The file may be gone.
+                errorBuilder: (_, _, _) => const SizedBox.square(dimension: 48),
+              ),
+            ),
+          ),
+        ),
+        null => null,
+      },
       button: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -145,14 +168,6 @@ class TimelineRow extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// Our photo of a dish, for foods that are plainly this dish.
-  static AssetImage? photoOf(String? name) {
-    final words = name?.toLowerCase() ?? '';
-    return words.contains('chicken') && RegExp(r'\brice\b').hasMatch(words)
-        ? const AssetImage('assets/physiqueos/photos/chicken-rice.webp')
-        : null;
   }
 }
 
@@ -238,7 +253,7 @@ class _Line extends StatelessWidget {
   final bool isNext;
   final _Sign sign;
   final List<Widget> texts;
-  final ImageProvider? photo;
+  final Widget? picture;
   final Widget? button;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -252,7 +267,7 @@ class _Line extends StatelessWidget {
     required this.isNext,
     required this.sign,
     required this.texts,
-    this.photo,
+    this.picture,
     this.button,
     this.onTap,
     this.onLongPress,
@@ -326,24 +341,12 @@ class _Line extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (photo case final photo?)
+                    if (picture case final picture?)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(
                           start: Dimens.spacing8,
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image(
-                            image: photo,
-                            width: 48,
-                            height: 48,
-                            fit: BoxFit.cover,
-                            excludeFromSemantics: true,
-                            // The file may be gone.
-                            errorBuilder: (_, _, _) =>
-                                const SizedBox.square(dimension: 48),
-                          ),
-                        ),
+                        child: picture,
                       ),
                     if (!isLarge && button != null)
                       Padding(
