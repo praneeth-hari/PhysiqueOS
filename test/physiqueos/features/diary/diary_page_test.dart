@@ -40,12 +40,16 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/meal_photo_repository.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/photo_files.dart';
+import 'package:opennutritracker/physiqueos/features/photos/domain/meal_photo.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/domain/plan_draft.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../../helpers/hive_test_setup.dart';
 import '../../../helpers/test_l10n.dart';
+import '../../fake_path_provider.dart';
 import '../../physique_app.dart';
 import '../meal_templates/log_intakes_usecase_test.dart'
     show logIntakes, templateItems;
@@ -213,6 +217,42 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('only a picture of the user is shown, and opens large', (
+    tester,
+  ) async {
+    await tester.runAsync(useTemporaryAppFolder);
+    await show(
+      tester,
+      plan: _plan,
+      arrange: () async {
+        final photos = MealPhotoRepository(
+          h.store,
+          PhotoFiles(encode: (path) => File(path).readAsBytes()),
+        );
+        locator.registerSingleton(photos);
+        await photos.add(
+          MealPhoto(
+            id: 'mine',
+            day: today,
+            meal: _plan[1].meal.code ?? _plan[1].meal.name,
+            name: 'Apple',
+          ),
+          'assets/physiqueos/body/front.webp',
+        );
+      },
+    );
+    // Not the chicken with rice, which had one of ours.
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-entry-3-picture'), findsNothing);
+
+    await tester.tapId('diary-entry-2-picture');
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tapId('meal-photo-delete');
+    await tester.tapId('physique-confirm-delete');
+    await settleStorage(tester);
+    expect(find.bySemanticsIdentifier('diary-entry-2-picture'), findsNothing);
   });
 
   testWidgets('without a plan the food is listed with its meal', (

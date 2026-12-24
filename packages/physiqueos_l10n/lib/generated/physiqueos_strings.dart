@@ -3463,6 +3463,12 @@ abstract class PhysiqueStrings {
   /// **'Add a picture'**
   String get mealPhotoAdd;
 
+  /// No description provided for @mealPhotoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the picture of {name}'**
+  String mealPhotoOpen(String name);
+
   /// No description provided for @mealPhotosEmpty.
   ///
   /// In en, this message translates to:
@@ -3991,6 +3997,24 @@ abstract class PhysiqueStrings {
   /// **'15 seconds more rest'**
   String get liveRestMore;
 
+  /// No description provided for @restStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get restStart;
+
+  /// No description provided for @restStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get restStop;
+
+  /// No description provided for @restLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last rest: {time}'**
+  String restLast(String time);
+
   /// No description provided for @liveLast.
   ///
   /// In en, this message translates to:
@@ -4032,150 +4056,6 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Music'**
   String get music;
-
-  /// No description provided for @youtube.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube'**
-  String get youtube;
-
-  /// No description provided for @youtubeHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Search, keep and play videos for the gym'**
-  String get youtubeHelp;
-
-  /// No description provided for @youtubeSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search YouTube or paste a link'**
-  String get youtubeSearch;
-
-  /// No description provided for @youtubePaste.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the copied link'**
-  String get youtubePaste;
-
-  /// No description provided for @youtubeEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.'**
-  String get youtubeEmpty;
-
-  /// No description provided for @youtubeChoose.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a video'**
-  String get youtubeChoose;
-
-  /// No description provided for @youtubeVideo.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube video'**
-  String get youtubeVideo;
-
-  /// No description provided for @youtubeOpenOne.
-  ///
-  /// In en, this message translates to:
-  /// **'Open a video to add it'**
-  String get youtubeOpenOne;
-
-  /// No description provided for @youtubeAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to my list'**
-  String get youtubeAdd;
-
-  /// No description provided for @youtubeRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from my list'**
-  String get youtubeRemove;
-
-  /// No description provided for @youtubeAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Added: {title}'**
-  String youtubeAdded(String title);
-
-  /// No description provided for @youtubeNoLink.
-  ///
-  /// In en, this message translates to:
-  /// **'That is not a link to a YouTube video or playlist.'**
-  String get youtubeNoLink;
-
-  /// No description provided for @youtubeNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube cannot find this video, or it is private.'**
-  String get youtubeNotFound;
-
-  /// No description provided for @youtubeNotAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'The owner lets this one play on YouTube only.'**
-  String get youtubeNotAllowed;
-
-  /// No description provided for @youtubeOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube cannot be reached. Check your internet.'**
-  String get youtubeOffline;
-
-  /// No description provided for @youtubeFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'This video does not play here.'**
-  String get youtubeFailed;
-
-  /// No description provided for @youtubeOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open in YouTube'**
-  String get youtubeOpen;
-
-  /// No description provided for @musicYouTube.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube Music'**
-  String get musicYouTube;
-
-  /// No description provided for @musicYouTubeIdle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is playing. Open it and choose a song.'**
-  String get musicYouTubeIdle;
-
-  /// No description provided for @musicYouTubeMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.'**
-  String get musicYouTubeMissing;
-
-  /// No description provided for @musicYouTubeInstall.
-  ///
-  /// In en, this message translates to:
-  /// **'Install YouTube Music'**
-  String get musicYouTubeInstall;
-
-  /// No description provided for @musicYouTubeOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open YouTube Music'**
-  String get musicYouTubeOpen;
-
-  /// No description provided for @musicYouTubeAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.'**
-  String get musicYouTubeAccess;
-
-  /// No description provided for @musicYouTubeRestricted.
-  ///
-  /// In en, this message translates to:
-  /// **'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.'**
-  String get musicYouTubeRestricted;
 
   /// No description provided for @musicHelp.
   ///

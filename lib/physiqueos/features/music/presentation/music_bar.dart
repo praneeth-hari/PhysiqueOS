@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/song.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_labels.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -14,11 +13,7 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 class MusicBar extends StatefulWidget {
   final MusicPlayer player;
 
-  /// Shown in place of the phone's songs while it is the one playing.
-  final YouTubeRemote? youtube;
-
-  MusicBar(this.player, {super.key, YouTubeRemote? youtube})
-    : youtube = youtube ?? YouTubeRemote.instance;
+  const MusicBar(this.player, {super.key});
 
   @override
   State<MusicBar> createState() => _MusicBarState();
@@ -29,28 +24,20 @@ class _MusicBarState extends State<MusicBar> {
   void initState() {
     super.initState();
     widget.player.load();
-    widget.youtube?.load();
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([widget.player, widget.youtube]),
+    listenable: widget.player,
     builder: (context, _) {
       final player = widget.player;
       final l10n = physiqueStringsOf(context);
       final texts = Theme.of(
         context,
       ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
-      final youtube = widget.youtube;
-      final other = youtube?.playback;
-      // Its song, unless ours is the one that was started.
-      final showsYouTube =
-          other?.title != null && (other!.isPlaying || player.current == null);
-      final song = showsYouTube ? null : player.current;
+      final song = player.current;
       final gym = player.songsOf(Playlist.gym);
-      final isPlaying = showsYouTube
-          ? other.isPlaying
-          : player.playback?.isPlaying ?? false;
+      final isPlaying = player.playback?.isPlaying ?? false;
       Widget button(
         String id,
         IconData icon,
@@ -85,9 +72,7 @@ class _MusicBarState extends State<MusicBar> {
                   identifier: 'music-bar',
                   button: true,
                   child: InkWell(
-                    onTap: showsYouTube
-                        ? youtube!.open
-                        : () => MusicScreen.open(context, player),
+                    onTap: () => MusicScreen.open(context, player),
                     child: Padding(
                       padding: const EdgeInsets.all(Dimens.spacing8),
                       child: Row(
@@ -101,17 +86,13 @@ class _MusicBarState extends State<MusicBar> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    showsYouTube
-                                        ? other.title!
-                                        : song?.title ?? l10n.music,
+                                    song?.title ?? l10n.music,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: texts.titleSmall,
                                   ),
                                   Text(
-                                    showsYouTube
-                                        ? other.artist ?? l10n.musicYouTube
-                                        : song != null
+                                    song != null
                                         ? song.artist ?? l10n.music
                                         : gym.isEmpty
                                         ? l10n.musicChoose
@@ -132,23 +113,19 @@ class _MusicBarState extends State<MusicBar> {
                   ),
                 ),
               ),
-              if (showsYouTube || song != null || gym.isNotEmpty)
+              if (song != null || gym.isNotEmpty)
                 button(
                   'music-bar-play',
                   isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   isPlaying ? l10n.musicPause : l10n.musicPlay,
-                  () => showsYouTube
-                      ? youtube!.toggle()
-                      : song != null
-                      ? player.toggle()
-                      : player.play(gym),
+                  () => song != null ? player.toggle() : player.play(gym),
                 ),
-              if (showsYouTube || song != null)
+              if (song != null)
                 button(
                   'music-bar-next',
                   Icons.skip_next_rounded,
                   l10n.musicNext,
-                  showsYouTube ? youtube!.next : player.next,
+                  player.next,
                 ),
               const SizedBox(width: Dimens.spacing8),
             ],

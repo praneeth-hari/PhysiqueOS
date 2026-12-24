@@ -44,7 +44,7 @@ used outside its systems.
 ## Photos
 
 `assets/physiqueos/photos/` holds photos generated with Gemini by the project's
-owner: a person or a dish on black with a warm light from the side.
+owner: a person on black with a warm light from the side.
 
 ## Typography
 

@@ -21,10 +21,8 @@ class MealAlbum {
   File fileOf(MealPhoto photo) => PhotoFiles.fileIn(_folder, photo.id);
 
   /// The newest picture of [meal].
-  File? latestOf(String meal) {
-    final photo = photos.firstWhereOrNull((photo) => photo.meal == meal);
-    return photo == null ? null : fileOf(photo);
-  }
+  MealPhoto? latestOf(String meal) =>
+      photos.firstWhereOrNull((photo) => photo.meal == meal);
 }
 
 /// The active profile's meal pictures. They stay on the phone and are in its

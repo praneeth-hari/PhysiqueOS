@@ -14,11 +14,7 @@ import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
-import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_card.dart';
-import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_screen.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/photos_screen.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/presentation/plan_import_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
@@ -192,7 +188,6 @@ class _GymPageState extends State<GymPage> {
           ),
           if (running != null) ...top,
           _routines(context, gym, week, day, isRunning: running != null),
-          if (YouTubeRemote.instance case final youtube?) YouTubeCard(youtube),
           InsetGroup(
             title: l10n.gymTools,
             children: [
@@ -204,15 +199,6 @@ class _GymPageState extends State<GymPage> {
                   title: l10n.music,
                   subtitle: l10n.musicHelp,
                   onTap: () => MusicScreen.open(context, player),
-                ),
-              if (YouTubeStation.instance case final station?)
-                InsetTile(
-                  id: 'gym-youtube',
-                  icon: Icons.smart_display_rounded,
-                  color: PhysiqueOSColors.music,
-                  title: l10n.youtube,
-                  subtitle: l10n.youtubeHelp,
-                  onTap: () => YouTubeScreen.open(context, station),
                 ),
               InsetTile(
                 id: 'gym-import-plan',

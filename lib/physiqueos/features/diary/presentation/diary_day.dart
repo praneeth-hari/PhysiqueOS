@@ -291,6 +291,18 @@ class _DiaryDayState extends State<DiaryDay> {
         : 0;
     final next = isToday ? timeline.next : null;
     final hasTimes = entries.any((entry) => entry.planned?.when != null);
+    final pictures = _pictures;
+    final rows = [
+      for (final (index, entry) in entries.indexed)
+        (
+          index,
+          entry,
+          switch (entry.mealKey) {
+            final key? => pictures?.latestOf(key),
+            null => null,
+          },
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Dimens.spacing8,
@@ -301,7 +313,7 @@ class _DiaryDayState extends State<DiaryDay> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, entry) in entries.indexed)
+          for (final (index, entry, photo) in rows)
             TimelineRow(
               key: ValueKey(entry.intake?.id ?? 'planned-$index'),
               id: 'diary-entry-${index + 1}',
@@ -337,10 +349,18 @@ class _DiaryDayState extends State<DiaryDay> {
                       stamp: _stamp,
                     ),
               onEdit: () => unawaited(_edit(entry)),
-              picture: switch (entry.mealKey) {
-                final key? => _pictures?.latestOf(key),
-                null => null,
-              },
+              picture: photo == null ? null : pictures!.fileOf(photo),
+              onPicture: photo == null
+                  ? null
+                  : () async {
+                      await MealPhotosScreen.openPhoto(
+                        context,
+                        pictures!,
+                        photo,
+                        _stamp,
+                      );
+                      if (mounted) await _readPictures();
+                    },
             ),
           TimelineAdd(
             hasTimes: hasTimes,

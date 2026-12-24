@@ -17,7 +17,6 @@ import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_format.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_name.dart';
-import 'package:opennutritracker/features/profile/presentation/widgets/profile_avatar.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -36,6 +35,7 @@ import 'package:opennutritracker/physiqueos/features/targets/presentation/target
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/plan_week_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_screen.dart';
+import 'package:opennutritracker/physiqueos/features/you/profile_picture.dart';
 import 'package:opennutritracker/physiqueos/features/you/settings_part.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 import 'package:provider/provider.dart';
@@ -112,14 +112,15 @@ class _YouPageState extends State<YouPage> {
   Widget build(BuildContext context) => LoadOrRetry<_You>(
     refreshOn: _changes,
     load: _load,
-    builder: (context, you, _) {
+    builder: (context, you, reload) {
       final l10n = physiqueStringsOf(context);
       final s = S.of(context);
       final switches = _switches(context, l10n, you);
       return ListView(
         padding: const EdgeInsets.only(bottom: Dimens.spacing32),
         children: [
-          if (you.profile case final profile?) _profile(context, profile),
+          if (you.profile case final profile?)
+            _profile(context, profile, reload),
           InsetGroup(
             children: [
               InsetTile(
@@ -267,7 +268,11 @@ class _YouPageState extends State<YouPage> {
       ),
   ];
 
-  Widget _profile(BuildContext context, ProfileEntity profile) {
+  Widget _profile(
+    BuildContext context,
+    ProfileEntity profile,
+    Future<void> Function() reload,
+  ) {
     final l10n = physiqueStringsOf(context);
     final s = S.of(context);
     final theme = Theme.of(context);
@@ -294,7 +299,7 @@ class _YouPageState extends State<YouPage> {
               horizontal: Dimens.spacing16,
               vertical: Dimens.spacing8,
             ),
-            leading: ProfileAvatar(profile: profile, radius: 26),
+            leading: ProfilePicture(profile, onChanged: reload),
             title: Text(
               profileDisplayName(context, profile),
               style: theme.textTheme.titleLarge,

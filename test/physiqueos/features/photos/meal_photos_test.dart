@@ -54,12 +54,12 @@ void main() {
 
     var album = await photos.getAlbum();
     expect(album.photos.map((p) => p.id), ['b', 'a', 'c']);
-    expect(album.latestOf('oats')!.path, album.fileOf(album.photos.first).path);
+    expect(album.latestOf('oats')!.id, 'b');
     expect(album.latestOf('rice'), isNull);
 
     await photos.delete(album.photos.first);
     album = await photos.getAlbum();
-    expect(album.latestOf('oats')!.readAsBytesSync(), [1, 2, 3]);
+    expect(album.fileOf(album.latestOf('oats')!).readAsBytesSync(), [1, 2, 3]);
     expect(album.photos, hasLength(2));
   });
 
@@ -76,6 +76,6 @@ void main() {
     await (await other.backup.prepareImport(archive))!();
     final album = await other.getAlbum();
     expect(album.photos.single.name, 'Oats');
-    expect(album.latestOf('oats')!.readAsBytesSync(), [1, 2, 3]);
+    expect(album.fileOf(album.latestOf('oats')!).readAsBytesSync(), [1, 2, 3]);
   });
 }

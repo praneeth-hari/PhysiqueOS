@@ -29,6 +29,18 @@ class MealPhotosScreen extends StatefulWidget {
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => const MealPhotosScreen()));
 
+  /// One picture, large.
+  static Future<void> openPhoto(
+    BuildContext context,
+    MealAlbum album,
+    MealPhoto photo,
+    ProfileStamp stamp,
+  ) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => _MealPhotoPage(album, photo, stamp),
+    ),
+  );
+
   @override
   State<MealPhotosScreen> createState() => _MealPhotosScreenState();
 }
@@ -47,13 +59,6 @@ class _MealPhotosScreenState extends State<MealPhotosScreen> {
     );
     if (added && mounted) await reload();
   }
-
-  Future<void> _open(MealAlbum album, MealPhoto photo) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => _MealPhotoPage(album, photo, _stamp),
-        ),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +98,12 @@ class _MealPhotosScreenState extends State<MealPhotosScreen> {
                       child: InkWell(
                         borderRadius: Dimens.borderRadiusM,
                         onTap: () async {
-                          await _open(album, photo);
+                          await MealPhotosScreen.openPhoto(
+                            context,
+                            album,
+                            photo,
+                            _stamp,
+                          );
                           if (mounted) await reload();
                         },
                         child: Column(
