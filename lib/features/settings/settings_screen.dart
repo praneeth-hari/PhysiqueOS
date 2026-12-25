@@ -479,12 +479,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsGroup(
                 palette: palette,
                 tiles: [
-                  SettingsTile(
-                    palette: palette,
-                    icon: Icons.brightness_medium_rounded,
-                    title: S.of(context).settingsThemeLabel,
-                    onTap: () => _showThemeDialog(context, state.appTheme),
-                  ),
+                  // PhysiqueOS seam: S4 — always dark.
+                  if (PhysiqueOSSettingsRows.showsTheme(locator))
+                    SettingsTile(
+                      palette: palette,
+                      icon: Icons.brightness_medium_rounded,
+                      title: S.of(context).settingsThemeLabel,
+                      onTap: () => _showThemeDialog(context, state.appTheme),
+                    ),
                   SettingsTile(
                     identifier: 'settings-accent-colour',
                     palette: palette,

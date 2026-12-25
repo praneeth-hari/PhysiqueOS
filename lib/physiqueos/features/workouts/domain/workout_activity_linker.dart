@@ -92,6 +92,52 @@ class WorkoutActivityLinker {
       }, startedOn: startedOn) ??
       false;
 
+  /// Stores [session], a finished workout the user corrected. Its activity
+  /// follows, unless the user changed or removed that in the diary.
+  Future<void> correct(
+    WorkoutSession session, {
+    ProfileStamp? startedOn,
+  }) async {
+    final done = await withTrackedDayLockOnProfile(() async {
+      final before = await _workouts.getSession(session.id);
+      final now = session.copyWith(link: before?.link);
+      final activity = before == null || before.link != ActivityLink.linked
+          ? null
+          : await _find(activityIdOf(session.id));
+      final isSame =
+          before != null &&
+          before.start == now.start &&
+          before.end == now.end &&
+          (await _activityFor(before.effort)).code ==
+              (await _activityFor(now.effort)).code;
+      if (activity == null ||
+          isSame ||
+          activity.duration != before!.minutes ||
+          activity.date != before.start) {
+        await _workouts.saveSession(now);
+        return true;
+      }
+      // Pending until it is written, for [reconcile] to make up for a crash.
+      await _workouts.saveSession(now.copyWith(link: ActivityLink.pending));
+      await _remove(activity);
+      await _write(now);
+      await _setLink(now, ActivityLink.linked);
+      return true;
+    }, startedOn: startedOn);
+    if (done == null) throw StateError('The profile changed meanwhile');
+  }
+
+  /// Deletes a workout and takes its activity out of the diary.
+  Future<void> deleteBoth(String sessionId, {ProfileStamp? startedOn}) async {
+    final done = await withTrackedDayLockOnProfile(() async {
+      final activity = await _find(activityIdOf(sessionId));
+      await _workouts.deleteSession(sessionId);
+      if (activity != null) await _remove(activity);
+      return true;
+    }, startedOn: startedOn);
+    if (done == null) throw StateError('The profile changed meanwhile');
+  }
+
   /// Only inside the lock.
   Future<bool> _update(WorkoutSession session) async {
     if (session.link != ActivityLink.pending &&

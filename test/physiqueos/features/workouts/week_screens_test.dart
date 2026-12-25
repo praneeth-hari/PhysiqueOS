@@ -162,6 +162,26 @@ void main() {
     ]);
   });
 
+  testWidgets('a changed plan is not left without a question', (tester) async {
+    await show(tester, const PlanWeekScreen());
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    await back();
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tapId('week-day-3');
+    await back();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    // Changed back, there is nothing to lose.
+    await tester.tapId('week-day-3');
+    await back();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
   testWidgets('without a day or a workout there is nothing to save', (
     tester,
   ) async {

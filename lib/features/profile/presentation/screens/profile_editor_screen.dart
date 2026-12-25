@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,10 +9,11 @@ import 'package:opennutritracker/core/utils/user_image_storage.dart';
 import 'package:opennutritracker/core/presentation/widgets/user_image_picker_tile.dart';
 import 'package:opennutritracker/core/utils/demo/unsplash_attribution.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
+import 'package:opennutritracker/physiqueos/core/utils/picture_draft.dart';
 
-/// Edits a single profile's name and picture. The picture is imported the
-/// moment it's picked (the profile already has an id to key the file by),
-/// mirroring the recipe builder's image flow.
+/// Edits a single profile's name and picture. PhysiqueOS seam: S22 — the
+/// stored picture is only replaced or deleted by Save.
 class ProfileEditorScreen extends StatefulWidget {
   final ProfileEntity profile;
 
@@ -24,19 +25,23 @@ class ProfileEditorScreen extends StatefulWidget {
 
 class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   late final TextEditingController _nameController;
-  late String? _imagePath;
+  late final _picture = PictureDraft(
+    UserImageKind.profile,
+    widget.profile.id,
+    widget.profile.imagePath,
+  );
   Future<({String name, String profileUrl})?>? _imageCredit;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.profile.name);
-    _imagePath = widget.profile.imagePath;
-    _imageCredit = _creditFor(_imagePath);
+    _imageCredit = _creditFor(_picture.shown);
   }
 
   @override
   void dispose() {
+    unawaited(_picture.drop());
     _nameController.dispose();
     super.dispose();
   }
@@ -47,6 +52,19 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    return ListenableBuilder(
+      listenable: _nameController,
+      builder: (context, page) => AskBeforeLeaving(
+        hasChanges:
+            _picture.hasChanges ||
+            _nameController.text.trim() != widget.profile.name,
+        child: page!,
+      ),
+      child: _page(s),
+    );
+  }
+
+  Widget _page(S s) {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: MediaQuery.textScalerOf(context).scale(kToolbarHeight),
@@ -71,7 +89,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
           Center(
             child: UserImagePickerTile(
               kind: UserImageKind.profile,
-              imagePath: _imagePath,
+              imagePath: _picture.shown,
               onPickFromGallery: () =>
                   _onPickImage(source: ImageSource.gallery),
               onTakePhoto: () => _onPickImage(source: ImageSource.camera),
@@ -101,27 +119,14 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   Future<void> _onPickImage({required ImageSource source}) async {
     final picked = await ImagePicker().pickImage(source: source);
     if (picked == null) return;
-    final relative = await UserImageStorage.importFrom(
-      kind: UserImageKind.profile,
-      ownerId: widget.profile.id,
-      sourcePath: picked.path,
-    );
-    FileImage(File(await UserImageStorage.absolutePath(relative))).evict();
-    setState(() {
-      _imagePath = relative;
-      // importFrom deletes any stale credit sidecar, so re-read once.
-      _imageCredit = _creditFor(relative);
-    });
+    await _picture.pick(picked.path);
+    if (!mounted) return _picture.drop();
+    setState(() => _imageCredit = null);
   }
 
   Future<void> _onRemoveImage() async {
-    final current = _imagePath;
-    if (current == null) return;
-    await UserImageStorage.delete(current);
-    setState(() {
-      _imagePath = null;
-      _imageCredit = null;
-    });
+    await _picture.remove();
+    if (mounted) setState(() => _imageCredit = null);
   }
 
   Future<void> _onSave() async {
@@ -130,9 +135,10 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
       name: _nameController.text.trim(),
       createdAt: widget.profile.createdAt,
       boxSuffix: widget.profile.boxSuffix,
-      imagePath: _imagePath,
+      imagePath: _picture.path,
     );
     await locator<UpdateProfileUsecase>().updateProfile(toSave);
+    await _picture.save();
     if (!mounted) return;
     Navigator.of(context).pop(true);
   }

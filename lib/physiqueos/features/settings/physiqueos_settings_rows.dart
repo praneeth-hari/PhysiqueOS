@@ -20,9 +20,14 @@ class PhysiqueOSSettingsRows {
   /// hidden.
   final bool showFoodSources;
 
+  /// Settings → Theme, and the same choice in onboarding. PhysiqueOS is always
+  /// dark (seam S9), so there is nothing to choose.
+  final bool showTheme;
+
   const PhysiqueOSSettingsRows({
     this.showSupport = false,
     this.showFoodSources = false,
+    this.showTheme = false,
   });
 
   /// Whether Settings shows the Support row.
@@ -34,4 +39,9 @@ class PhysiqueOSSettingsRows {
   static bool showsFoodSources(GetIt locator) =>
       !locator.isRegistered<PhysiqueOSSettingsRows>() ||
       locator<PhysiqueOSSettingsRows>().showFoodSources;
+
+  /// Whether Settings and onboarding let the user choose light or dark.
+  static bool showsTheme(GetIt locator) =>
+      !locator.isRegistered<PhysiqueOSSettingsRows>() ||
+      locator<PhysiqueOSSettingsRows>().showTheme;
 }

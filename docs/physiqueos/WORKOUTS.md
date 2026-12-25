@@ -137,7 +137,9 @@ so an entry the user moved or changed is still found. It catches up at startup,
 on resume, after a profile switch and after an import. `externalId` stays
 null: upstream takes that field to mean "imported from a health store".
 
-Editing a finished workout, or deleting it, does not touch the activity.
+Correcting a finished workout corrects its activity too: the day, the minutes
+and the energy. One the user removed or changed by hand stays as it is.
+Deleting a workout asks whether the activity goes with it.
 
 ## The same workout from a health app
 

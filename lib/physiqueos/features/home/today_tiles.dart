@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/add_sheet/add_sheet_frame.dart';
 import 'package:opennutritracker/physiqueos/features/add_sheet/add_water.dart';
@@ -151,9 +152,6 @@ class _TodayTilesState extends State<TodayTiles>
           ? l10n.todayOfGoal(amount(widget.waterGoalMl))
           : null,
       color: PhysiqueOSColors.water,
-      onLight: const Color(0xFF0F5CAB),
-      dark: const Color(0xFF0A1B30),
-      light: const Color(0xFFDCEBFB),
       picture: _WavePainter(
         widget.waterGoalMl <= 0 ? 0 : widget.waterMl / widget.waterGoalMl,
       ),
@@ -181,9 +179,6 @@ class _TodayTilesState extends State<TodayTiles>
           ? (_isOff ? l10n.stepsOff : l10n.stepsNone)
           : today.source?.label(l10n) ?? '',
       color: PhysiqueOSColors.walking,
-      onLight: const Color(0xFF7A5A00),
-      dark: const Color(0xFF201A07),
-      light: const Color(0xFFFFF1C2),
       picture: _HillPainter([for (final day in days) day.steps ?? 0]),
       onTap: () => StepsScreen.open(context),
     );
@@ -197,11 +192,6 @@ class _Tile extends StatelessWidget {
   final String value;
   final String? detail;
   final Color color;
-
-  /// [color] for text on [light].
-  final Color onLight;
-  final Color dark;
-  final Color light;
   final CustomPainter picture;
   final VoidCallback onTap;
 
@@ -212,69 +202,59 @@ class _Tile extends StatelessWidget {
     required this.value,
     required this.detail,
     required this.color,
-    required this.onLight,
-    required this.dark,
-    required this.light,
     required this.picture,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final texts = theme.textTheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = isDark ? color : onLight;
+    final texts = Theme.of(context).textTheme;
     return Semantics(
       identifier: id,
       button: true,
       child: Material(
-        color: isDark ? dark : light,
+        type: MaterialType.transparency,
         borderRadius: BorderRadius.circular(28),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 46,
-                child: CustomPaint(painter: picture),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 58),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Row(
-                      spacing: Dimens.spacing4,
-                      children: [
-                        Icon(icon, size: 18, color: accent),
-                        Expanded(
-                          child: Text(
-                            label,
-                            style: texts.labelMedium?.copyWith(color: accent),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(value, style: texts.headlineSmall),
-                    if (detail case final detail?)
-                      Text(
-                        detail,
-                        style: texts.bodySmall?.copyWith(
-                          color: isDark
-                              ? const Color(0xFFA9ADB6)
-                              : const Color(0xFF50555E),
-                        ),
-                      ),
-                  ],
+        child: Ink(
+          decoration: glowCard(color),
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 46,
+                  child: CustomPaint(painter: picture),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 58),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Row(
+                        spacing: Dimens.spacing4,
+                        children: [
+                          Icon(icon, size: 18, color: color),
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: texts.labelMedium?.copyWith(color: color),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(value, style: texts.headlineSmall),
+                      if (detail case final detail?)
+                        Text(detail, style: texts.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

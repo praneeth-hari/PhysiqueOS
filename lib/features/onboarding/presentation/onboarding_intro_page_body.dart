@@ -8,6 +8,8 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/url_const.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_switch_coordinator.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+// PhysiqueOS seam: S20
+import 'package:opennutritracker/physiqueos/features/cloud_backup/presentation/restore_on_setup.dart';
 import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
 
 class OnboardingIntroPageBody extends StatefulWidget {
@@ -109,6 +111,8 @@ class _OnboardingIntroPageBodyState extends State<OnboardingIntroPageBody> {
                   ),
                 ),
                 const SizedBox(height: 16.0),
+                // PhysiqueOS seam: S20
+                RestoreOnSetup(isAllowed: _acceptedPolicy && !_seedingDemo),
                 Semantics(
                   identifier: 'onboarding-try-demo',
                   child: SizedBox(

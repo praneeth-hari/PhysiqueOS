@@ -83,21 +83,13 @@ class PhysiqueOSSymbolPainter extends CustomPainter {
 }
 
 /// The in-app logo (home app bar, version banner, About dialog): the symbol
-/// in lime on a dark theme and in ink on a light one, as on the brand board.
-/// It follows the active theme, like upstream's logo did.
+/// in lime, as on the brand board's dark side.
 class PhysiqueOSLogo extends StatelessWidget {
   const PhysiqueOSLogo({super.key});
 
-  static Color colorFor(Brightness brightness) => brightness == Brightness.dark
-      ? PhysiqueOSBrandColors.lime
-      : PhysiqueOSBrandColors.ink;
-
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: PhysiqueOSSymbol(color: colorFor(Theme.of(context).brightness)),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const Center(child: PhysiqueOSSymbol(color: PhysiqueOSBrandColors.lime));
 }
 
 /// The Flutter splash mark: the lime symbol on an ink circle, the same

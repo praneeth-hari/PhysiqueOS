@@ -89,6 +89,7 @@
   "todayResume": "Continue",
   "todayPlan": "Plan",
   "todayWater": "Water",
+  "widgetAddFood": "Add food",
   "todayMacro": "{eaten} of {goal} g",
   "@todayMacro": {
     "placeholders": {
@@ -169,7 +170,25 @@
   },
   "settingsAppSounds": "App sounds",
   "settingsAppSoundsHint": "Quiet sounds for taps and finished sets. Silent when your phone is.",
-  "backupCsvNote": "CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.",
+  "undo": "Undo",
+  "removed": "{name} removed",
+  "@removed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeOrder": "Change order",
+  "activityDeleteAsk": "Delete “{name}” from your saved activities? What you logged with it stays.",
+  "@activityDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCsvNote": "CSV also leaves out your targets, diet, templates, workouts, steps, water, weight log and own foods. Use JSON to back up or to move to another phone.",
   "targetsTitle": "Targets",
   "targetsTileCalculated": "Calculated for you",
   "targetsTileCustom": "Your own targets",
@@ -398,6 +417,7 @@
   "reminders": "Reminders",
   "remindersHelp": "What to remember every day",
   "reminderAdd": "Add a reminder",
+  "reminderEdit": "Edit reminder",
   "reminderHint": "Soak chia seeds",
   "reminderDelete": "Delete reminder",
   "reminderBody": "Tick it off in PhysiqueOS when it is done.",
@@ -452,6 +472,7 @@
   "gymAddSet": "Add set",
   "gymRemoveExercise": "Remove exercise",
   "gymRemoveSet": "Remove set",
+  "gymSetRemoved": "Set removed",
   "gymWarmUp": "Warm-up",
   "gymWarmUpToggle": "Warm-up set on or off",
   "gymSetDone": "Set done",
@@ -498,9 +519,13 @@
   "gymRecordReps": "Most reps",
   "gymRecordTime": "Longest set",
   "gymDelete": "Delete workout",
-  "gymDeleteAsk": "Delete this workout? Its activity in your diary stays; you can remove it there.",
+  "gymDeleteAsk": "Delete this workout? It cannot be brought back.",
+  "gymDeleteActivity": "Remove it from my diary too",
   "gymSaveRoutine": "Save as routine",
-  "gymEdit": "Edit sets",
+  "gymEdit": "Edit workout",
+  "gymName": "Workout name",
+  "gymStarted": "Started",
+  "gymStartFuture": "This is still to come.",
   "gymRoutineSaved": "Routine saved.",
   "gymLinked": "Counted in your diary as an activity.",
   "gymUnlinked": "Not counted in your diary: the activity was removed there.",
@@ -522,6 +547,15 @@
   "gymPickExercise": "Choose an exercise",
   "gymOwnExercise": "New exercise",
   "gymExerciseName": "Exercise name",
+  "gymExerciseEdit": "Edit exercise",
+  "gymExerciseDeleteAsk": "Delete “{name}” from your list? Workouts and routines with it stay as they are.",
+  "@gymExerciseDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "gymMuscle": "Muscle group",
   "gymKind": "What to record",
   "gymKindWeighted": "Weight and reps",
@@ -1276,6 +1310,8 @@
   "photosGallery": "Choose from the gallery",
   "mealPhotos": "Meal pictures",
   "mealPhotoAdd": "Add a picture",
+  "mealPhotoEdit": "Edit picture",
+  "mealPhotoName": "Name of the meal",
   "mealPhotoOpen": "Open the picture of {name}",
   "@mealPhotoOpen": {"placeholders": {"name": {"type": "String"}}},
   "mealPhotosEmpty": "No pictures yet. Take one of your next meal.",
@@ -1285,6 +1321,8 @@
   "photosPickFailed": "The photo could not be opened. If you refused access to the camera, you can allow it in the phone's settings.",
   "photoNew": "New photo",
   "photoEdit": "Change the photo's details",
+  "photoAnother": "Another photo",
+  "photoAdjustHelp": "Drag the photo with one finger, zoom with two. Only the part you see is kept.",
   "photoAngle": "From where was it taken?",
   "photoDay": "Taken on",
   "photoLabel": "{angle}, {day}",
@@ -1751,11 +1789,16 @@
   "youSteps": "Count my steps",
   "youSounds": "Tap sounds",
   "youMusic": "Music while training",
-  "youDark": "Always dark",
   "youUnits": "Units",
   "youBackup": "Backup and privacy",
   "youAllSettings": "All settings",
   "youAbout": "About you",
+  "pictureOpen": "Open your photo",
+  "pictureAdjust": "Move and zoom",
+  "pictureAdjustHelp": "Drag the photo with one finger, zoom with two. Your whole photo is kept, so you can change this later.",
+  "pictureZoom": "Zoom",
+  "pictureTurn": "Turn",
+  "pictureRemoveAsk": "Remove your photo?",
   "youWeightGoal": "{weight}, goal {goal}",
   "@youWeightGoal": {
     "placeholders": {
@@ -1783,5 +1826,79 @@
   },
   "addWaterUndo": "Undo last",
   "addActivity": "Other activity",
-  "addActivityHelp": "Running, cycling, yoga and more"
+  "addActivityHelp": "Running, cycling, yoga and more",
+  "cloudTitle": "Google backup",
+  "cloudOff": "Off. Sign in to keep your data safe",
+  "cloudHero": "Keep your data safe",
+  "cloudHeroText": "Sign in with Google and the app saves a backup to your own Google Drive, by itself.",
+  "cloudPointRestore": "New phone or new install? Sign in and get your data back.",
+  "cloudPointFolder": "The app sees only the files it made, nothing else in your Drive.",
+  "cloudPointPhotos": "Progress photos are never uploaded.",
+  "cloudSignIn": "Sign in with Google",
+  "cloudOptional": "The whole app works without signing in.",
+  "cloudSaved": "Your data is saved",
+  "cloudSaving": "Working…",
+  "cloudNotYet": "Not saved yet",
+  "cloudFailed": "The last backup did not work",
+  "cloudLast": "Last backup: {when}",
+  "@cloudLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudToday": "Today, {time}",
+  "@cloudToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudYesterday": "Yesterday, {time}",
+  "@cloudYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudNow": "Back up now",
+  "cloudSignInAgain": "Sign in again",
+  "cloudRestore": "Restore a backup",
+  "cloudMealPictures": "Meal pictures too",
+  "cloudHelp": "Saved by itself when you leave the app. The last 7 days are kept in the folder “PhysiqueOS” in your Drive.",
+  "cloudHelpPictures": "With pictures the backup is much bigger, so it is saved once a day.",
+  "cloudSignOut": "Sign out",
+  "cloudSignOutAsk": "New data will not be saved any more. The backups you have stay in your Drive.",
+  "cloudChoose": "Choose a backup",
+  "cloudFound": "We found your backup",
+  "cloudFoundText": "Choose the one to restore, or close this to keep only what is on this phone.",
+  "cloudFromHere": "From this phone",
+  "cloudFromElsewhere": "From an earlier install, another phone or another profile",
+  "cloudNone": "There is no backup in this Google account yet.",
+  "cloudRestoreAsk": "Restore this backup?",
+  "cloudRestoreAskText": "{when}\n\nIts entries are added to this phone. An entry that is in both is replaced by the one from the backup.",
+  "@cloudRestoreAskText": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudRestoreButton": "Restore",
+  "cloudRestored": "Your data is back.",
+  "cloudRestoredNoProfile": "Your data is back. Only a few questions about you are left.",
+  "cloudSavedNow": "Backup saved.",
+  "cloudSetupRestore": "Continue with Google",
+  "cloudSetupRestoreHelp": "Used the app before? Get your data back.",
+  "cloudProblemCancelled": "Signing in with Google was not finished.",
+  "cloudProblemOffline": "Google could not be reached. Check your internet.",
+  "cloudProblemNotSetUp": "Google does not know this app yet. Its Google setup is not finished.",
+  "cloudProblemSignIn": "Google wants you to sign in again.",
+  "cloudProblemFull": "Your Google Drive is full. Free some space there.",
+  "cloudProblemUnreadable": "This backup cannot be read. Try another one, or update the app.",
+  "cloudProblemSample": "This is sample data. It is not saved.",
+  "cloudProblemOther": "That did not work. Please try again."
 }

@@ -10,6 +10,7 @@ import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/arc_painter.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 import 'package:provider/provider.dart';
@@ -42,12 +43,10 @@ class CaloriesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final l10n = physiqueStringsOf(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onCard = isDark ? Colors.white : const Color(0xFF121A02);
-    final quiet = isDark ? const Color(0xFFB4BCA6) : const Color(0xFF35450B);
+    const quiet = Color(0xFFB4BCA6);
     final texts = Theme.of(
       context,
-    ).textTheme.apply(bodyColor: onCard, displayColor: onCard);
+    ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
     final inKj = context.watch<EnergyUnitProvider>().usesKilojoules;
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
@@ -63,15 +62,15 @@ class CaloriesCard extends StatelessWidget {
       (false, true) => s.kcalTooMuchLabel,
       (false, false) => s.kcalLeftLabel,
     };
-    final arc = isDark ? PhysiqueOSColors.food : const Color(0xFF4E8A00);
     final gauge = SizedBox.square(
       dimension: 136,
       child: CustomPaint(
         painter: ArcPainter(
           share: kcalGoal <= 0 ? 0 : 1 - kcalLeft / kcalGoal,
-          color: isOver ? Theme.of(context).colorScheme.error : arc,
-          track: Colors.white.withValues(alpha: isDark ? 0.12 : 0.75),
-          glows: isDark,
+          color: isOver
+              ? Theme.of(context).colorScheme.error
+              : PhysiqueOSColors.food,
+          track: Colors.white.withValues(alpha: 0.12),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -103,7 +102,7 @@ class CaloriesCard extends StatelessWidget {
                 _Level(
                   share: macro.goal <= 0 ? 0 : macro.eaten / macro.goal,
                   color: color,
-                  track: onCard.withValues(alpha: 0.14),
+                  track: Colors.white.withValues(alpha: 0.14),
                 ),
                 Expanded(
                   child: Column(
@@ -143,21 +142,7 @@ class CaloriesCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           borderRadius: BorderRadius.circular(32),
           child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(32),
-              border: isDark
-                  ? Border.all(
-                      color: PhysiqueOSColors.food.withValues(alpha: 0.16),
-                    )
-                  : null,
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: isDark
-                    ? const [Color(0xFF26340B), Color(0xFF12170A)]
-                    : const [Color(0xFFC9F36B), Color(0xFFC9F36B)],
-              ),
-            ),
+            decoration: glowCard(PhysiqueOSColors.food, radius: 32),
             child: InkWell(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

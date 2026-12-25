@@ -6,6 +6,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
@@ -24,7 +25,7 @@ class WeekScreen extends StatefulWidget {
 
   static Future<void> open(BuildContext context) => Navigator.of(
     context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const WeekScreen()));
+  ).push(TrainingRoute<void>(builder: (_) => const WeekScreen()));
 
   @override
   State<WeekScreen> createState() => _WeekScreenState();

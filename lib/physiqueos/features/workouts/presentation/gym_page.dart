@@ -321,8 +321,8 @@ class _GymPageState extends State<GymPage> {
         if (isPlanned)
           InsetTile(
             id: 'gym-routines-all',
-            icon: Icons.list_rounded,
-            color: const Color(0xFF6E7781),
+            icon: Icons.format_list_bulleted_rounded,
+            color: const Color(0xFF6A6D76),
             title: showsAll ? l10n.gymRoutinesOfDay : l10n.gymRoutinesAll,
             value: showsAll ? null : '${gym.routines.length}',
             trailing: showsAll ? const Icon(Icons.expand_less_rounded) : null,
@@ -332,7 +332,7 @@ class _GymPageState extends State<GymPage> {
           InsetTile(
             id: 'gym-routine-new',
             icon: Icons.add_rounded,
-            color: const Color(0xFF6E7781),
+            color: const Color(0xFF6A6D76),
             title: l10n.gymRoutineNew,
             onTap: () => RoutineScreen.open(context, null),
           ),

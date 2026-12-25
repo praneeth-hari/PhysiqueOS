@@ -285,7 +285,7 @@ class _Line extends StatelessWidget {
       identifier: id,
       container: true,
       child: Material(
-        color: isNext ? theme.cardColorOf : Colors.transparent,
+        color: isNext ? theme.colorScheme.surface : Colors.transparent,
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
@@ -387,12 +387,6 @@ class _Line extends StatelessWidget {
       },
     );
   }
-}
-
-extension on ThemeData {
-  Color get cardColorOf => brightness == Brightness.dark
-      ? const Color(0xFF1C1E23)
-      : const Color(0xFFFFFFFF);
 }
 
 /// The line behind the signs, with a gap around each.

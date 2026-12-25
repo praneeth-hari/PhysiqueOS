@@ -8,9 +8,11 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/arc_painter.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
-/// What was eaten on a day against its goals, on the bright green of food.
+/// What was eaten on a day against its goals, in the green of food.
 class EatenCard extends StatelessWidget {
   final List<IntakeEntity> intakes;
 
@@ -19,16 +21,13 @@ class EatenCard extends StatelessWidget {
 
   const EatenCard({super.key, required this.intakes, required this.goals});
 
-  static const _ink = Color(0xFF121A02);
-  static const _quiet = Color(0xFF35450B);
-
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final l10n = physiqueStringsOf(context);
     final texts = Theme.of(
       context,
-    ).textTheme.apply(bodyColor: _ink, displayColor: _ink);
+    ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
@@ -43,7 +42,7 @@ class EatenCard extends StatelessWidget {
     final eaten = sum((i) => i.totalKcal);
     final goal = goals?.calorieGoal ?? 0;
     final isOver = goal > 0 && eaten > goal;
-    final quiet = texts.bodySmall?.copyWith(color: _quiet);
+    final quiet = texts.bodySmall?.copyWith(color: const Color(0xFFB4BCA6));
     Widget figure(String value, String label) => MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,9 +57,10 @@ class EatenCard extends StatelessWidget {
       child: CustomPaint(
         painter: ArcPainter(
           share: goal <= 0 ? 0 : eaten / goal,
-          color: isOver ? const Color(0xFFB3261E) : const Color(0xFF4E8A00),
-          track: Colors.white.withValues(alpha: 0.75),
-          glows: false,
+          color: isOver
+              ? Theme.of(context).colorScheme.error
+              : PhysiqueOSColors.food,
+          track: Colors.white.withValues(alpha: 0.12),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
@@ -106,10 +106,7 @@ class EatenCard extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFC9F36B),
-          borderRadius: BorderRadius.circular(32),
-        ),
+        decoration: glowCard(PhysiqueOSColors.food, radius: 32),
         padding: const EdgeInsets.all(Dimens.spacing16),
         child: isWide
             ? Row(

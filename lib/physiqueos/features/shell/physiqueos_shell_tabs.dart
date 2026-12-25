@@ -9,6 +9,8 @@ import 'package:opennutritracker/features/home/home_page.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/diary/presentation/scan_button.dart';
 import 'package:opennutritracker/physiqueos/features/shell/shell_tab.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
@@ -51,7 +53,8 @@ List<ShellTab> physiqueOSShellTabs(BuildContext context) {
         icon: Icons.fitness_center_outlined,
         selectedIcon: Icons.fitness_center_rounded,
         label: (context) => physiqueStringsOf(context).gymTab,
-        page: const GymPage(),
+        color: PhysiqueOSColors.training,
+        page: const SectionTheme.training(child: GymPage()),
         appBar: (context) => MainAppbar(
           title: physiqueStringsOf(context).gymTab,
           iconData: Icons.fitness_center,
@@ -62,6 +65,7 @@ List<ShellTab> physiqueOSShellTabs(BuildContext context) {
       icon: Icons.insights_outlined,
       selectedIcon: Icons.insights_rounded,
       label: (context) => physiqueStringsOf(context).progress,
+      color: PhysiqueOSColors.progress,
       page: const TrendsPage(),
       appBar: (context) => MainAppbar(
         title: physiqueStringsOf(context).progress,

@@ -20,6 +20,9 @@ class ShellTab {
   /// A button beside the page's large title.
   final WidgetBuilder? action;
 
+  /// The colour of the page's part of the app. The accent without one.
+  final Color? color;
+
   const ShellTab({
     required this.id,
     required this.icon,
@@ -28,6 +31,7 @@ class ShellTab {
     required this.page,
     required this.appBar,
     this.action,
+    this.color,
   });
 }
 

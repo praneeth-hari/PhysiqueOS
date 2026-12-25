@@ -19,6 +19,7 @@ import 'package:opennutritracker/core/domain/usecase/delete_profile_usecase.dart
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
+import 'package:opennutritracker/core/utils/widget/calorie_widget_writer.dart';
 import 'package:opennutritracker/features/add_meal/data/data_sources/sp_food_data_source.dart';
 import 'package:opennutritracker/features/fasting/data/data_source/fasting_data_source.dart';
 import 'package:opennutritracker/features/settings/data/tip_store.dart';
@@ -110,6 +111,7 @@ GetIt _upstreamLocator({HiveDBProvider? hive}) => GetIt.asNewInstance()
   ..registerLazySingleton<WaterIntakeDataSource>(_Water.new)
   ..registerLazySingleton<FastingDataSource>(_Fasting.new)
   ..registerLazySingleton<CustomMealDataSource>(_CustomMeals.new)
+  ..registerLazySingleton<CalorieWidgetStore>(HomeWidgetCalorieStore.new)
   ..registerLazySingleton<TipStore>(_UpstreamTipStore.new);
 
 Object _nameOf(BackupContributor contributor) => switch (contributor) {

@@ -1,5 +1,8 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
@@ -12,8 +15,10 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/navigation_predicates.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/change_order.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/undo.dart';
 import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
@@ -46,7 +51,8 @@ class MealTemplateScreen extends StatefulWidget {
   State<MealTemplateScreen> createState() => _MealTemplateScreenState();
 }
 
-class _MealTemplateScreenState extends State<MealTemplateScreen> {
+class _MealTemplateScreenState extends State<MealTemplateScreen>
+    with OffersUndo {
   final _stamp = ProfileStamp.now();
 
   /// One per visit, so a second tap or a retry cannot log it twice.
@@ -56,12 +62,13 @@ class _MealTemplateScreenState extends State<MealTemplateScreen> {
       _template.items.firstOrNull?.type ?? IntakeTypeEntity.snack;
   bool _logging = false;
 
-  Future<void> _change(MealTemplate changed) async {
+  Future<bool> _change(MealTemplate changed) async {
     final saved = await saveOrTell(
       context,
       () => locator<MealTemplateRepository>().save(changed, startedOn: _stamp),
     );
     if (saved && mounted) setState(() => _template = changed);
+    return saved;
   }
 
   Future<void> _rename() async {
@@ -110,6 +117,32 @@ class _MealTemplateScreenState extends State<MealTemplateScreen> {
     );
   }
 
+  Future<void> _remove(int index) async {
+    final item = _template.items[index];
+    final removed = await _change(
+      _template.copyWith(items: [..._template.items]..removeAt(index)),
+    );
+    if (!removed || !mounted) return;
+    offerUndo(physiqueStringsOf(context).removed(item.meal.name ?? '?'), () {
+      // Among the foods as they are by then: another may have been changed.
+      final items = [..._template.items];
+      items.insert(math.min(index, items.length), item);
+      unawaited(_change(_template.copyWith(items: items)));
+    });
+  }
+
+  /// Within a meal of a day: the page lists the foods by meal.
+  Future<void> _reorder() async {
+    final items = await changeOrder(
+      context,
+      _template.items,
+      labelOf: (item) => item.meal.name ?? '?',
+    );
+    if (items != null && mounted) {
+      await _change(_template.copyWith(items: items));
+    }
+  }
+
   Future<void> _logIt() async {
     final messenger = ScaffoldMessenger.of(context);
     final done = S.of(context).infoAddedIntakeLabel;
@@ -149,6 +182,15 @@ class _MealTemplateScreenState extends State<MealTemplateScreen> {
       appBar: AppBar(
         title: Text(_template.name),
         actions: [
+          if (_template.items.length > 1)
+            Semantics(
+              identifier: 'meal-template-order',
+              child: IconButton(
+                tooltip: l10n.changeOrder,
+                icon: const Icon(Icons.swap_vert_rounded),
+                onPressed: _logging ? null : _reorder,
+              ),
+            ),
           Semantics(
             identifier: 'meal-template-rename',
             child: IconButton(
@@ -277,11 +319,7 @@ class _MealTemplateScreenState extends State<MealTemplateScreen> {
               icon: const Icon(Icons.close_rounded),
               onPressed: _logging || _template.items.length == 1
                   ? null
-                  : () => _change(
-                      _template.copyWith(
-                        items: [..._template.items]..removeAt(index),
-                      ),
-                    ),
+                  : () => unawaited(_remove(index)),
             ),
           ),
         ),

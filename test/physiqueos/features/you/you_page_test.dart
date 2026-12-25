@@ -6,15 +6,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/data/data_source/user_data_source.dart';
 import 'package:opennutritracker/core/data/repository/user_repository.dart';
-import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
-import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_profiles_usecase.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
-import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/probe_ai_endpoint_usecase.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/run_ai_endpoint_probe_usecase.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
@@ -32,9 +29,9 @@ import 'package:opennutritracker/physiqueos/features/workouts/domain/training_pl
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/plan_week_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_screen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:provider/provider.dart';
 
 import '../../../helpers/hive_test_setup.dart';
+import '../../../helpers/test_l10n.dart';
 import '../../physique_app.dart';
 import '../music/music_test.dart' show FakePhoneMusic;
 import '../steps/steps_test.dart' show StepHarness;
@@ -72,7 +69,6 @@ void main() {
   late GoalHarness h;
   late StepHarness steps;
   late WorkoutRepository workouts;
-  late ThemeModeProvider themes;
 
   Future<void> show(
     WidgetTester tester, {
@@ -84,7 +80,6 @@ void main() {
           const MethodChannel('physiqueos/sounds'),
           (_) async => null,
         );
-    themes = ThemeModeProvider(appTheme: AppThemeEntity.system);
     await tester.runAsync(() async {
       h = await GoalHarness.create(physiqueOS: true);
       h.registerForScreens();
@@ -112,13 +107,7 @@ void main() {
     });
     addTearDown(() => tester.runAsync(h.dispose));
     await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: themes,
-        child: physiqueApp(
-          const Scaffold(body: ProfilePage()),
-          textScale: textScale,
-        ),
-      ),
+      physiqueApp(const Scaffold(body: ProfilePage()), textScale: textScale),
     );
     await settleStorage(tester);
   }
@@ -211,6 +200,40 @@ void main() {
         expect(id(row), findsOneWidget, reason: row);
       }
       expect(find.byType(SettingsScreen), findsNothing);
+
+      // The name is one tap away.
+      await tester.tapId('you-edit-profile');
+      expect(find.widgetWithText(TextField, 'Hari Praneeth'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'has no fasting timer (seam S19)',
+    (tester) async {
+      await show(tester);
+      // Rows are built as they come near the screen: look on the way down.
+      Future<void> expectNoneDownTo(String last) async {
+        final page = find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        for (var i = 0; i < 40 && !tester.any(id(last)); i++) {
+          expect(find.text(l10nEn.profileFastingEntry), findsNothing);
+          await tester.drag(page, const Offset(0, -100));
+          await tester.pumpAndSettle();
+        }
+        expect(id(last), findsOneWidget);
+        expect(find.text(l10nEn.profileFastingEntry), findsNothing);
+      }
+
+      await openRow(tester, 'you-profile');
+      await expectNoneDownTo('profile-height');
+      await tester.pageBack();
+      await settleStorage(tester);
+      await expectNoneDownTo('you-settings');
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
@@ -232,16 +255,6 @@ void main() {
       final next = MusicPlayer(FakePhoneMusic(), h.store);
       await tester.runAsync(next.loadSetting);
       expect(next.showsInWorkout.value, isFalse);
-
-      Future<AppThemeEntity?> stored() => tester.runAsync(
-        () async => (await locator<GetConfigUsecase>().getConfig()).appTheme,
-      );
-      await openRow(tester, 'you-dark');
-      expect(themes.appTheme, AppThemeEntity.dark);
-      expect(await stored(), AppThemeEntity.dark);
-      await openRow(tester, 'you-dark');
-      expect(themes.appTheme, AppThemeEntity.system);
-      expect(await stored(), AppThemeEntity.system);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
@@ -283,7 +296,6 @@ void main() {
       await show(tester);
       expect(id('you-sounds'), findsNothing);
       expect(id('you-music'), findsNothing);
-      expect(id('you-dark'), findsOneWidget);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );

@@ -7,6 +7,7 @@ import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
@@ -25,7 +26,7 @@ class RecordsScreen extends StatefulWidget {
 
   static Future<void> open(BuildContext context) => Navigator.of(
     context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const RecordsScreen()));
+  ).push(TrainingRoute<void>(builder: (_) => const RecordsScreen()));
 
   @override
   State<RecordsScreen> createState() => _RecordsScreenState();

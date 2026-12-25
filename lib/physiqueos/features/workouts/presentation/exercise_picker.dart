@@ -6,6 +6,8 @@ import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
@@ -25,14 +27,12 @@ class ExercisePicker extends StatefulWidget {
 
   static Future<void> openToBrowse(BuildContext context) =>
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const ExercisePicker(browse: true),
-        ),
+        TrainingRoute<void>(builder: (_) => const ExercisePicker(browse: true)),
       );
 
   static Future<Exercise?> open(BuildContext context) => Navigator.of(
     context,
-  ).push(MaterialPageRoute<Exercise>(builder: (_) => const ExercisePicker()));
+  ).push(TrainingRoute<Exercise>(builder: (_) => const ExercisePicker()));
 
   @override
   State<ExercisePicker> createState() => _ExercisePickerState();
@@ -49,12 +49,25 @@ class _ExercisePickerState extends State<ExercisePicker> {
         exercise,
   ];
 
+  static final _builtIn = {
+    for (final exercise in builtInExercises) exercise.id,
+  };
+
   Future<void> _create() async {
     final created = await showDialog<Exercise>(
       context: context,
-      builder: (_) => _NewExerciseDialog(name: _query.trim()),
+      builder: (_) => _OwnExerciseDialog(name: _query.trim()),
     );
     if (created != null && mounted) Navigator.pop(context, created);
+  }
+
+  Future<void> _edit(Exercise exercise, Future<void> Function() reload) async {
+    await showDialog<Exercise>(
+      context: context,
+      builder: (_) =>
+          _OwnExerciseDialog(name: exercise.name, exercise: exercise),
+    );
+    if (mounted) await reload();
   }
 
   @override
@@ -70,7 +83,7 @@ class _ExercisePickerState extends State<ExercisePicker> {
             own: await locator<WorkoutRepository>().getExercises(),
             library: await ExerciseLibraryLoader.library,
           ),
-          builder: (context, exercises, _) {
+          builder: (context, exercises, reload) {
             final library = exercises.library;
             final found = _found(library, exercises.own);
             final more = _found(library, library.exercises);
@@ -113,7 +126,12 @@ class _ExercisePickerState extends State<ExercisePicker> {
                 Expanded(
                   child: CustomScrollView(
                     slivers: [
-                      _list(l10n, library, found),
+                      _list(
+                        l10n,
+                        library,
+                        found,
+                        onEdit: (exercise) => _edit(exercise, reload),
+                      ),
                       SliverList.list(
                         children: [
                           if (!widget.browse)
@@ -149,8 +167,9 @@ class _ExercisePickerState extends State<ExercisePicker> {
   Widget _list(
     PhysiqueStrings l10n,
     ExerciseLibrary library,
-    List<Exercise> exercises,
-  ) => SliverList.builder(
+    List<Exercise> exercises, {
+    void Function(Exercise exercise)? onEdit,
+  }) => SliverList.builder(
     itemCount: exercises.length,
     itemBuilder: (context, index) {
       final exercise = exercises[index];
@@ -172,7 +191,16 @@ class _ExercisePickerState extends State<ExercisePicker> {
               ?library.guideOf(exercise)?.equipment,
             ].join(' · '),
           ),
-          trailing: widget.browse || library.guideOf(exercise) == null
+          trailing: onEdit != null && !_builtIn.contains(exercise.id)
+              ? Semantics(
+                  identifier: 'exercise-edit-${exercise.id}',
+                  child: IconButton(
+                    tooltip: l10n.gymExerciseEdit,
+                    icon: const Icon(Icons.edit_rounded),
+                    onPressed: () => onEdit(exercise),
+                  ),
+                )
+              : widget.browse || library.guideOf(exercise) == null
               ? null
               : Semantics(
                   identifier: 'exercise-show-${exercise.id}',
@@ -189,20 +217,22 @@ class _ExercisePickerState extends State<ExercisePicker> {
   );
 }
 
-class _NewExerciseDialog extends StatefulWidget {
+/// Makes an exercise of the user's own, or changes or deletes [exercise].
+class _OwnExerciseDialog extends StatefulWidget {
   final String name;
+  final Exercise? exercise;
 
-  const _NewExerciseDialog({required this.name});
+  const _OwnExerciseDialog({required this.name, this.exercise});
 
   @override
-  State<_NewExerciseDialog> createState() => _NewExerciseDialogState();
+  State<_OwnExerciseDialog> createState() => _OwnExerciseDialogState();
 }
 
-class _NewExerciseDialogState extends State<_NewExerciseDialog> {
+class _OwnExerciseDialogState extends State<_OwnExerciseDialog> {
   final _stamp = ProfileStamp.now();
   late final _name = TextEditingController(text: widget.name);
-  MuscleGroup _muscle = MuscleGroup.chest;
-  ExerciseKind _kind = ExerciseKind.weighted;
+  late MuscleGroup _muscle = widget.exercise?.muscle ?? MuscleGroup.chest;
+  late ExerciseKind _kind = widget.exercise?.kind ?? ExerciseKind.weighted;
 
   @override
   void dispose() {
@@ -211,27 +241,46 @@ class _NewExerciseDialogState extends State<_NewExerciseDialog> {
   }
 
   Future<void> _save() async {
+    final workouts = locator<WorkoutRepository>();
     final exercise = Exercise(
-      IdGenerator.getUniqueID(),
+      widget.exercise?.id ?? IdGenerator.getUniqueID(),
       _name.text.trim(),
       _muscle,
       _kind,
     );
     final saved = await saveOrTell(
       context,
-      () => locator<WorkoutRepository>().saveExercise(
-        exercise,
+      () => widget.exercise == null
+          ? workouts.saveExercise(exercise, startedOn: _stamp)
+          : workouts.changeExercise(exercise, startedOn: _stamp),
+    );
+    if (saved && mounted) Navigator.pop(context, exercise);
+  }
+
+  Future<void> _delete(Exercise exercise) async {
+    final sure = await confirmDelete(
+      context,
+      physiqueStringsOf(context).gymExerciseDeleteAsk(exercise.name),
+    );
+    if (!sure || !mounted) return;
+    final deleted = await saveOrTell(
+      context,
+      () => locator<WorkoutRepository>().deleteExercise(
+        exercise.id,
         startedOn: _stamp,
       ),
     );
-    if (saved && mounted) Navigator.pop(context, exercise);
+    if (deleted && mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
+    final exercise = widget.exercise;
     return AlertDialog(
-      title: Text(l10n.gymOwnExercise),
+      title: Text(
+        exercise == null ? l10n.gymOwnExercise : l10n.gymExerciseEdit,
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -266,8 +315,23 @@ class _NewExerciseDialogState extends State<_NewExerciseDialog> {
                 for (final kind in ExerciseKind.values)
                   DropdownMenuItem(value: kind, child: Text(kind.label(l10n))),
               ],
-              onChanged: (kind) => _kind = kind!,
+              // The sets already recorded mean what they were entered as.
+              onChanged: exercise == null ? (kind) => _kind = kind! : null,
             ),
+            if (exercise != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Semantics(
+                  identifier: 'exercise-delete',
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    onPressed: () => _delete(exercise),
+                    child: Text(S.of(context).dialogDeleteLabel),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

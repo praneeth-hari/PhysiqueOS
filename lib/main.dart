@@ -37,7 +37,6 @@ import 'package:opennutritracker/features/add_meal/presentation/screens/bulk_add
 import 'package:opennutritracker/features/add_activity/presentation/add_activity_screen.dart';
 import 'package:opennutritracker/features/edit_meal/presentation/edit_meal_screen.dart';
 import 'package:opennutritracker/features/onboarding/onboarding_screen.dart';
-import 'package:opennutritracker/features/fasting/presentation/fasting_screen.dart';
 import 'package:opennutritracker/features/profile/presentation/screens/manage_profiles_screen.dart';
 import 'package:opennutritracker/features/profile/presentation/weight_history_screen.dart';
 import 'package:opennutritracker/features/recipes/presentation/screens/import_recipe_scanner_screen.dart';
@@ -378,7 +377,8 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
       scrollBehavior: const PhysiqueScrollBehavior(),
       theme: buildAppTheme(lightPalette),
       darkTheme: buildAppTheme(darkPalette),
-      themeMode: Provider.of<ThemeModeProvider>(context).themeMode,
+      // PhysiqueOS seam: S9 — always dark, whatever was chosen before.
+      themeMode: ThemeMode.dark,
       locale: Provider.of<LocaleProvider>(context).locale,
       localizationsDelegates: const [
         S.delegate,
@@ -428,7 +428,7 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
             const ImportRecipeScannerScreen(),
         NavigationOptions.weightHistoryRoute: (context) =>
             const WeightHistoryScreen(),
-        NavigationOptions.fastingRoute: (context) => const FastingScreen(),
+        // PhysiqueOS seam: S19 — no page for the fasting timer.
         NavigationOptions.manageProfilesRoute: (context) =>
             const ManageProfilesScreen(),
       },

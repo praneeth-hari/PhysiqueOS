@@ -63,6 +63,18 @@ void main() {
     expect(album.photos, hasLength(2));
   });
 
+  test('can change their name and day', () async {
+    final photos = repository();
+    await photos.add(photo('a', 14, meal: 'oats'), picked.path);
+    await photos.update(
+      MealPhoto(id: 'a', day: DateTime(2026, 10, 12), meal: 'oats'),
+    );
+    final album = await photos.getAlbum();
+    final [changed] = album.photos;
+    expect((changed.name, changed.day.day, changed.meal), (null, 12, 'oats'));
+    expect(album.fileOf(changed).readAsBytesSync(), [1, 2, 3]);
+  });
+
   test('a backup brings them back', () async {
     final photos = repository();
     await photos.add(photo('a', 14, meal: 'oats'), picked.path);

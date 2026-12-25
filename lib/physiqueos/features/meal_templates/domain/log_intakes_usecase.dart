@@ -90,6 +90,26 @@ class LogIntakesUsecase {
       }, startedOn: startedOn) ??
       false;
 
+  /// Logs [intake], which was deleted, on [day] again as it was. False when
+  /// the profile changed since [startedOn].
+  Future<bool> putBack(
+    IntakeEntity intake, {
+    required DateTime day,
+    ProfileStamp? startedOn,
+  }) async =>
+      await withTrackedDayLockOnProfile<bool>(() async {
+        if (await _getIntake.getIntakeById(intake.id) != null) return true;
+        final config = await _getConfig.getConfig();
+        final label = DateTime.parse(
+          DayBoundaryCalc.dayKeyOf(day, config.dayStartOffsetTotalMinutes),
+        );
+        await _createDay(label);
+        await _addIntake.addIntake(intake);
+        await _updateTotals(label);
+        return true;
+      }, startedOn: startedOn) ??
+      false;
+
   /// Upstream's own steps for the first entry of a day.
   Future<void> _createDay(DateTime day) async {
     if (await _addTrackedDay.hasTrackedDay(day)) return;

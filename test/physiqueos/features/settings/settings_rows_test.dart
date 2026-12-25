@@ -195,6 +195,29 @@ void main() {
       }
     });
 
+    testWidgets('has no choice between light and dark', (tester) async {
+      tester.view.physicalSize = const Size(1080, 12000);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsIdentifier('settings-accent-colour'),
+        findsOneWidget,
+      );
+      expect(find.text(l10nEn.settingsThemeLabel), findsNothing);
+
+      locator
+        ..unregister<PhysiqueOSSettingsRows>()
+        ..registerSingleton<PhysiqueOSSettingsRows>(
+          const PhysiqueOSSettingsRows(showTheme: true),
+        );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      expect(find.text(l10nEn.settingsThemeLabel), findsOneWidget);
+    });
+
     testWidgets('has no database switches, which only a backend would obey', (
       tester,
     ) async {
@@ -250,6 +273,9 @@ void main() {
         find.bySemanticsIdentifier('onboarding-food-sources'),
         findsNothing,
       );
+      // Nor a choice between light and dark: the app is always dark.
+      expect(find.byType(SegmentedButton<AppThemeEntity>), findsNothing);
+      expect(find.text(l10nEn.settingsAccentColourTitle), findsOneWidget);
     });
 
     testWidgets('the version banner shows the PhysiqueOS logo and name', (

@@ -6,6 +6,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
@@ -27,7 +28,7 @@ class PlanWeekScreen extends StatelessWidget {
 
   static Future<void> open(BuildContext context) => Navigator.of(
     context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const PlanWeekScreen()));
+  ).push(TrainingRoute<void>(builder: (_) => const PlanWeekScreen()));
 
   static Future<_Loaded> _load() async {
     final workouts = locator<WorkoutRepository>();
@@ -105,6 +106,11 @@ class _FormState extends State<_Form> {
     null => _own,
   };
 
+  /// What the form says, to compare.
+  String get _choice =>
+      [...(_weekdays.toList()..sort()), ..._routineIds].join('|');
+  late final String _before = _choice;
+
   bool get _canSave => !_busy && _weekdays.isNotEmpty && _routineIds.isNotEmpty;
 
   /// A routine made from a plan may have been renamed.
@@ -161,126 +167,133 @@ class _FormState extends State<_Form> {
       routineIds: _routineIds,
       since: monday,
     ).weekOf(monday);
-    return ListView(
-      padding: const EdgeInsets.all(Dimens.spacing16),
-      children: [
-        Text(l10n.weekWhat, style: texts.titleMedium),
-        const SizedBox(height: Dimens.spacing8),
-        Wrap(
-          spacing: Dimens.spacing8,
-          children: [
-            for (final split in WorkoutPlan.values)
-              Semantics(
-                identifier: 'week-split-${split.id}',
-                child: ChoiceChip(
-                  label: Text(split.label(l10n)),
-                  selected: _split == split,
-                  onSelected: (_) => setState(() {
-                    _split = split;
-                    _weekdays
-                      ..clear()
-                      ..addAll(split.weekdays);
-                  }),
-                ),
-              ),
-            Semantics(
-              identifier: 'week-split-own',
-              child: ChoiceChip(
-                label: Text(l10n.weekOwn),
-                selected: _split == null,
-                onSelected: (_) => setState(() => _split = null),
-              ),
-            ),
-          ],
-        ),
-        if (_split == null) ...[
-          const SizedBox(height: Dimens.spacing8),
-          Text(widget.routines.isEmpty ? l10n.weekOwnEmpty : l10n.weekOwnHelp),
+    return AskBeforeLeaving(
+      hasChanges: !_busy && _choice != _before,
+      child: ListView(
+        padding: const EdgeInsets.all(Dimens.spacing16),
+        children: [
+          Text(l10n.weekWhat, style: texts.titleMedium),
           const SizedBox(height: Dimens.spacing8),
           Wrap(
             spacing: Dimens.spacing8,
             children: [
-              for (final (index, routine) in widget.routines.indexed)
+              for (final split in WorkoutPlan.values)
                 Semantics(
-                  identifier: 'week-routine-${index + 1}',
+                  identifier: 'week-split-${split.id}',
+                  child: ChoiceChip(
+                    label: Text(split.label(l10n)),
+                    selected: _split == split,
+                    onSelected: (_) => setState(() {
+                      _split = split;
+                      _weekdays
+                        ..clear()
+                        ..addAll(split.weekdays);
+                    }),
+                  ),
+                ),
+              Semantics(
+                identifier: 'week-split-own',
+                child: ChoiceChip(
+                  label: Text(l10n.weekOwn),
+                  selected: _split == null,
+                  onSelected: (_) => setState(() => _split = null),
+                ),
+              ),
+            ],
+          ),
+          if (_split == null) ...[
+            const SizedBox(height: Dimens.spacing8),
+            Text(
+              widget.routines.isEmpty ? l10n.weekOwnEmpty : l10n.weekOwnHelp,
+            ),
+            const SizedBox(height: Dimens.spacing8),
+            Wrap(
+              spacing: Dimens.spacing8,
+              children: [
+                for (final (index, routine) in widget.routines.indexed)
+                  Semantics(
+                    identifier: 'week-routine-${index + 1}',
+                    child: FilterChip(
+                      showCheckmark: false,
+                      label: Text(
+                        _own.contains(routine.id)
+                            ? '${_own.indexOf(routine.id) + 1}. ${routine.name}'
+                            : routine.name,
+                      ),
+                      selected: _own.contains(routine.id),
+                      onSelected: (on) => setState(
+                        () =>
+                            on ? _own.add(routine.id) : _own.remove(routine.id),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: Dimens.spacing24),
+          Text(l10n.weekDays, style: texts.titleMedium),
+          const SizedBox(height: Dimens.spacing8),
+          Wrap(
+            spacing: Dimens.spacing8,
+            children: [
+              for (var weekday = 1; weekday <= 7; weekday++)
+                Semantics(
+                  identifier: 'week-day-$weekday',
                   child: FilterChip(
                     showCheckmark: false,
-                    label: Text(
-                      _own.contains(routine.id)
-                          ? '${_own.indexOf(routine.id) + 1}. ${routine.name}'
-                          : routine.name,
-                    ),
-                    selected: _own.contains(routine.id),
+                    label: Text(weekdayShort(context, weekday)),
+                    selected: _weekdays.contains(weekday),
                     onSelected: (on) => setState(
-                      () => on ? _own.add(routine.id) : _own.remove(routine.id),
+                      () => on
+                          ? _weekdays.add(weekday)
+                          : _weekdays.remove(weekday),
                     ),
                   ),
                 ),
             ],
           ),
-        ],
-        const SizedBox(height: Dimens.spacing24),
-        Text(l10n.weekDays, style: texts.titleMedium),
-        const SizedBox(height: Dimens.spacing8),
-        Wrap(
-          spacing: Dimens.spacing8,
-          children: [
-            for (var weekday = 1; weekday <= 7; weekday++)
-              Semantics(
-                identifier: 'week-day-$weekday',
-                child: FilterChip(
-                  showCheckmark: false,
-                  label: Text(weekdayShort(context, weekday)),
-                  selected: _weekdays.contains(weekday),
-                  onSelected: (on) => setState(
-                    () =>
-                        on ? _weekdays.add(weekday) : _weekdays.remove(weekday),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        if (preview.isNotEmpty) ...[
-          const SizedBox(height: Dimens.spacing24),
-          AppCard(
-            padding: const EdgeInsets.all(Dimens.spacing16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.weekPreview, style: texts.titleMedium),
-                const SizedBox(height: Dimens.spacing8),
-                for (final (:day, :routineId) in preview)
-                  WeekRow(
-                    weekday: day.weekday,
-                    title: _nameOf(l10n, routineId),
-                  ),
-                if (_weekdays.length % _routineIds.length != 0) ...[
+          if (preview.isNotEmpty) ...[
+            const SizedBox(height: Dimens.spacing24),
+            AppCard(
+              padding: const EdgeInsets.all(Dimens.spacing16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.weekPreview, style: texts.titleMedium),
                   const SizedBox(height: Dimens.spacing8),
-                  Text(l10n.weekPreviewNext, style: texts.bodySmall),
+                  for (final (:day, :routineId) in preview)
+                    WeekRow(
+                      weekday: day.weekday,
+                      title: _nameOf(l10n, routineId),
+                    ),
+                  if (_weekdays.length % _routineIds.length != 0) ...[
+                    const SizedBox(height: Dimens.spacing8),
+                    Text(l10n.weekPreviewNext, style: texts.bodySmall),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
-        const SizedBox(height: Dimens.spacing24),
-        Semantics(
-          identifier: 'week-save',
-          child: FilledButton(
-            onPressed: _canSave ? _save : null,
-            child: Text(S.of(context).buttonSaveLabel),
-          ),
-        ),
-        if (widget.plan != null) ...[
-          const SizedBox(height: Dimens.spacing8),
+          ],
+          const SizedBox(height: Dimens.spacing24),
           Semantics(
-            identifier: 'week-stop',
-            child: TextButton(
-              onPressed: _busy ? null : _stop,
-              child: Text(l10n.weekStop),
+            identifier: 'week-save',
+            child: FilledButton(
+              onPressed: _canSave ? _save : null,
+              child: Text(S.of(context).buttonSaveLabel),
             ),
           ),
+          if (widget.plan != null) ...[
+            const SizedBox(height: Dimens.spacing8),
+            Semantics(
+              identifier: 'week-stop',
+              child: TextButton(
+                onPressed: _busy ? null : _stop,
+                child: Text(l10n.weekStop),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

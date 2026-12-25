@@ -34,6 +34,21 @@ class _EditDialogState extends State<EditDialog> {
   }
 
   @override
+  void dispose() {
+    amountEditingController.dispose();
+    super.dispose();
+  }
+
+  // PhysiqueOS seam: S22 — an amount has to be a number above 0: OK did
+  // nothing without one, and stored a food of 0 g.
+  double? get _amount {
+    final amount = double.tryParse(
+      amountEditingController.text.replaceAll(',', '.'),
+    );
+    return amount != null && amount > 0 ? amount : null;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(S.of(context).editItemDialogTitle),
@@ -52,19 +67,20 @@ class _EditDialogState extends State<EditDialog> {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: () {
-            final newAmount = double.tryParse(
-              amountEditingController.text.replaceAll(',', '.'),
-            );
-            if (newAmount == null) return;
-            Navigator.of(context).pop(
-              _convertBackToMetricValue(
-                newAmount,
-                widget.intakeEntity.meal.mealUnit,
+        ListenableBuilder(
+          listenable: amountEditingController,
+          builder: (context, label) => TextButton(
+            onPressed: switch (_amount) {
+              null => null,
+              final amount => () => Navigator.of(context).pop(
+                _convertBackToMetricValue(
+                  amount,
+                  widget.intakeEntity.meal.mealUnit,
+                ),
               ),
-            );
-          },
+            },
+            child: label!,
+          ),
           child: Text(S.of(context).dialogOKLabel),
         ),
         TextButton(

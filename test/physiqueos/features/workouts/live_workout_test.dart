@@ -1,10 +1,13 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/slide_action.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_bar.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/barbell.dart';
@@ -66,6 +69,7 @@ void main() {
     LiftUnit unit = LiftUnit.kg,
     Size size = const Size(420, 1800),
     double textScale = 1,
+    DateTime? start,
   }) async {
     stored = exercises;
     finishes = 0;
@@ -78,6 +82,7 @@ void main() {
         textScale: textScale,
         Scaffold(
           body: LiveWorkout(
+            start: start,
             initial: exercises,
             unit: unit,
             last: last,
@@ -183,6 +188,114 @@ void main() {
     expect(find.text('1:00'), findsOneWidget);
     await tester.tapId('live-rest-90');
     await tester.tapId('live-rest-stop');
+  });
+
+  testWidgets('a rest goes on after the page was closed, for the same workout '
+      'only', (tester) async {
+    const exercises = [
+      SessionExercise(bench, [WorkoutSet(), WorkoutSet()]),
+    ];
+    final start = DateTime(2026, 10, 14, 9);
+    await show(tester, exercises, start: start);
+    await tester.tapId('live-rest-start');
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, exercises, start: start.add(const Duration(hours: 1)));
+    expect(find.text(_l10n.liveRest), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, exercises, start: start);
+    expect(find.text(_l10n.liveRest), findsOneWidget);
+    await tester.tapId('live-rest-stop');
+  });
+
+  testWidgets('the length of a rest is kept on the phone', (tester) async {
+    final store = MemoryHive().store;
+    locator.registerSingleton<PhysiqueStore>(store);
+    addTearDown(locator.reset);
+    const exercises = [
+      SessionExercise(bench, [WorkoutSet(), WorkoutSet()]),
+    ];
+    await show(tester, exercises);
+    await tester.tapId('live-rest-start');
+    await tester.tapId('live-rest-120');
+    await tester.tapId('live-rest-stop');
+    expect(
+      await store.run((boxes) async => boxes.global.get('restSeconds')),
+      '120',
+    );
+    await store.run((boxes) => boxes.global.put('restSeconds', '90'));
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, exercises);
+    await tester.tapId('live-rest-start');
+    expect(find.text('1:30'), findsOneWidget);
+    await tester.tapId('live-rest-stop');
+  });
+
+  testWidgets('what is removed can be put back, without a rest', (
+    tester,
+  ) async {
+    final exercises = [
+      SessionExercise(bench, [done(60, 8), const WorkoutSet(count: 5)]),
+      const SessionExercise(pullUp, [WorkoutSet(count: 7)]),
+    ];
+    final before = jsonEncode(exercises);
+    await show(tester, exercises);
+    await tester.tapId('workout-remove-set-1-1');
+    expect(stored.first.sets.single.count, 5);
+    await tester.tap(find.text(_l10n.undo));
+    await tester.pumpAndSettle();
+    expect(jsonEncode(stored), before);
+    expect(find.text(_l10n.liveRest), findsNothing);
+
+    await tester.tapId('workout-remove-exercise-1');
+    expect(stored.single.exercise, pullUp);
+    expect(find.text(_l10n.removed(bench.name)), findsOneWidget);
+    await tester.tap(find.text(_l10n.undo));
+    await tester.pumpAndSettle();
+    expect(jsonEncode(stored), before);
+  });
+
+  testWidgets('no undo is offered once the list started over', (tester) async {
+    await show(tester, [
+      const SessionExercise(bench, [WorkoutSet(), WorkoutSet(), WorkoutSet()]),
+    ]);
+    await tester.tapId('workout-remove-set-1-3');
+    expect(find.text(_l10n.undo), findsOneWidget);
+    // The message covers the knob for a moment.
+    tester.widget<SlideAction>(find.byType(SlideAction)).onDone();
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.undo), findsNothing);
+    expect(stored.single.sets, hasLength(2));
+    await tester.tapId('live-rest-stop');
+  });
+
+  testWidgets('exercises get another order, and the set to do stays', (
+    tester,
+  ) async {
+    await show(tester, [
+      const SessionExercise(bench, [WorkoutSet()]),
+      const SessionExercise(pullUp, [WorkoutSet(count: 7)]),
+      SessionExercise(_plank, const [WorkoutSet()]),
+    ]);
+    await tester.tapId('live-next');
+    expect(find.text(_l10n.liveExercise(2, 3)), findsOneWidget);
+
+    await tester.tapId('workout-change-order');
+    final handles = find.byIcon(Icons.drag_handle_rounded);
+    final gesture = await tester.startGesture(tester.getCenter(handles.at(1)));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var step = 0; step < 10; step++) {
+      await gesture.moveBy(const Offset(0, -12));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await tester.tapId('change-order-save');
+    expect(stored.map((entry) => entry.exercise.id), [
+      pullUp.id,
+      bench.id,
+      _plank.id,
+    ]);
+    expect(find.text(_l10n.liveExercise(1, 3)), findsOneWidget);
   });
 
   testWidgets('the knob does it only at the other end', (tester) async {

@@ -4,8 +4,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:opennutritracker/core/styles/app_theme.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 
 /// Upstream's bold titles and numbers, calm like ours (seams S17 and S18).
 FontWeight get physiqueBold =>
@@ -58,7 +60,6 @@ TextTheme physiqueTextTheme(TextTheme texts) {
 /// what it is, because upstream asks the theme for it to know what the phone
 /// can do.
 ThemeData physiqueThemeData(ThemeData theme) {
-  final isDark = theme.brightness == Brightness.dark;
   final scheme = theme.colorScheme;
   const dialog = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(30)),
@@ -81,9 +82,7 @@ ThemeData physiqueThemeData(ThemeData theme) {
       trackColor: WidgetStateProperty.resolveWith((states) {
         final color = states.contains(WidgetState.selected)
             ? const Color(0xFF2AA34A)
-            : isDark
-            ? const Color(0xFF6A6D76)
-            : const Color(0xFF8C8F98);
+            : const Color(0xFF6E717B);
         return states.contains(WidgetState.disabled)
             ? color.withValues(alpha: 0.4)
             : color;
@@ -132,8 +131,7 @@ ThemeData physiqueThemeData(ThemeData theme) {
 }
 
 /// The page's colour behind every page (seam S9). Upstream's pages for a food,
-/// a recipe and an activity do not reach under the phone's own bars, which
-/// were black there, on light pages as well.
+/// a recipe and an activity do not reach under the phone's own bars.
 class PhysiquePageGround extends StatelessWidget {
   final Widget child;
 
@@ -163,28 +161,83 @@ class PhysiqueScrollBehavior extends MaterialScrollBehavior {
 }
 
 /// The look of glass: light from above on a rounded edge.
-BoxDecoration glass(BuildContext context, {BoxShape shape = .rectangle}) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return BoxDecoration(
-    shape: shape,
-    borderRadius: shape == .circle ? null : BorderRadius.circular(40),
-    gradient: LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: isDark
-          ? const [Color(0xFF2A2C31), Color(0xFF191A1E)]
-          : const [Color(0xFFFFFFFF), Color(0xFFFAFAFC)],
-    ),
-    border: Border.all(
-      color: isDark ? const Color(0x2EFFFFFF) : const Color(0x0F000000),
-      width: 0.8,
-    ),
-    boxShadow: [
-      BoxShadow(
-        color: isDark ? const Color(0x66000000) : const Color(0x1F1A2030),
-        blurRadius: 24,
-        offset: const Offset(0, 8),
-      ),
+BoxDecoration glass({BoxShape shape = .rectangle}) => BoxDecoration(
+  shape: shape,
+  borderRadius: shape == .circle ? null : BorderRadius.circular(40),
+  gradient: const LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF2D2F35), Color(0xFF191A1E)],
+  ),
+  border: Border.all(color: const Color(0x33FFFFFF), width: 0.8),
+  boxShadow: const [
+    BoxShadow(color: Color(0x80000000), blurRadius: 24, offset: Offset(0, 8)),
+  ],
+);
+
+/// The light from above on every plain card (seam S9): on black a shadow
+/// cannot be seen, so this lifts a card off the page.
+const cardLight = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFF202228), Color(0xFF16171B)],
+);
+
+/// The ground of a card in the colour of its part of the app: lit from the top
+/// corner, with a thin edge of the same colour.
+BoxDecoration glowCard(Color color, {double radius = 28}) => BoxDecoration(
+  borderRadius: BorderRadius.circular(radius),
+  border: Border.all(color: color.withValues(alpha: 0.22)),
+  gradient: LinearGradient(
+    begin: Alignment.topRight,
+    end: Alignment.bottomLeft,
+    colors: [
+      for (final share in const [0.2, 0.06])
+        Color.lerp(physiqueOSDarkPalette.canvas, color, share)!,
     ],
-  );
+  ),
+);
+
+/// A page about workouts, in their orange.
+class TrainingRoute<T> extends MaterialPageRoute<T> {
+  TrainingRoute({required WidgetBuilder builder})
+    : super(
+        builder: (context) =>
+            SectionTheme.training(child: Builder(builder: builder)),
+      );
+}
+
+/// Everything in [child] that takes the accent, in the colour of its part of
+/// the app. An accent the user picked stays everywhere.
+class SectionTheme extends StatelessWidget {
+  final Color color;
+  final Widget child;
+
+  const SectionTheme({super.key, required this.color, required this.child});
+
+  /// The workouts' part, in orange.
+  const SectionTheme.training({super.key, required this.child})
+    : color = PhysiqueOSColors.training;
+
+  static final _themes = <(Color, TargetPlatform), ThemeData>{};
+
+  /// [color], unless the user picked an accent.
+  static Color colorOf(BuildContext context, Color color) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return accent == physiqueOSDarkPalette.accent ? color : accent;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isOwn = theme.colorScheme.primary == physiqueOSDarkPalette.accent;
+    return Theme(
+      data: isOwn
+          ? _themes[(color, theme.platform)] ??= buildAppTheme(
+              physiqueOSDarkPalette.withAccent(color),
+            )
+          : theme,
+      child: child,
+    );
+  }
 }

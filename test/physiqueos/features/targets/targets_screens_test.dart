@@ -467,7 +467,7 @@ void main() {
     Widget goalRows() => Scaffold(
       body: StatefulBuilder(
         builder: (context, setState) => ListView(
-          children: physiqueOSGoalTiles(AppPalette.light, [
+          children: physiqueOSGoalTiles(AppPalette.dark, [
             for (final id in [
               'settings-kcal-goal-info',
               'settings-kcal-adjustment',
@@ -475,7 +475,7 @@ void main() {
             ])
               SettingsTile(
                 identifier: id,
-                palette: AppPalette.light,
+                palette: AppPalette.dark,
                 icon: Icons.abc,
                 title: id,
                 onTap: () => opened++,

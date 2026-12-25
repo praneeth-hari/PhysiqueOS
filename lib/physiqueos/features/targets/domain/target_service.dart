@@ -73,6 +73,13 @@ class TargetService {
     );
   });
 
+  /// The goals a [day] to come starts with, before any activity. Null while
+  /// the user has no targets.
+  Future<BaseTargets?> baseOn(DateTime day) => whenActive<BaseTargets>(
+    (targets) async =>
+        targets.baseFor(await targets.dayTypeOf(targets.keyOf(day))),
+  );
+
   /// The most recent [limit] days that can be given a type, newest first,
   /// today included. Null while the user has no targets.
   Future<TargetDays?> recentDays({int limit = 90}) =>

@@ -152,6 +152,87 @@ void main() {
     expect(await linkOf('a'), ActivityLink.linked);
   });
 
+  group('a corrected workout', () {
+    Future<WorkoutSession> linked({int effort = 7}) async {
+      await workouts.saveSession(finished('a', effort: effort));
+      await linker.link('a');
+      return (await workouts.getSession('a'))!;
+    }
+
+    test('takes its activity and the goal along', () async {
+      final before = await h.shownOnHome();
+      final session = await linked();
+      await linker.correct(
+        session.copyWith(
+          end: session.start.add(const Duration(minutes: 30)),
+          name: 'Chest',
+        ),
+      );
+      expect(h.onlyActivity.duration, 30);
+      expect(h.onlyActivity.burnedKcal, hourKcal / 2);
+      expect((await workouts.getSession('a'))!.name, 'Chest');
+      expect(await linkOf('a'), ActivityLink.linked);
+      expectGoals(
+        h.stored(GoalHarness.day),
+        plus(before, bonusOf100Kcal, hourKcal / 200),
+      );
+      expect(await reconcileTrackedDays(h.db, offsetMinutes: 0), 0);
+      expect(await linker.reconcile(), isFalse);
+    });
+
+    test('moves it to another day, and to the harder kind', () async {
+      final session = await linked();
+      final start = session.start.subtract(const Duration(days: 1));
+      await linker.correct(
+        session.copyWith(
+          start: start,
+          end: start.add(const Duration(minutes: 60)),
+          effort: 9,
+        ),
+      );
+      expect(h.onlyActivity.date, start);
+      expect(h.onlyActivity.physicalActivityEntity.code, '02055');
+      expect(await reconcileTrackedDays(h.db, offsetMinutes: 0), 0);
+    });
+
+    test('leaves what the user changed or removed in the diary', () async {
+      var session = await linked();
+      WorkoutSession longer() =>
+          session.copyWith(end: session.end!.add(const Duration(minutes: 5)));
+      await h.homeBloc.updateUserActivityItem(h.onlyActivity, 20);
+      await linker.correct(session = longer());
+      expect(h.onlyActivity.duration, 20);
+      await h.homeBloc.deleteUserActivityItem(h.onlyActivity);
+      await linker.correct(session = longer());
+      expect(h.db.userActivityBox, isEmpty);
+      expect((await workouts.getSession('a'))!.minutes, 70);
+    });
+
+    test('is not written into another profile', () async {
+      final session = await linked();
+      final stamp = ProfileStamp.now();
+      await h.switchTo('_b');
+      await expectLater(
+        linker.correct(session, startedOn: stamp),
+        throwsStateError,
+      );
+      await expectLater(
+        linker.deleteBoth('a', startedOn: stamp),
+        throwsStateError,
+      );
+      expect(await workouts.getSessions(), isEmpty);
+    });
+
+    test('is deleted with its activity, and the goal goes back', () async {
+      final before = await h.shownOnHome();
+      await linked();
+      await linker.deleteBoth('a');
+      expect(await workouts.getSessions(), isEmpty);
+      expect(h.db.userActivityBox, isEmpty);
+      expectGoals(h.stored(GoalHarness.day), before);
+    });
+  });
+
   test('a running workout, or one not to be counted, writes nothing', () async {
     await workouts.saveSession(session('a', {}, minutes: null));
     await workouts.saveSession(session('b', {}));

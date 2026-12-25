@@ -1,14 +1,16 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/domain/entity/recipe_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/user_image_picker_tile.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
@@ -20,6 +22,7 @@ import 'package:opennutritracker/features/recipes/presentation/widgets/ingredien
 import 'package:opennutritracker/features/recipes/presentation/widgets/recipe_nutrition_summary.dart';
 import 'package:opennutritracker/features/scanner/scanner_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/utils/picture_draft.dart';
 
 class RecipeBuilderArguments {
   final RecipeEntity? existing;
@@ -40,6 +43,27 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
   late TextEditingController _servingsController;
   late TextEditingController _totalWeightController;
   late TextEditingController _tagsController;
+
+  // PhysiqueOS seam: S22 — the stored picture is only replaced or deleted
+  // once the recipe is saved. Null while it was not touched.
+  PictureDraft? _picture;
+
+  // A copied recipe has no id before it is saved.
+  PictureDraft _editPicture() => _picture ??= PictureDraft(
+    UserImageKind.recipe,
+    _bloc.state.id ?? IdGenerator.getUniqueID(),
+    _bloc.state.imagePath,
+  );
+
+  Future<void> _leaveSaved(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    try {
+      await _picture?.save();
+    } on Object catch (e, stack) {
+      Logger('RecipeBuilderScreen').warning('Picture not saved', e, stack);
+    }
+    if (navigator.mounted) navigator.pop();
+  }
 
   bool _initialized = false;
 
@@ -80,6 +104,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     _servingsController.dispose();
     _totalWeightController.dispose();
     _tagsController.dispose();
+    if (_picture case final picture?) unawaited(picture.drop());
     super.dispose();
   }
 
@@ -99,7 +124,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
       bloc: _bloc,
       listener: (context, state) {
         if (state.didSave) {
-          Navigator.of(context).pop();
+          _leaveSaved(context);
           return;
         }
         // Sync the auto-computed total weight into the controller so the
@@ -162,7 +187,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
             children: [
               UserImagePickerTile(
                 kind: UserImageKind.recipe,
-                imagePath: state.imagePath,
+                imagePath: _picture == null ? state.imagePath : _picture!.shown,
                 onPickFromGallery: () => _onPickImage(
                   context,
                   source: ImageSource.gallery,
@@ -331,6 +356,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
 
   bool _hasUnsavedChanges(RecipeBuilderState state) {
     if (state.didSave || state.isSaving) return false;
+    if (_picture?.hasChanges ?? false) return true;
     // An opened recipe is never empty, so the checks below would always
     // ask. Compare what Save would write with what was loaded instead
     // (#1443).
@@ -434,8 +460,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     BuildContext context, {
     required ImageSource source,
   }) async {
-    final recipeId = _bloc.state.id;
-    if (recipeId == null) return;
+    final picture = _editPicture();
     try {
       final picker = ImagePicker();
       // Pick at full resolution — `UserImageStorage.importFrom` re-encodes
@@ -445,16 +470,11 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
       // source (camera / gallery) the photo came from.
       final picked = await picker.pickImage(source: source);
       if (picked == null) return;
-      final relative = await UserImageStorage.importFrom(
-        kind: UserImageKind.recipe,
-        ownerId: recipeId,
-        sourcePath: picked.path,
-      );
-      // Bust the in-memory Image.file cache so the new picture shows up
-      // immediately instead of redrawing the previous bytes for this path.
-      FileImage(File(await UserImageStorage.absolutePath(relative)))
-          .evict();
-      _bloc.add(UpdateImagePathEvent(relative));
+      await picture.pick(picked.path);
+      if (!mounted) return picture.drop();
+      // Also when the path is the one there was: the page shows the new file.
+      setState(() {});
+      _bloc.add(UpdateImagePathEvent(picture.path));
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -464,9 +484,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
   }
 
   Future<void> _onRemoveImage(BuildContext context) async {
-    final current = _bloc.state.imagePath;
-    if (current == null) return;
-    await UserImageStorage.delete(current);
+    final picture = _editPicture();
+    await picture.remove();
+    if (!mounted) return;
+    setState(() {});
     _bloc.add(const UpdateImagePathEvent(null));
   }
 

@@ -9,7 +9,6 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
-import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/core/utils/temporary_pictures.dart';
@@ -25,57 +24,42 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 /// Returns null when the user took or chose none.
 typedef PickPhoto = Future<XFile?> Function(ImageSource source);
 
-/// The camera or the gallery; null when neither. With [onRemove] it offers to
-/// take the picture there is away.
-Future<ImageSource?> askPhotoSource(
-  BuildContext context, {
-  VoidCallback? onRemove,
-}) => showModalBottomSheet<ImageSource>(
-  context: context,
-  showDragHandle: true,
-  isScrollControlled: true,
-  builder: (context) {
-    final l10n = physiqueStringsOf(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              identifier: 'photos-camera',
-              child: ListTile(
-                leading: const Icon(Icons.photo_camera_rounded),
-                title: Text(l10n.photosCamera),
-                onTap: () => Navigator.pop(context, ImageSource.camera),
-              ),
-            ),
-            Semantics(
-              identifier: 'photos-gallery',
-              child: ListTile(
-                leading: const Icon(Icons.photo_library_rounded),
-                title: Text(l10n.photosGallery),
-                subtitle: Text(l10n.photosGalleryHelp),
-                onTap: () => Navigator.pop(context, ImageSource.gallery),
-              ),
-            ),
-            if (onRemove != null)
-              Semantics(
-                identifier: 'photos-remove',
-                child: ListTile(
-                  leading: const Icon(Icons.delete_outline_rounded),
-                  title: Text(S.of(context).profileImageRemove),
-                  onTap: () {
-                    onRemove();
-                    Navigator.pop(context);
-                  },
+/// The camera or the gallery; null when neither.
+Future<ImageSource?> askPhotoSource(BuildContext context) =>
+    showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) {
+        final l10n = physiqueStringsOf(context);
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  identifier: 'photos-camera',
+                  child: ListTile(
+                    leading: const Icon(Icons.photo_camera_rounded),
+                    title: Text(l10n.photosCamera),
+                    onTap: () => Navigator.pop(context, ImageSource.camera),
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ),
+                Semantics(
+                  identifier: 'photos-gallery',
+                  child: ListTile(
+                    leading: const Icon(Icons.photo_library_rounded),
+                    title: Text(l10n.photosGallery),
+                    subtitle: Text(l10n.photosGalleryHelp),
+                    onTap: () => Navigator.pop(context, ImageSource.gallery),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
-  },
-);
 
 typedef _Loaded = ({PhotoAlbum album, bool isInBackup});
 
@@ -127,6 +111,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
           path: picked.path,
           today: today,
           angle: _angle,
+          pick: widget.pick,
         );
       }
       await deletePickedCopy(picked.path);
@@ -247,7 +232,12 @@ class _PhotosScreenState extends State<PhotosScreen> {
                   id: 'photos-photo-${shown.indexOf(photo) + 1}',
                   photo: photo,
                   file: album.fileOf(photo),
-                  onTap: () => PhotoScreen.open(context, album, photo),
+                  onTap: () => PhotoScreen.open(
+                    context,
+                    album,
+                    photo,
+                    pick: widget.pick,
+                  ),
                 ),
             ]),
           ],

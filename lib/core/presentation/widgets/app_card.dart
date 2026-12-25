@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 
 /// The one card surface of the friendly-flat design: a rounded tile with a
 /// hairline border and a single soft, low shadow. Quiet depth — enough to lift
@@ -40,6 +41,8 @@ class AppCard extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: color ?? palette.surface,
+        // PhysiqueOS seam: S9
+        gradient: isDark && color == null ? cardLight : null,
         borderRadius: radius,
         border: bordered ? Border.all(color: palette.border, width: Dimens.hairline) : null,
         boxShadow: [

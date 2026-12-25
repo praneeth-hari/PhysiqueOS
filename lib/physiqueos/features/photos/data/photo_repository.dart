@@ -74,6 +74,19 @@ class PhotoRepository {
   Future<void> update(ProgressPhoto photo, {ProfileStamp? startedOn}) =>
       _photos.put(photo.id, photo, startedOn: startedOn).orThrow;
 
+  /// Puts [photo] with the picture at [path] in the place of [old]. It needs an
+  /// id of its own: under the old name, the old picture would stay in memory.
+  Future<void> replace(
+    ProgressPhoto old,
+    ProgressPhoto photo,
+    String path, {
+    ProfileStamp? startedOn,
+  }) async {
+    assert(old.id != photo.id);
+    await add(photo, path, startedOn: startedOn);
+    await delete(old, startedOn: startedOn);
+  }
+
   /// The file goes first: if that fails the photo is still listed, and can be
   /// deleted again.
   Future<void> delete(ProgressPhoto photo, {ProfileStamp? startedOn}) =>
@@ -106,6 +119,9 @@ class PhotoRepository {
 class PhotoBackupContributor implements BackupContributor {
   static const fileName = 'physiqueos/progress_photos.json';
   static const _folder = 'physiqueos/progress_photos';
+
+  /// What the names of its files start with.
+  static const prefix = _folder;
 
   final PhotoRepository _repository;
 
