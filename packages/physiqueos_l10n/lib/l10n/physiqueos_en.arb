@@ -1655,7 +1655,7 @@
     }
   },
   "diaryEditTitle": "Edit meal",
-  "diaryEditHelp": "Untick what you did not eat. This changes only this day, not your plan.",
+  "diaryEditHelp": "Untick what you did not eat, or change an amount. This changes only this day, not your plan.",
   "diaryEditAbout": "about {energy}",
   "@diaryEditAbout": {
     "placeholders": {
@@ -1667,8 +1667,10 @@
   "diaryEditUnknown": "Not in the food database",
   "diaryEditEaten": "What you ate",
   "diaryEditNumbers": "Tap a number to change it.",
-  "diaryEditTakenOff": "What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.",
-  "diaryEditStillCounted": "Still counted, as it is not in the food database: {foods}. Tap a number to change it.",
+  "diaryEditTakenOff": "Your changes are counted with values from the food database, so this is an estimate. Tap a number to change it.",
+  "diaryEditAddFood": "Add food",
+  "diaryEditSearch": "Search foods",
+  "diaryEditStillCounted": "Not in the food database, so the numbers above do not follow: {foods}. Tap a number to change it.",
   "@diaryEditStillCounted": {
     "placeholders": {
       "foods": {

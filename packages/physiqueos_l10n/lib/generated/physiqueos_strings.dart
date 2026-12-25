@@ -4420,7 +4420,7 @@ abstract class PhysiqueStrings {
   /// No description provided for @diaryEditHelp.
   ///
   /// In en, this message translates to:
-  /// **'Untick what you did not eat. This changes only this day, not your plan.'**
+  /// **'Untick what you did not eat, or change an amount. This changes only this day, not your plan.'**
   String get diaryEditHelp;
 
   /// No description provided for @diaryEditAbout.
@@ -4450,13 +4450,25 @@ abstract class PhysiqueStrings {
   /// No description provided for @diaryEditTakenOff.
   ///
   /// In en, this message translates to:
-  /// **'What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.'**
+  /// **'Your changes are counted with values from the food database, so this is an estimate. Tap a number to change it.'**
   String get diaryEditTakenOff;
+
+  /// No description provided for @diaryEditAddFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get diaryEditAddFood;
+
+  /// No description provided for @diaryEditSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search foods'**
+  String get diaryEditSearch;
 
   /// No description provided for @diaryEditStillCounted.
   ///
   /// In en, this message translates to:
-  /// **'Still counted, as it is not in the food database: {foods}. Tap a number to change it.'**
+  /// **'Not in the food database, so the numbers above do not follow: {foods}. Tap a number to change it.'**
   String diaryEditStillCounted(String foods);
 
   /// No description provided for @diaryEditCalories.

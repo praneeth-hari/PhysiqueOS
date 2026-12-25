@@ -30,6 +30,28 @@ class Ingredient {
     required this.words,
     required this.isRaw,
   });
+
+  static final _number = RegExp(
+    r'(?:\d+(?:[.,]\d+)?|[¼½¾⅓⅔])(?:\s*[¼½¾⅓⅔])?'
+    r'(?:\s*[–—-]\s*\d+(?:[.,]\d+)?)?',
+  );
+
+  /// The same food, [to] much of it, written where the old amount stood.
+  Ingredient withAmount(double to) {
+    if (to == amount) return this;
+    final written = to == to.roundToDouble() ? '${to.round()}' : '$to';
+    return Ingredient._(
+      text: text.replaceFirst(_number, written),
+      amount: to,
+      unit: unit,
+      words: words,
+      isRaw: isRaw,
+    );
+  }
+
+  /// Whether [other] is this food, in this or another amount.
+  bool isSameFood(Ingredient other) =>
+      text.replaceFirst(_number, '#') == other.text.replaceFirst(_number, '#');
 }
 
 /// A meal of a plan taken apart by its commas and plus signs.
@@ -68,6 +90,12 @@ class MealIngredients {
   );
 
   factory MealIngredients.of(String name) {
+    final read = MealIngredients._parse(name);
+    return read.all.length < 2 ? const MealIngredients._('', []) : read;
+  }
+
+  /// Also a single one, as in the name of a meal most of which was left out.
+  factory MealIngredients._parse(String name) {
     final label = RegExp(r'^[^,+;(\d]{1,30}:\s+').matchAsPrefix(name);
     final prefix = label?[0] ?? '';
     final ingredients = <Ingredient>[];
@@ -92,10 +120,12 @@ class MealIngredients {
         );
       }
     }
-    return ingredients.length < 2
-        ? const MealIngredients._('', [])
-        : MealIngredients._(prefix, ingredients);
+    return MealIngredients._(prefix, ingredients);
   }
+
+  /// The ingredients of [name], however few.
+  static List<Ingredient> partsOf(String name) =>
+      MealIngredients._parse(name).all;
 
   /// The meal's name when only [eaten] of it was.
   String nameOf(Iterable<Ingredient> eaten) =>
@@ -302,6 +332,18 @@ class IngredientValues {
 }
 
 extension NutritionLess on Nutrition {
+  /// With [parts] on top.
+  Nutrition plus(Iterable<Nutrition> parts) {
+    double? sum(double? all, double? Function(Nutrition) of) =>
+        all == null ? null : all + parts.map((part) => of(part) ?? 0).sum;
+    return (
+      kcal: sum(kcal, (part) => part.kcal),
+      protein: sum(protein, (part) => part.protein),
+      carbs: sum(carbs, (part) => part.carbs),
+      fat: sum(fat, (part) => part.fat),
+    );
+  }
+
   /// Never below zero: the plan's numbers and the database's are not the same
   /// ones.
   Nutrition less(Iterable<Nutrition> parts) {

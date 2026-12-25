@@ -2646,7 +2646,7 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get diaryEditHelp =>
-      'Untick what you did not eat. This changes only this day, not your plan.';
+      'Untick what you did not eat, or change an amount. This changes only this day, not your plan.';
 
   @override
   String diaryEditAbout(String energy) {
@@ -2664,11 +2664,17 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get diaryEditTakenOff =>
-      'What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.';
+      'Your changes are counted with values from the food database, so this is an estimate. Tap a number to change it.';
+
+  @override
+  String get diaryEditAddFood => 'Add food';
+
+  @override
+  String get diaryEditSearch => 'Search foods';
 
   @override
   String diaryEditStillCounted(String foods) {
-    return 'Still counted, as it is not in the food database: $foods. Tap a number to change it.';
+    return 'Not in the food database, so the numbers above do not follow: $foods. Tap a number to change it.';
   }
 
   @override
