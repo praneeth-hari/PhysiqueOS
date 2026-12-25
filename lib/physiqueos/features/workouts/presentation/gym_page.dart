@@ -13,11 +13,11 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/aeri_card.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
-import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_card.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_screen.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/photos_screen.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/presentation/plan_import_screen.dart';
@@ -192,7 +192,7 @@ class _GymPageState extends State<GymPage> {
           ),
           if (running != null) ...top,
           _routines(context, gym, week, day, isRunning: running != null),
-          if (YouTubeRemote.instance case final youtube?) YouTubeCard(youtube),
+          if (AeriPlayer.instance case final aeri?) AeriCard(aeri),
           InsetGroup(
             title: l10n.gymTools,
             children: [
@@ -335,8 +335,8 @@ class _GymPageState extends State<GymPage> {
         if (isPlanned)
           InsetTile(
             id: 'gym-routines-all',
-            icon: Icons.list_rounded,
-            color: const Color(0xFF6E7781),
+            icon: Icons.format_list_bulleted_rounded,
+            color: const Color(0xFF6A6D76),
             title: showsAll ? l10n.gymRoutinesOfDay : l10n.gymRoutinesAll,
             value: showsAll ? null : '${gym.routines.length}',
             trailing: showsAll ? const Icon(Icons.expand_less_rounded) : null,
@@ -346,7 +346,7 @@ class _GymPageState extends State<GymPage> {
           InsetTile(
             id: 'gym-routine-new',
             icon: Icons.add_rounded,
-            color: const Color(0xFF6E7781),
+            color: const Color(0xFF6A6D76),
             title: l10n.gymRoutineNew,
             onTap: () => RoutineScreen.open(context, null),
           ),

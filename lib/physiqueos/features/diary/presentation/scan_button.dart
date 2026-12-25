@@ -34,7 +34,7 @@ class ScanButton extends StatelessWidget {
     identifier: 'diary-scan',
     container: true,
     child: DecoratedBox(
-      decoration: glass(context, shape: BoxShape.circle),
+      decoration: glass(shape: BoxShape.circle),
       child: IconButton(
         constraints: const BoxConstraints.tightFor(width: 48, height: 48),
         tooltip: S.of(context).scanProductLabel,

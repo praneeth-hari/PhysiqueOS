@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle_recovery.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_map.dart';
@@ -34,7 +35,7 @@ class MuscleScreen extends StatelessWidget {
     LiftUnit unit,
     DateTime now,
   ) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    TrainingRoute<void>(
       builder: (_) =>
           MuscleScreen(name: name, history: history, unit: unit, now: now),
     ),

@@ -295,19 +295,22 @@ class _OnboardingOtherOptionsPageBodyState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SegmentedButton<AppThemeEntity>(
-                        segments: [
-                          for (final theme in AppThemeEntity.values)
-                            ButtonSegment(
-                              value: theme,
-                              label: Text(_themeLabel(context, theme)),
-                            ),
-                        ],
-                        selected: {_selectedTheme},
-                        onSelectionChanged: (selection) =>
-                            _onThemeSelected(selection.first),
-                      ),
-                      const SizedBox(height: Dimens.spacing16),
+                      // PhysiqueOS seam: S4 — always dark.
+                      if (PhysiqueOSSettingsRows.showsTheme(locator)) ...[
+                        SegmentedButton<AppThemeEntity>(
+                          segments: [
+                            for (final theme in AppThemeEntity.values)
+                              ButtonSegment(
+                                value: theme,
+                                label: Text(_themeLabel(context, theme)),
+                              ),
+                          ],
+                          selected: {_selectedTheme},
+                          onSelectionChanged: (selection) =>
+                              _onThemeSelected(selection.first),
+                        ),
+                        const SizedBox(height: Dimens.spacing16),
+                      ],
                       Text(
                         s.settingsAccentColourTitle,
                         style: Theme.of(context).textTheme.bodyMedium,

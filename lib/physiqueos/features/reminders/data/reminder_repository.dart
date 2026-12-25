@@ -39,7 +39,8 @@ class ReminderRepository {
     ).firstWhereOrNull((slot) => !taken.contains(slot));
     if (slot == null) return null;
     final reminder = Reminder(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      // Two made in the same moment must not share it.
+      id: '${DateTime.now().microsecondsSinceEpoch}-$slot',
       text: text,
       minute: minute,
       slot: slot,

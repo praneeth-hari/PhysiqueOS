@@ -44,13 +44,9 @@ class DayStrip extends StatelessWidget {
   Widget _day(BuildContext context, DateTime day) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final isSelected = DateUtils.isSameDay(day, selected);
-    // Bright on black, black on white.
-    final ground = isDark ? scheme.primary : scheme.onSurface;
-    final onGround = isDark ? scheme.onPrimary : scheme.surface;
-    final strong = isSelected ? onGround : scheme.onSurface;
-    final quiet = isSelected ? onGround : scheme.onSurfaceVariant;
+    final strong = isSelected ? scheme.onPrimary : scheme.onSurface;
+    final quiet = isSelected ? scheme.onPrimary : scheme.onSurfaceVariant;
     final locale = Localizations.localeOf(context).toLanguageTag();
     return Semantics(
       identifier: '$id-${day.weekday}',
@@ -63,7 +59,7 @@ class DayStrip extends StatelessWidget {
       excludeSemantics: true,
       onTap: () => onSelect(day),
       child: Material(
-        color: isSelected ? ground : Colors.transparent,
+        color: isSelected ? scheme.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),

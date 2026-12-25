@@ -50,7 +50,7 @@ class MainActivity : FlutterFragmentActivity() {
         PhysiqueSounds.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         // PhysiqueOS seam: S15
         PhysiqueMusic(this, flutterEngine.dartExecutor.binaryMessenger)
-        PhysiqueYouTubeMusic(this, flutterEngine.dartExecutor.binaryMessenger)
+        PhysiqueAeriMusic(this, flutterEngine.dartExecutor.binaryMessenger)
         PhysiqueYouTubePlayer.attach(this, flutterEngine)
 
         // A cold start: the launching intent is the one held by the activity.

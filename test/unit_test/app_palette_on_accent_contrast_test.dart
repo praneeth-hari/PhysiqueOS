@@ -90,9 +90,8 @@ void main() {
     }
 
     test('hand-tuned default palettes keep their onAccent', () {
-      // PhysiqueOS seam: S9 — the brand palette's on-colours: white on the
-      // dark green accent (light), ink on the bright one (dark).
       expect(AppPalette.light.onAccent, const Color(0xFFFFFFFF));
+      // PhysiqueOS seam: S9 — ink on the brand's bright green.
       expect(AppPalette.dark.onAccent, const Color(0xFF101600));
     });
   });

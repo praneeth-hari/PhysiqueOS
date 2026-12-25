@@ -19,6 +19,10 @@ keytool -genkeypair -keystore physiqueos-release.jks -alias physiqueos -keyalg R
 
 Keep the file and the password in two safe places. Never commit or send them.
 
+Google knows the app by its key: after making the release key, add an Android
+client with its SHA-1 to the Google project, or the
+[backup to Drive](CLOUD_BACKUP.md#setting-it-up-at-google) stops working.
+
 ## Each release
 
 1. The [phone tests](DEVICE_TESTS.md) pass, and `main` is green.
@@ -65,15 +69,15 @@ about upstream's app (it also has a backend and crash reports).
 | App activity: other user-generated content | yes, optional | yes | meal text to the chosen AI service |
 | Photos | yes, optional | yes | meal photo to the chosen AI service |
 | Audio | check | check | speech goes to the phone's own service, not through the app |
-| Health and fitness | no | no | never leaves the phone |
+| Health and fitness | check | no | only to the user's own Google Drive, if they sign in for the backup; nothing reaches us |
+| Personal info: email address | no | no | of the Google account, to show it; stays on the phone |
 | Crash logs, diagnostics | check | check | Sentry is off; ML Kit's own disclosure says what to declare for it |
 | Location | no | no | no permission; nothing derives it |
 
 - **Health apps declaration:** needed for `READ_EXERCISE`,
   `READ_TOTAL_CALORIES_BURNED` and `READ_STEPS`. A refused one has to be removed
   ([steps](STEPS.md#health-connect)).
-- **Notification access:** used only to show and control the YouTube Music
-  player; say so if Play asks.
 - **Encrypted in transit:** every address above is HTTPS, except an AI server
   the user runs in their own network, which may be plain HTTP.
-- **Account deletion:** there are no accounts.
+- **Account deletion:** there are no accounts of ours. Signing in with Google only
+  opens the user's own Drive; the privacy policy says how to delete the backups.

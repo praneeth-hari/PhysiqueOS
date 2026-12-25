@@ -112,7 +112,7 @@ extension RecordKindLabel on RecordKind {
         RecordKind.oneRepMax => unit.formatTotal(context, value),
         RecordKind.repetitions =>
           '${value.round()} ${physiqueStringsOf(context).gymReps}',
-        RecordKind.time => _seconds(value.round()),
+        RecordKind.time => minutesAndSeconds(value.round()),
       };
 }
 
@@ -136,7 +136,7 @@ String describeAgo(PhysiqueStrings l10n, DateTime time, DateTime now) {
 }
 
 /// "1:30"
-String _seconds(int seconds) =>
+String minutesAndSeconds(int seconds) =>
     '${seconds ~/ 60}:${'${seconds % 60}'.padLeft(2, '0')}';
 
 /// "60 kg × 8", "12", "1:30"
@@ -147,7 +147,7 @@ String describeSet(
   WorkoutSet set,
 ) {
   final count = set.count ?? 0;
-  if (kind == ExerciseKind.timed) return _seconds(count);
+  if (kind == ExerciseKind.timed) return minutesAndSeconds(count);
   final weight = set.weightKg;
   return weight == null || weight == 0
       ? '$count'

@@ -10,6 +10,7 @@ import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
@@ -21,10 +22,10 @@ import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repos
 import 'package:opennutritracker/physiqueos/features/workouts/domain/personal_records.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/edit_session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
-import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 typedef _Loaded = ({
@@ -47,7 +48,7 @@ class SessionScreen extends StatefulWidget {
 
   static Future<void> open(BuildContext context, String id) => Navigator.of(
     context,
-  ).push(MaterialPageRoute<void>(builder: (_) => SessionScreen(id: id)));
+  ).push(TrainingRoute<void>(builder: (_) => SessionScreen(id: id)));
 
   @override
   State<SessionScreen> createState() => _SessionScreenState();
@@ -108,19 +109,40 @@ class _SessionScreenState extends State<SessionScreen> {
     refreshLoggedDays();
   }
 
-  Future<void> _delete() async {
+  Future<void> _delete(WorkoutSession session) async {
+    final l10n = physiqueStringsOf(context);
+    var both = session.link == ActivityLink.linked;
     final sure = await confirmDelete(
       context,
-      physiqueStringsOf(context).gymDeleteAsk,
+      l10n.gymDeleteAsk,
+      extra: !both
+          ? null
+          : StatefulBuilder(
+              builder: (context, setState) => Semantics(
+                identifier: 'session-delete-activity',
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.gymDeleteActivity),
+                  value: both,
+                  onChanged: (on) => setState(() => both = on),
+                ),
+              ),
+            ),
     );
     if (!sure || !mounted) return;
     final deleted = await saveOrTell(
       context,
-      () => locator<WorkoutRepository>().deleteSession(
-        widget.id,
-        startedOn: _stamp,
-      ),
+      () => both
+          ? locator<WorkoutActivityLinker>().deleteBoth(
+              widget.id,
+              startedOn: _stamp,
+            )
+          : locator<WorkoutRepository>().deleteSession(
+              widget.id,
+              startedOn: _stamp,
+            ),
     );
+    if (deleted && both) refreshLoggedDays();
     if (deleted && mounted) Navigator.pop(context);
   }
 
@@ -171,7 +193,7 @@ class _SessionScreenState extends State<SessionScreen> {
                   tooltip: l10n.gymEdit,
                   icon: const Icon(Icons.edit_rounded),
                   onPressed: () async {
-                    await WorkoutScreen.open(context, session);
+                    await EditSessionScreen.open(context, session);
                     await reload();
                   },
                 ),
@@ -189,7 +211,7 @@ class _SessionScreenState extends State<SessionScreen> {
                 child: IconButton(
                   tooltip: l10n.gymDelete,
                   icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: _delete,
+                  onPressed: () => _delete(session),
                 ),
               ),
             ],

@@ -577,18 +577,19 @@ class GoalHarness {
     boxSuffix: suffix,
   );
 
-  ExportDataUsecase get _exporter => ExportDataUsecase(
-    UserActivityRepository(UserActivityDataSource(db)),
-    IntakeRepository(IntakeDataSource(db)),
-    TrackedDayRepository(TrackedDayDataSource(db)),
-    RecipeRepository(RecipeDataSource(db)),
-    CustomMealDataSource(db),
-    WeightLogRepository(WeightLogDataSource(db)),
-    CustomActivityTemplateRepository(CustomActivityTemplateDataSource(db)),
-    ConfigRepository(configDataSource),
-    _favourites,
-    backupContributors: contributors,
-  );
+  ExportDataUsecase exporter(List<BackupContributor> contributors) =>
+      ExportDataUsecase(
+        UserActivityRepository(UserActivityDataSource(db)),
+        IntakeRepository(IntakeDataSource(db)),
+        TrackedDayRepository(TrackedDayDataSource(db)),
+        RecipeRepository(RecipeDataSource(db)),
+        CustomMealDataSource(db),
+        WeightLogRepository(WeightLogDataSource(db)),
+        CustomActivityTemplateRepository(CustomActivityTemplateDataSource(db)),
+        ConfigRepository(configDataSource),
+        _favourites,
+        backupContributors: contributors,
+      );
 
   FavouriteMealRepository get _favourites => FavouriteMealRepository(
     FavouriteMealDataSource(db),
@@ -597,7 +598,7 @@ class GoalHarness {
   );
 
   /// The JSON backup, as Settings makes it.
-  Future<Archive> exportBackup() => _exporter.assembleArchive(
+  Future<Archive> exportBackup() => exporter(contributors).assembleArchive(
     format: ExportFormat.json,
     userActivityJsonFileName: ExportImportBloc.userActivityJsonFileName,
     userIntakeJsonFileName: ExportImportBloc.userIntakeJsonFileName,
@@ -613,32 +614,7 @@ class GoalHarness {
   Future<void> importBackup(Archive archive, Directory dir) async {
     final zip = File('${dir.path}/backup.zip')
       ..writeAsBytesSync(ZipEncoder().encode(archive));
-    await ImportDataUsecase(
-      UserActivityRepository(UserActivityDataSource(db)),
-      IntakeRepository(IntakeDataSource(db)),
-      TrackedDayRepository(TrackedDayDataSource(db)),
-      RecipeRepository(RecipeDataSource(db)),
-      WeightLogRepository(WeightLogDataSource(db)),
-      CustomActivityTemplateRepository(CustomActivityTemplateDataSource(db)),
-      ConfigRepository(configDataSource),
-      _favourites,
-      pickFile: () async => _PickedFile(zip.uri),
-      restoreTrackedDays:
-          (
-            write, {
-            required importedDayKeys,
-            required importedActivities,
-            required keyedByOffsetMinutes,
-          }) => restoreTrackedDays(
-            db,
-            configDataSource,
-            write: write,
-            importedDayKeys: importedDayKeys,
-            importedActivities: importedActivities,
-            keyedByOffsetMinutes: keyedByOffsetMinutes,
-          ),
-      backupContributors: contributors,
-    ).importData(
+    await importer(() async => _PickedFile(zip.uri), contributors).importData(
       ExportImportBloc.userActivityJsonFileName,
       ExportImportBloc.userIntakeJsonFileName,
       ExportImportBloc.trackedDayJsonFileName,
@@ -648,6 +624,36 @@ class GoalHarness {
     );
     await settingsBloc.updateTrackedDay(day);
   }
+
+  ImportDataUsecase importer(
+    PickImportFile pickFile,
+    List<BackupContributor> contributors,
+  ) => ImportDataUsecase(
+    UserActivityRepository(UserActivityDataSource(db)),
+    IntakeRepository(IntakeDataSource(db)),
+    TrackedDayRepository(TrackedDayDataSource(db)),
+    RecipeRepository(RecipeDataSource(db)),
+    WeightLogRepository(WeightLogDataSource(db)),
+    CustomActivityTemplateRepository(CustomActivityTemplateDataSource(db)),
+    ConfigRepository(configDataSource),
+    _favourites,
+    pickFile: pickFile,
+    restoreTrackedDays:
+        (
+          write, {
+          required importedDayKeys,
+          required importedActivities,
+          required keyedByOffsetMinutes,
+        }) => restoreTrackedDays(
+          db,
+          configDataSource,
+          write: write,
+          importedDayKeys: importedDayKeys,
+          importedActivities: importedActivities,
+          keyedByOffsetMinutes: keyedByOffsetMinutes,
+        ),
+    backupContributors: contributors,
+  );
 
   UserActivityEntity get onlyActivity =>
       UserActivityEntity.fromUserActivityDBO(db.userActivityBox.values.single);
@@ -661,6 +667,10 @@ class GoalHarness {
       protein: row.proteinGoal!,
     );
   }
+
+  /// What the row of [day] says was eaten.
+  double eatenOn(DateTime day) =>
+      db.trackedDayBox.get(day.toParsedDay())!.caloriesTracked;
 
   /// The goals Home shows: computed now, not read from the row.
   Future<Goals> shownOnHome() async {

@@ -27,6 +27,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../../helpers/hive_test_setup.dart';
+import '../../../helpers/test_l10n.dart';
 import '../../physique_app.dart';
 import '../meal_templates/log_intakes_usecase_test.dart' show logIntakes;
 import '../targets/goal_harness.dart';
@@ -336,6 +337,25 @@ void main() {
       expect(find.text(_l10n.planImportPick), findsOneWidget);
       if (message != null) expect(find.text(message), findsOneWidget);
     }
+  });
+
+  testWidgets('another PDF asks before it takes the place of the plan', (
+    tester,
+  ) async {
+    await start(tester);
+    await import(tester, sample);
+    final again = find.bySemanticsIdentifier('plan-import-pick');
+    await tester.dragUntilVisible(
+      again,
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
+    await tester.tapId('plan-import-pick');
+    expect(find.text(l10nEn.discardChangesTitle), findsOneWidget);
+    await tester.tap(find.text(l10nEn.dialogCancelLabel));
+    await tester.pumpAndSettle();
+    expect(again, findsOneWidget);
+    expect(find.text(_l10n.planImportReading), findsNothing);
   });
 
   testWidgets('going back asks first', (tester) async {

@@ -26,6 +26,11 @@ String photoLabel(BuildContext context, ProgressPhoto photo) {
   return l10n.photoLabel(photo.angle.label(l10n), photoDay(context, photo.day));
 }
 
+/// Once one was deleted: it would stay in memory.
+void forgetPictures() => imageCache
+  ..clear()
+  ..clearLiveImages();
+
 /// A photo's picture. Shows an icon when the file is gone or broken; the error
 /// is not logged, because it has the path in it.
 class PhotoView extends StatelessWidget {

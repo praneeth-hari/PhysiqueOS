@@ -3,14 +3,16 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:health/health.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_library_repository.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_music.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
-import 'package:opennutritracker/physiqueos/features/music/data/youtube_music.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/youtube_library.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/youtube_share.dart';
@@ -47,9 +49,13 @@ import 'package:opennutritracker/physiqueos/core/store/physique_data_deletion.da
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/tip/noop_tip_store.dart';
+import 'package:opennutritracker/physiqueos/features/cloud_backup/cloud_backup_locator.dart';
+import 'package:opennutritracker/physiqueos/features/cloud_backup/domain/cloud_backup.dart';
 import 'package:opennutritracker/physiqueos/features/diet/data/diet_repository.dart';
 import 'package:opennutritracker/physiqueos/features/diet/data/off_dairy_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/diet/domain/diet_service.dart';
+import 'package:opennutritracker/physiqueos/features/home_widgets/domain/home_widgets.dart';
+import 'package:opennutritracker/physiqueos/features/home_widgets/home_widgets_locator.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/catalog_attribution.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/meal_ideas/data/meal_ideas_repository.dart';
@@ -191,8 +197,20 @@ Future<void> registerPhysiqueOS(
   locator.registerLazySingleton<MusicPlayer>(
     () => MusicPlayer(const ChannelPhoneMusic(), locator<PhysiqueStore>()),
   );
-  locator.registerLazySingleton<YouTubeRemote>(
-    () => YouTubeRemote(const ChannelYouTubeMusic()),
+  locator.registerLazySingleton<AeriLibraryRepository>(
+    () => AeriLibraryRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<AeriPlayer>(
+    () => AeriPlayer(
+      const ChannelAeriMusic(),
+      library: locator<AeriLibraryRepository>(),
+      onStartPlaying: () {
+        final local = MusicPlayer.instance;
+        if (local != null && (local.playback?.isPlaying ?? false)) {
+          local.toggle();
+        }
+      },
+    ),
   );
   locator.registerLazySingleton<YouTubeLibrary>(
     () => YouTubeLibrary(locator<PhysiqueStore>()),
@@ -242,6 +260,10 @@ Future<void> registerPhysiqueOS(
     ]),
   );
 
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    registerCloudBackup(locator);
+  }
+
   // Same constructor arguments as upstream's registrations in locator.dart.
   await replaceLazySingleton<DeleteAllUserDataUsecase>(
     locator,
@@ -281,6 +303,9 @@ Future<void> registerPhysiqueOS(
     locator,
     () => PhysiqueAddTrackedDayUsecase(locator(), locator<TargetService>()),
   );
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    await registerHomeWidgets(locator);
+  }
   // The tip jar is off: no store, and no Play Billing (seam B3a).
   await replaceLazySingleton<TipStore>(locator, NoopTipStore.new);
   // The Support row, which leads to the tip jar, is hidden, and so are the
@@ -315,6 +340,14 @@ Future<void> registerPhysiqueOS(
     }
   }).start();
   CatchUp(changes, () => locator<Recomposition>().load()).start();
+  if (locator.isRegistered<CloudBackup>()) {
+    CatchUp(changes, () => locator<CloudBackup>().catchUp()).start();
+    WidgetsBinding.instance.addObserver(locator<CloudBackup>());
+  }
+  if (locator.isRegistered<HomeWidgets>()) {
+    CatchUp(changes, () => locator<HomeWidgets>().publish()).start();
+    WidgetsBinding.instance.addObserver(locator<HomeWidgets>());
+  }
   CatchUp(changes, () => locator<StepService>().refresh()).start();
   CatchUp(changes, () => locator<MusicPlayer>().reloadPlaylists()).start();
   if (YouTubeStation.instance case final station?) {

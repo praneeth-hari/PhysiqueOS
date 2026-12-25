@@ -69,9 +69,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final texts = theme.textTheme;
-    final color = theme.brightness == Brightness.dark
-        ? PhysiqueOSColors.progress
-        : const Color(0xFFB3243F);
+    const color = PhysiqueOSColors.progress;
     return Semantics(
       identifier: id,
       container: true,

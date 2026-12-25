@@ -15,21 +15,19 @@ import 'package:opennutritracker/physiqueos/core/brand/physiqueos_logo.dart';
 
 /// Seam B4 in the app: the PhysiqueOS "P" replaces the OpenNutriTracker logo.
 void main() {
-  Widget app(Widget home, {Brightness brightness = Brightness.light}) =>
-      MaterialApp(
-        theme: ThemeData(brightness: brightness),
-        localizationsDelegates: const [
-          S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('en')],
-        home: home,
-        routes: {
-          NavigationOptions.mainRoute: (_) => const Text('main'),
-          NavigationOptions.onboardingRoute: (_) => const Text('onboarding'),
-        },
-      );
+  Widget app(Widget home) => MaterialApp(
+    localizationsDelegates: const [
+      S.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('en')],
+    home: home,
+    routes: {
+      NavigationOptions.mainRoute: (_) => const Text('main'),
+      NavigationOptions.onboardingRoute: (_) => const Text('onboarding'),
+    },
+  );
 
   Color symbolColor(WidgetTester tester) =>
       tester.widget<PhysiqueOSSymbol>(find.byType(PhysiqueOSSymbol)).color;
@@ -62,15 +60,8 @@ void main() {
     expect(colors, contains('>${hex(PhysiqueOSBrandColors.lime)}<'));
   });
 
-  testWidgets('the logo is ink on a light theme', (tester) async {
+  testWidgets('the logo is lime', (tester) async {
     await tester.pumpWidget(app(const PhysiqueOSLogo()));
-    expect(symbolColor(tester), PhysiqueOSBrandColors.ink);
-  });
-
-  testWidgets('the logo is lime on a dark theme', (tester) async {
-    await tester.pumpWidget(
-      app(const PhysiqueOSLogo(), brightness: Brightness.dark),
-    );
     expect(symbolColor(tester), PhysiqueOSBrandColors.lime);
   });
 

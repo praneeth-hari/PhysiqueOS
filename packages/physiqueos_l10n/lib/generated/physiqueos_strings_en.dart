@@ -151,6 +151,9 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get todayWater => 'Water';
 
   @override
+  String get widgetAddFood => 'Add food';
+
+  @override
   String todayMacro(String eaten, String goal) {
     return '$eaten of $goal g';
   }
@@ -214,8 +217,24 @@ class PhysiqueStringsEn extends PhysiqueStrings {
       'Quiet sounds for taps and finished sets. Silent when your phone is.';
 
   @override
+  String get undo => 'Undo';
+
+  @override
+  String removed(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String get changeOrder => 'Change order';
+
+  @override
+  String activityDeleteAsk(String name) {
+    return 'Delete “$name” from your saved activities? What you logged with it stays.';
+  }
+
+  @override
   String get backupCsvNote =>
-      'CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.';
+      'CSV also leaves out your targets, diet, templates, workouts, steps, water, weight log and own foods. Use JSON to back up or to move to another phone.';
 
   @override
   String get targetsTitle => 'Targets';
@@ -662,6 +681,9 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get reminderAdd => 'Add a reminder';
 
   @override
+  String get reminderEdit => 'Edit reminder';
+
+  @override
   String get reminderHint => 'Soak chia seeds';
 
   @override
@@ -756,6 +778,25 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get gymRemoveSet => 'Remove set';
 
   @override
+  String get gymSwapExercise => 'Swap exercise';
+
+  @override
+  String gymSwapTitle(String name) {
+    return 'Instead of $name';
+  }
+
+  @override
+  String get gymSwapAll => 'All exercises';
+
+  @override
+  String gymSwapped(String name) {
+    return 'Swapped to $name';
+  }
+
+  @override
+  String get gymSetRemoved => 'Set removed';
+
+  @override
   String get gymWarmUp => 'Warm-up';
 
   @override
@@ -837,14 +878,25 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get gymDelete => 'Delete workout';
 
   @override
-  String get gymDeleteAsk =>
-      'Delete this workout? Its activity in your diary stays; you can remove it there.';
+  String get gymDeleteAsk => 'Delete this workout? It cannot be brought back.';
+
+  @override
+  String get gymDeleteActivity => 'Remove it from my diary too';
 
   @override
   String get gymSaveRoutine => 'Save as routine';
 
   @override
-  String get gymEdit => 'Edit sets';
+  String get gymEdit => 'Edit workout';
+
+  @override
+  String get gymName => 'Workout name';
+
+  @override
+  String get gymStarted => 'Started';
+
+  @override
+  String get gymStartFuture => 'This is still to come.';
 
   @override
   String get gymRoutineSaved => 'Routine saved.';
@@ -890,6 +942,14 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get gymExerciseName => 'Exercise name';
+
+  @override
+  String get gymExerciseEdit => 'Edit exercise';
+
+  @override
+  String gymExerciseDeleteAsk(String name) {
+    return 'Delete “$name” from your list? Workouts and routines with it stay as they are.';
+  }
 
   @override
   String get gymMuscle => 'Muscle group';
@@ -2065,6 +2125,17 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get mealPhotoAdd => 'Add a picture';
 
   @override
+  String get mealPhotoEdit => 'Edit picture';
+
+  @override
+  String get mealPhotoName => 'Name of the meal';
+
+  @override
+  String mealPhotoOpen(String name) {
+    return 'Open the picture of $name';
+  }
+
+  @override
   String get mealPhotosEmpty => 'No pictures yet. Take one of your next meal.';
 
   @override
@@ -2087,6 +2158,13 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get photoEdit => 'Change the photo\'s details';
+
+  @override
+  String get photoAnother => 'Another photo';
+
+  @override
+  String get photoAdjustHelp =>
+      'Drag the photo with one finger, zoom with two. Only the part you see is kept.';
 
   @override
   String get photoAngle => 'From where was it taken?';
@@ -2386,6 +2464,17 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get liveRestMore => '15 seconds more rest';
 
   @override
+  String get restStart => 'Start';
+
+  @override
+  String get restStop => 'Stop';
+
+  @override
+  String restLast(String time) {
+    return 'Last rest: $time';
+  }
+
+  @override
   String liveLast(String set) {
     return 'Last time: $set';
   }
@@ -2411,89 +2500,6 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get music => 'Music';
-
-  @override
-  String get youtube => 'YouTube';
-
-  @override
-  String get youtubeHelp => 'Search, keep and play videos for the gym';
-
-  @override
-  String get youtubeSearch => 'Search YouTube or paste a link';
-
-  @override
-  String get youtubePaste => 'Add the copied link';
-
-  @override
-  String get youtubeEmpty =>
-      'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.';
-
-  @override
-  String get youtubeChoose => 'Choose a video';
-
-  @override
-  String get youtubeVideo => 'YouTube video';
-
-  @override
-  String get youtubeOpenOne => 'Open a video to add it';
-
-  @override
-  String get youtubeAdd => 'Add to my list';
-
-  @override
-  String get youtubeRemove => 'Remove from my list';
-
-  @override
-  String youtubeAdded(String title) {
-    return 'Added: $title';
-  }
-
-  @override
-  String get youtubeNoLink =>
-      'That is not a link to a YouTube video or playlist.';
-
-  @override
-  String get youtubeNotFound =>
-      'YouTube cannot find this video, or it is private.';
-
-  @override
-  String get youtubeNotAllowed =>
-      'The owner lets this one play on YouTube only.';
-
-  @override
-  String get youtubeOffline =>
-      'YouTube cannot be reached. Check your internet.';
-
-  @override
-  String get youtubeFailed => 'This video does not play here.';
-
-  @override
-  String get youtubeOpen => 'Open in YouTube';
-
-  @override
-  String get musicYouTube => 'YouTube Music';
-
-  @override
-  String get musicYouTubeIdle =>
-      'Nothing is playing. Open it and choose a song.';
-
-  @override
-  String get musicYouTubeMissing =>
-      'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.';
-
-  @override
-  String get musicYouTubeInstall => 'Install YouTube Music';
-
-  @override
-  String get musicYouTubeOpen => 'Open YouTube Music';
-
-  @override
-  String get musicYouTubeAccess =>
-      'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.';
-
-  @override
-  String get musicYouTubeRestricted =>
-      'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.';
 
   @override
   String get musicHelp =>
@@ -2640,7 +2646,7 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get diaryEditHelp =>
-      'Untick what you did not eat. This changes only this day, not your plan.';
+      'Untick what you did not eat, or change an amount. This changes only this day, not your plan.';
 
   @override
   String diaryEditAbout(String energy) {
@@ -2658,11 +2664,17 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get diaryEditTakenOff =>
-      'What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.';
+      'Your changes are counted with values from the food database, so this is an estimate. Tap a number to change it.';
+
+  @override
+  String get diaryEditAddFood => 'Add food';
+
+  @override
+  String get diaryEditSearch => 'Search foods';
 
   @override
   String diaryEditStillCounted(String foods) {
-    return 'Still counted, as it is not in the food database: $foods. Tap a number to change it.';
+    return 'Not in the food database, so the numbers above do not follow: $foods. Tap a number to change it.';
   }
 
   @override
@@ -2840,9 +2852,6 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get youMusic => 'Music while training';
 
   @override
-  String get youDark => 'Always dark';
-
-  @override
   String get youUnits => 'Units';
 
   @override
@@ -2853,6 +2862,25 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get youAbout => 'About you';
+
+  @override
+  String get pictureOpen => 'Open your photo';
+
+  @override
+  String get pictureAdjust => 'Move and zoom';
+
+  @override
+  String get pictureAdjustHelp =>
+      'Drag the photo with one finger, zoom with two. Your whole photo is kept, so you can change this later.';
+
+  @override
+  String get pictureZoom => 'Zoom';
+
+  @override
+  String get pictureTurn => 'Turn';
+
+  @override
+  String get pictureRemoveAsk => 'Remove your photo?';
 
   @override
   String youWeightGoal(String weight, String goal) {
@@ -2890,4 +2918,248 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get addActivityHelp => 'Running, cycling, yoga and more';
+
+  @override
+  String get cloudTitle => 'Google backup';
+
+  @override
+  String get cloudOff => 'Off. Sign in to keep your data safe';
+
+  @override
+  String get cloudHero => 'Keep your data safe';
+
+  @override
+  String get cloudHeroText =>
+      'Sign in with Google and the app saves a backup to your own Google Drive, by itself.';
+
+  @override
+  String get cloudPointRestore =>
+      'New phone or new install? Sign in and get your data back.';
+
+  @override
+  String get cloudPointFolder =>
+      'The app sees only the files it made, nothing else in your Drive.';
+
+  @override
+  String get cloudPointPhotos => 'Progress photos are never uploaded.';
+
+  @override
+  String get cloudSignIn => 'Sign in with Google';
+
+  @override
+  String get cloudOptional => 'The whole app works without signing in.';
+
+  @override
+  String get cloudSaved => 'Your data is saved';
+
+  @override
+  String get cloudSaving => 'Working…';
+
+  @override
+  String get cloudNotYet => 'Not saved yet';
+
+  @override
+  String get cloudFailed => 'The last backup did not work';
+
+  @override
+  String cloudLast(String when) {
+    return 'Last backup: $when';
+  }
+
+  @override
+  String cloudToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String cloudYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String get cloudNow => 'Back up now';
+
+  @override
+  String get cloudSignInAgain => 'Sign in again';
+
+  @override
+  String get cloudRestore => 'Restore a backup';
+
+  @override
+  String get cloudMealPictures => 'Meal pictures too';
+
+  @override
+  String get cloudHelp =>
+      'Saved by itself when you leave the app. The last 7 days are kept in the folder “PhysiqueOS” in your Drive.';
+
+  @override
+  String get cloudHelpPictures =>
+      'With pictures the backup is much bigger, so it is saved once a day.';
+
+  @override
+  String get cloudSignOut => 'Sign out';
+
+  @override
+  String get cloudSignOutAsk =>
+      'New data will not be saved any more. The backups you have stay in your Drive.';
+
+  @override
+  String get cloudChoose => 'Choose a backup';
+
+  @override
+  String get cloudFound => 'We found your backup';
+
+  @override
+  String get cloudFoundText =>
+      'Choose the one to restore, or close this to keep only what is on this phone.';
+
+  @override
+  String get cloudFromHere => 'From this phone';
+
+  @override
+  String get cloudFromElsewhere =>
+      'From an earlier install, another phone or another profile';
+
+  @override
+  String get cloudNone => 'There is no backup in this Google account yet.';
+
+  @override
+  String get cloudRestoreAsk => 'Restore this backup?';
+
+  @override
+  String cloudRestoreAskText(String when) {
+    return '$when\n\nIts entries are added to this phone. An entry that is in both is replaced by the one from the backup.';
+  }
+
+  @override
+  String get cloudRestoreButton => 'Restore';
+
+  @override
+  String get cloudRestored => 'Your data is back.';
+
+  @override
+  String get cloudRestoredNoProfile =>
+      'Your data is back. Only a few questions about you are left.';
+
+  @override
+  String get cloudSavedNow => 'Backup saved.';
+
+  @override
+  String get cloudSetupRestore => 'Continue with Google';
+
+  @override
+  String get cloudSetupRestoreHelp =>
+      'Used the app before? Get your data back.';
+
+  @override
+  String get cloudProblemCancelled =>
+      'Signing in with Google was not finished.';
+
+  @override
+  String get cloudProblemOffline =>
+      'Google could not be reached. Check your internet.';
+
+  @override
+  String get cloudProblemNotSetUp =>
+      'Google does not know this app yet. Its Google setup is not finished.';
+
+  @override
+  String get cloudProblemSignIn => 'Google wants you to sign in again.';
+
+  @override
+  String get cloudProblemFull =>
+      'Your Google Drive is full. Free some space there.';
+
+  @override
+  String get cloudProblemUnreadable =>
+      'This backup cannot be read. Try another one, or update the app.';
+
+  @override
+  String get cloudProblemSample => 'This is sample data. It is not saved.';
+
+  @override
+  String get cloudProblemOther => 'That did not work. Please try again.';
+
+  @override
+  String get youtube => 'YouTube';
+
+  @override
+  String get youtubeHelp => 'Search, keep and play videos for the gym';
+
+  @override
+  String get youtubeSearch => 'Search YouTube or paste a link';
+
+  @override
+  String get youtubePaste => 'Add the copied link';
+
+  @override
+  String get youtubeEmpty =>
+      'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.';
+
+  @override
+  String get youtubeChoose => 'Choose a video';
+
+  @override
+  String get youtubeVideo => 'YouTube video';
+
+  @override
+  String get youtubeOpenOne => 'Open a video to add it';
+
+  @override
+  String get youtubeAdd => 'Add to my list';
+
+  @override
+  String get youtubeRemove => 'Remove from my list';
+
+  @override
+  String youtubeAdded(String title) {
+    return 'Added: $title';
+  }
+
+  @override
+  String get youtubeNoLink =>
+      'That is not a link to a YouTube video or playlist.';
+
+  @override
+  String get youtubeNotFound =>
+      'YouTube cannot find this video, or it is private.';
+
+  @override
+  String get youtubeNotAllowed =>
+      'The owner lets this one play on YouTube only.';
+
+  @override
+  String get youtubeOffline =>
+      'YouTube cannot be reached. Check your internet.';
+
+  @override
+  String get youtubeFailed => 'This video does not play here.';
+
+  @override
+  String get youtubeOpen => 'Open in YouTube';
+
+  @override
+  String get musicYouTube => 'YouTube Music';
+
+  @override
+  String get musicYouTubeIdle =>
+      'Nothing is playing. Open it and choose a song.';
+
+  @override
+  String get musicYouTubeMissing =>
+      'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.';
+
+  @override
+  String get musicYouTubeInstall => 'Install YouTube Music';
+
+  @override
+  String get musicYouTubeOpen => 'Open YouTube Music';
+
+  @override
+  String get musicYouTubeAccess =>
+      'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.';
+
+  @override
+  String get musicYouTubeRestricted =>
+      'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.';
 }

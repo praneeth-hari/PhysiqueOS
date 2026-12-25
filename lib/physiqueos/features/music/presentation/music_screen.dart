@@ -530,9 +530,7 @@ class _Controls extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final playback = player.playback;
     final isPlaying = playback?.isPlaying ?? false;
-    final violet = Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFB79AFF)
-        : const Color(0xFF6A3FD0);
+    const violet = Color(0xFFB79AFF);
     Widget button(
       String id,
       IconData icon,

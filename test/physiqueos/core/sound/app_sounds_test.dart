@@ -151,7 +151,7 @@ void main() {
     await tester.pumpWidget(
       physiqueApp(
         Scaffold(
-          body: Column(children: physiqueOSDisplayTiles(AppPalette.light)),
+          body: Column(children: physiqueOSDisplayTiles(AppPalette.dark)),
         ),
       ),
     );
@@ -165,7 +165,7 @@ void main() {
 
   testWidgets('are offered on Android only', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    final tiles = physiqueOSDisplayTiles(AppPalette.light);
+    final tiles = physiqueOSDisplayTiles(AppPalette.dark);
     sounds.play(AppSound.tap);
     debugDefaultTargetPlatformOverride = null;
     expect(tiles, isEmpty);

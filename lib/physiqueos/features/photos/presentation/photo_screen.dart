@@ -10,6 +10,7 @@ import 'package:opennutritracker/physiqueos/features/photos/data/photo_repositor
 import 'package:opennutritracker/physiqueos/features/photos/domain/progress_photo.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/photo_details_screen.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/photo_widgets.dart';
+import 'package:opennutritracker/physiqueos/features/photos/presentation/photos_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -17,16 +18,23 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 class PhotoScreen extends StatefulWidget {
   final PhotoAlbum album;
   final ProgressPhoto photo;
+  final PickPhoto? pick;
 
-  const PhotoScreen({super.key, required this.album, required this.photo});
+  const PhotoScreen({
+    super.key,
+    required this.album,
+    required this.photo,
+    this.pick,
+  });
 
   static Future<void> open(
     BuildContext context,
     PhotoAlbum album,
-    ProgressPhoto photo,
-  ) => Navigator.of(context).push(
+    ProgressPhoto photo, {
+    PickPhoto? pick,
+  }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => PhotoScreen(album: album, photo: photo),
+      builder: (_) => PhotoScreen(album: album, photo: photo, pick: pick),
     ),
   );
 
@@ -37,16 +45,16 @@ class PhotoScreen extends StatefulWidget {
 class _PhotoScreenState extends State<PhotoScreen> {
   final _stamp = ProfileStamp.now();
   late ProgressPhoto _photo = widget.photo;
-  late final _file = widget.album.fileOf(widget.photo);
 
   Future<void> _edit() async {
     final today = await loadToday();
     if (!mounted) return;
     final changed = await PhotoDetailsScreen.openEdit(
       context,
-      file: _file,
+      file: widget.album.fileOf(_photo),
       photo: _photo,
       today: today,
+      pick: widget.pick,
     );
     if (changed != null && mounted) setState(() => _photo = changed);
   }
@@ -62,10 +70,7 @@ class _PhotoScreenState extends State<PhotoScreen> {
       () => locator<PhotoRepository>().delete(_photo, startedOn: _stamp),
     );
     if (!deleted) return;
-    // Else the picture would stay in memory.
-    imageCache
-      ..clear()
-      ..clearLiveImages();
+    forgetPictures();
     if (mounted) Navigator.pop(context);
   }
 
@@ -102,7 +107,7 @@ class _PhotoScreenState extends State<PhotoScreen> {
                 maxScale: 5,
                 child: SizedBox.expand(
                   child: PhotoView(
-                    _file,
+                    widget.album.fileOf(_photo),
                     label: photoLabel(context, _photo),
                     fit: BoxFit.contain,
                   ),

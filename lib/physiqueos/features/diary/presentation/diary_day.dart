@@ -2,34 +2,27 @@
 
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
-import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/meal_type_suggester.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/day_info_widget.dart';
-import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/segments.dart';
-import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
 import 'package:opennutritracker/physiqueos/features/add_sheet/add_sheet.dart';
 import 'package:opennutritracker/physiqueos/features/diary/domain/day_timeline.dart';
 import 'package:opennutritracker/physiqueos/features/diary/presentation/eaten_card.dart';
-import 'package:opennutritracker/physiqueos/features/diary/presentation/edit_meal_sheet.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/edit_day_meal.dart';
 import 'package:opennutritracker/physiqueos/features/diary/presentation/timeline_row.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
-import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/presentation/meal_labels.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/meal_photo_repository.dart';
-import 'package:opennutritracker/physiqueos/features/photos/presentation/add_meal_photo.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/meal_photos_screen.dart';
-import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 /// A day of the Diary (seam S16): what was eaten against the goals, and the
@@ -111,16 +104,8 @@ class _DiaryDayState extends State<DiaryDay> {
     var plan = const <TemplateItem>[];
     var leftOut = const <String>{};
     try {
-      final repository = locator<MealTemplateRepository>();
-      leftOut = await repository.leftOutOn(day);
-      final templates = await repository.getAll();
-      plan =
-          templates
-              .firstWhereOrNull(
-                (template) => template.id == PlanImporter.dayTemplateId,
-              )
-              ?.items ??
-          plan;
+      leftOut = await locator<MealTemplateRepository>().leftOutOn(day);
+      plan = await loadDayPlan();
     } on Object catch (e, stack) {
       _log.warning('Could not read the meal plan', e, stack);
     }
@@ -133,90 +118,34 @@ class _DiaryDayState extends State<DiaryDay> {
   }
 
   Future<void> _edit(TimelineEntry entry) async {
-    // Both can move on while the sheet is open.
-    final day = _day.selectedDay;
-    final stamp = _stamp;
-    final edit = await showModalBottomSheet<MealEdit>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => EditMealSheet(entry: entry),
+    final pictured = await editDayMeal(
+      context,
+      entry,
+      // Both can move on while the sheet is open.
+      day: _day.selectedDay,
+      stamp: _stamp,
+      onAmount: (intake) =>
+          _day.onEditIntake?.call(context, intake, _day.usesImperialUnits),
     );
-    if (edit == null || !mounted) return;
-    final intake = entry.intake;
-    switch (edit) {
-      case MealEaten(:final item):
-        await _logItem(item, day: day, stamp: stamp, replacing: intake);
-      case MealPictured():
-        final added = await addMealPhoto(
-          context,
-          day: day,
-          meal: entry.mealKey,
-          name: entry.name,
-          startedOn: stamp,
-        );
-        if (added) await _readPictures();
-      case MealAmount():
-        _day.onEditIntake?.call(context, intake!, _day.usesImperialUnits);
-      case MealRemoved():
-        if (entry.planned case final item?) {
-          final slot = MealTemplateRepository.slotOf(item);
-          final isSaved = await _saveLeftOut(
-            day,
-            stamp,
-            (all) => {...all, slot},
-          );
-          if (!isSaved || !mounted) return;
-        }
-        if (intake != null) _day.onDeleteIntake(intake, day);
-    }
+    if (pictured && mounted) await _readPictures();
   }
 
-  Future<bool> _saveLeftOut(
-    DateTime day,
-    ProfileStamp stamp,
-    Set<String> Function(Set<String> all) change,
-  ) async {
-    final repository = locator<MealTemplateRepository>();
-    final isSaved = await saveOrTell(
+  Future<void> _putBack() async {
+    await saveOrTell(
       context,
-      () async => repository.setLeftOut(
-        day,
-        change(await repository.leftOutOn(day, startedOn: stamp)),
-        startedOn: stamp,
+      () => locator<MealTemplateRepository>().setLeftOut(
+        _day.selectedDay,
+        const {},
+        startedOn: _stamp,
       ),
     );
     if (mounted) await _readPlan();
-    return isSaved;
   }
 
-  Future<void> _logItem(
-    TemplateItem item, {
-    required DateTime day,
-    required ProfileStamp stamp,
-    IntakeEntity? replacing,
-  }) async {
+  Future<void> _logItem(TemplateItem item) async {
     if (_logging) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final done = replacing == null
-        ? S.of(context).infoAddedIntakeLabel
-        : S.of(context).itemUpdatedSnackbar;
-    final failed = physiqueStringsOf(context).templatesLogError;
     setState(() => _logging = true);
-    var logged = false;
-    try {
-      logged = await locator<LogIntakesUsecase>().logItems(
-        [item],
-        day: day,
-        operationId: IdGenerator.getUniqueID(),
-        startedOn: stamp,
-        replacing: replacing,
-      );
-    } on Object catch (e, stack) {
-      _log.severe('Could not log a planned meal', e, stack);
-    }
-    messenger.showSnackBar(SnackBar(content: Text(logged ? done : failed)));
-    if (logged) refreshLoggedDays();
+    await logDayMeal(context, item, day: _day.selectedDay, stamp: _stamp);
     if (mounted) setState(() => _logging = false);
   }
 
@@ -291,6 +220,18 @@ class _DiaryDayState extends State<DiaryDay> {
         : 0;
     final next = isToday ? timeline.next : null;
     final hasTimes = entries.any((entry) => entry.planned?.when != null);
+    final pictures = _pictures;
+    final rows = [
+      for (final (index, entry) in entries.indexed)
+        (
+          index,
+          entry,
+          switch (entry.mealKey) {
+            final key? => pictures?.latestOf(key),
+            null => null,
+          },
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Dimens.spacing8,
@@ -301,7 +242,7 @@ class _DiaryDayState extends State<DiaryDay> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, entry) in entries.indexed)
+          for (final (index, entry, photo) in rows)
             TimelineRow(
               key: ValueKey(entry.intake?.id ?? 'planned-$index'),
               id: 'diary-entry-${index + 1}',
@@ -331,16 +272,20 @@ class _DiaryDayState extends State<DiaryDay> {
               },
               onLog: entry.isLogged || _logging
                   ? null
-                  : () => _logItem(
-                      entry.planned!,
-                      day: _day.selectedDay,
-                      stamp: _stamp,
-                    ),
+                  : () => _logItem(entry.planned!),
               onEdit: () => unawaited(_edit(entry)),
-              picture: switch (entry.mealKey) {
-                final key? => _pictures?.latestOf(key),
-                null => null,
-              },
+              picture: photo == null ? null : pictures!.fileOf(photo),
+              onPicture: photo == null
+                  ? null
+                  : () async {
+                      await MealPhotosScreen.openPhoto(
+                        context,
+                        pictures!,
+                        photo,
+                        _stamp,
+                      );
+                      if (mounted) await _readPictures();
+                    },
             ),
           TimelineAdd(
             hasTimes: hasTimes,
@@ -364,9 +309,7 @@ class _DiaryDayState extends State<DiaryDay> {
             Semantics(
               identifier: 'diary-put-back',
               child: TextButton(
-                onPressed: () => unawaited(
-                  _saveLeftOut(_day.selectedDay, _stamp, (_) => const {}),
-                ),
+                onPressed: () => unawaited(_putBack()),
                 child: Text(l10n.diaryPutBack(leftOut)),
               ),
             ),

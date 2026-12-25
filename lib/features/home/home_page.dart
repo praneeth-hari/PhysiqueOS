@@ -32,6 +32,7 @@ import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart
 import 'package:opennutritracker/features/home/presentation/widgets/quick_weight_widget.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/edit_day_meal.dart';
 import 'package:opennutritracker/physiqueos/features/home/calories_card.dart';
 import 'package:opennutritracker/physiqueos/features/home/physiqueos_today_cards.dart';
 import 'package:opennutritracker/physiqueos/features/home/today_tiles.dart';
@@ -210,7 +211,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             // PhysiqueOS seam: S3
             ...physiqueOSTodayTop(context),
             if (!isPhysiqueOS) chips,
-            const FastingHomeChip(),
+            // PhysiqueOS seam: S19
+            if (!isPhysiqueOS) const FastingHomeChip(),
             const SizedBox(height: Dimens.spacing8),
             // PhysiqueOS seam: S3
             if (isPhysiqueOS)
@@ -490,7 +492,21 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  // PhysiqueOS seam: S3 — a food can be changed or removed here as in the
+  // Diary. Its amount is still asked for by upstream's dialog.
   void onIntakeItemTapped(
+    BuildContext context,
+    IntakeEntity intakeEntity,
+    bool usesImperialUnits,
+  ) => unawaited(
+    physiqueOSEditTodayMeal(
+      context,
+      intakeEntity,
+      onAmount: (intake) => _editAmount(context, intake, usesImperialUnits),
+    ),
+  );
+
+  void _editAmount(
     BuildContext context,
     IntakeEntity intakeEntity,
     bool usesImperialUnits,

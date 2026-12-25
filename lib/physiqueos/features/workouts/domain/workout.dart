@@ -174,14 +174,16 @@ class WorkoutSession {
   };
 
   WorkoutSession copyWith({
+    String? name,
+    DateTime? start,
     DateTime? end,
     List<SessionExercise>? exercises,
     int? effort,
     ActivityLink? link,
   }) => WorkoutSession(
     id: id,
-    name: name,
-    start: start,
+    name: name ?? this.name,
+    start: start ?? this.start,
     end: end ?? this.end,
     exercises: exercises ?? this.exercises,
     effort: effort ?? this.effort,
@@ -199,6 +201,21 @@ class WorkoutSession {
       .expand((exercise) => exercise.sets)
       .where((set) => set.counts)
       .length;
+
+  /// With every set that has something in it as done, and none that is empty:
+  /// what is entered for a finished workout was done.
+  WorkoutSession get allDone => copyWith(
+    exercises: [
+      for (final exercise in exercises)
+        if ([
+              for (final set in exercise.sets)
+                if (set.isDone || set.weightKg != null || set.count != null)
+                  set.copyWith(isDone: true),
+            ]
+            case final sets when sets.isNotEmpty)
+          exercise.withSets(sets),
+    ],
+  );
 
   /// Without the sets that were planned and not done.
   WorkoutSession get onlyDone => copyWith(

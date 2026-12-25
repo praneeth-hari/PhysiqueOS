@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,6 +29,8 @@ import 'package:opennutritracker/features/edit_meal/presentation/bloc/edit_meal_
 import 'package:opennutritracker/features/edit_meal/presentation/widgets/default_meal_image.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
+import 'package:opennutritracker/physiqueos/core/utils/picture_draft.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -109,8 +109,38 @@ class _EditMealScreenState extends State<EditMealScreen> {
   // _mealEntity.localImagePath but is held separately so the picker
   // can update the on-screen preview before the parent entity is
   // rebuilt at save time.
-  String? _localImagePath;
-  bool _localImageCleared = false;
+  // PhysiqueOS seam: S22 — the stored photo is only replaced or deleted by
+  // Save, and the page asks before what was entered is lost.
+  PictureDraft? _picture;
+  String? get _localImagePath =>
+      _picture == null ? _mealEntity.localImagePath : _picture!.path;
+  bool get _localImageCleared => _picture != null && _picture!.path == null;
+
+  late final _fields = [
+    _nameTextController,
+    _brandsTextController,
+    _barcodeTextController,
+    _mealQuantityTextController,
+    _servingQuantityTextController,
+    _baseQuantityTextController,
+    _kcalTextController,
+    _carbsTextController,
+    _fatTextController,
+    _proteinTextController,
+    _fiberTextController,
+    _saturatedFatTextController,
+    _sugarsTextController,
+    _sodiumTextController,
+    _calciumTextController,
+    _ironTextController,
+    _potassiumTextController,
+    _magnesiumTextController,
+    _vitaminDTextController,
+    _vitaminB12TextController,
+  ];
+  String get _entered =>
+      [for (final field in _fields) field.text, selectedUnit].join('\n');
+  late String _enteredBefore;
 
   @override
   void initState() {
@@ -185,7 +215,13 @@ class _EditMealScreenState extends State<EditMealScreen> {
         _mealEntity.nutriments.vitaminD100.toStringOrEmpty();
     _vitaminB12TextController.text =
         _mealEntity.nutriments.vitaminB12100.toStringOrEmpty();
-    _localImagePath = _mealEntity.localImagePath;
+    if (_mealEntity.code case final code?) {
+      _picture = PictureDraft(
+        UserImageKind.meal,
+        code,
+        _mealEntity.localImagePath,
+      );
+    }
     selectedUnit = _switchButtonUnit(_mealEntity.mealUnit);
 
     // Convert meal size to imperial units if necessary
@@ -199,6 +235,7 @@ class _EditMealScreenState extends State<EditMealScreen> {
         _mealEntity.mealUnit ?? "0",
       );
     }
+    _enteredBefore = _entered;
 
     _mealUnitButtonSegment = [
       ButtonSegment(
@@ -224,6 +261,7 @@ class _EditMealScreenState extends State<EditMealScreen> {
 
   @override
   void dispose() {
+    if (_picture case final picture?) unawaited(picture.drop());
     _nameTextController.dispose();
     _brandsTextController.dispose();
     _barcodeTextController.dispose();
@@ -246,6 +284,18 @@ class _EditMealScreenState extends State<EditMealScreen> {
     _maybeReinterpretKcalField(usesKj);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
+    return ListenableBuilder(
+      listenable: Listenable.merge(_fields),
+      builder: (context, page) => AskBeforeLeaving(
+        hasChanges:
+            _entered != _enteredBefore || (_picture?.hasChanges ?? false),
+        child: page!,
+      ),
+      child: _page(palette, usesKj),
+    );
+  }
+
+  Widget _page(AppPalette palette, bool usesKj) {
     return SafeArea(
       child: Scaffold(
         backgroundColor: palette.canvas,
@@ -360,7 +410,7 @@ class _EditMealScreenState extends State<EditMealScreen> {
           Center(
             child: UserImagePickerTile(
               kind: UserImageKind.meal,
-              imagePath: _localImagePath,
+              imagePath: _picture == null ? _localImagePath : _picture!.shown,
               onPickFromGallery: () => _onPickMealImage(ImageSource.gallery),
               onTakePhoto: () => _onPickMealImage(ImageSource.camera),
               onRemove: _onRemoveMealImage,
@@ -926,6 +976,7 @@ class _EditMealScreenState extends State<EditMealScreen> {
           previous: _mealEntity,
         );
       }
+      await _picture?.save();
 
       if (!mounted) return;
       if (_editOnly) {
@@ -995,25 +1046,15 @@ class _EditMealScreenState extends State<EditMealScreen> {
     // user has typed a real barcode into the code field, fall back to
     // the entity's original code rather than the in-progress text — the
     // photo identity is the meal, not the barcode.
-    final ownerId = _mealEntity.code;
-    if (ownerId == null) return;
+    final picture = _picture;
+    if (picture == null) return;
     try {
       final picker = ImagePicker();
       final picked = await picker.pickImage(source: source);
       if (picked == null) return;
-      final relative = await UserImageStorage.importFrom(
-        kind: UserImageKind.meal,
-        ownerId: ownerId,
-        sourcePath: picked.path,
-      );
-      // Bust the in-memory Image.file cache so the new picture shows up
-      // immediately instead of redrawing previous bytes for this path.
-      FileImage(File(await UserImageStorage.absolutePath(relative))).evict();
-      if (!mounted) return;
-      setState(() {
-        _localImagePath = relative;
-        _localImageCleared = false;
-      });
+      await picture.pick(picked.path);
+      if (!mounted) return picture.drop();
+      setState(() {});
     } catch (e, st) {
       // Pick / encode failure is rare; surfacing a SnackBar from inside
       // the picker flow felt noisier than the failure deserves. The user
@@ -1023,14 +1064,8 @@ class _EditMealScreenState extends State<EditMealScreen> {
   }
 
   Future<void> _onRemoveMealImage() async {
-    final current = _localImagePath;
-    if (current == null) return;
-    await UserImageStorage.delete(current);
-    if (!mounted) return;
-    setState(() {
-      _localImagePath = null;
-      _localImageCleared = true;
-    });
+    await _picture?.remove();
+    if (mounted) setState(() {});
   }
 
   Future<bool?> _showAtwaterWarningDialog() {

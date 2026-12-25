@@ -95,6 +95,44 @@ class WorkoutRepository {
   Future<void> saveExercise(Exercise exercise, {ProfileStamp? startedOn}) =>
       _exercises.put(exercise.id, exercise, startedOn: startedOn).orThrow;
 
+  /// Changes an exercise of the user's own, also in the routines and workouts
+  /// that hold it.
+  Future<void> changeExercise(
+    Exercise exercise, {
+    ProfileStamp? startedOn,
+  }) async {
+    List<SessionExercise>? changed(List<SessionExercise> exercises) =>
+        exercises.any((entry) => entry.exercise.id == exercise.id)
+        ? [
+            for (final entry in exercises)
+              entry.exercise.id == exercise.id
+                  ? SessionExercise(exercise, entry.sets, goal: entry.goal)
+                  : entry,
+          ]
+        : null;
+    await saveExercise(exercise, startedOn: startedOn);
+    for (final routine in await getRoutines()) {
+      if (changed(routine.exercises) case final exercises?) {
+        await saveRoutine(
+          Routine(id: routine.id, name: routine.name, exercises: exercises),
+          startedOn: startedOn,
+        );
+      }
+    }
+    for (final session in await getSessions()) {
+      if (changed(session.exercises) case final exercises?) {
+        await saveSession(
+          session.copyWith(exercises: exercises),
+          startedOn: startedOn,
+        );
+      }
+    }
+  }
+
+  /// Routines and workouts keep their copy of it.
+  Future<void> deleteExercise(String id, {ProfileStamp? startedOn}) =>
+      _exercises.delete(id, startedOn: startedOn).orThrow;
+
   /// The muscles the user chose, by the exercise's id.
   Future<Map<String, TrainedMuscles>> getMuscles() => _muscles.getAll();
 

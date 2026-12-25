@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker. -->
+<!-- A widget: its picture (PhysiqueWidgetArt.kt), and over it the places to tap,
+     which PhysiqueWidgets.kt moves to where the picture has its buttons. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/physique_widget_picture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter" />
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_2"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_3"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_4"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_4"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_5"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_5"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_6"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_6"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_7"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_7"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/physique_widget_spot_8"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/physique_widget_touch_8"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/physique_widget_touch" />
+    </FrameLayout>
+</FrameLayout>

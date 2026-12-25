@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/undo.dart';
 import 'package:opennutritracker/physiqueos/features/reminders/data/reminder_repository.dart';
 import 'package:opennutritracker/physiqueos/features/reminders/domain/reminder.dart';
 import 'package:opennutritracker/physiqueos/features/reminders/domain/reminder_notifications.dart';
@@ -24,7 +25,7 @@ class RemindersCard extends StatefulWidget {
 }
 
 class _RemindersCardState extends State<RemindersCard>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, OffersUndo {
   static final _log = Logger('RemindersCard');
 
   List<Reminder>? _reminders;
@@ -65,9 +66,10 @@ class _RemindersCardState extends State<RemindersCard>
     }
   }
 
-  Future<void> _change(Future<void> Function() save) async {
-    await saveOrTell(context, save);
+  Future<bool> _change(Future<void> Function() save) async {
+    final saved = await saveOrTell(context, save);
     if (mounted) await _read();
+    return saved;
   }
 
   /// A notification is extra: the reminder stays on Today without one.
@@ -104,10 +106,37 @@ class _RemindersCardState extends State<RemindersCard>
     if (mounted) await _notify(l10n, ask: true);
   }
 
+  Future<void> _edit(Reminder reminder) async {
+    final l10n = physiqueStringsOf(context);
+    final changed = await showDialog<(String, int)>(
+      context: context,
+      builder: (_) => _ReminderDialog(reminder: reminder),
+    );
+    if (changed == null || !mounted) return;
+    final (text, minute) = changed;
+    await _change(() => _repository.save(reminder.changed(text, minute)));
+    if (mounted) await _notify(l10n);
+  }
+
   Future<void> _delete(Reminder reminder) async {
     final l10n = physiqueStringsOf(context);
-    await _change(() => _repository.delete(reminder));
-    if (mounted) await _notify(l10n);
+    final deleted = await _change(() => _repository.delete(reminder));
+    if (!mounted) return;
+    if (deleted) {
+      offerUndo(l10n.removed(reminder.text), () async {
+        // With a number of its own, should its old one be taken by now.
+        await _change(() async {
+          final taken = (await _repository.getAll()).any(
+            (other) => other.slot == reminder.slot,
+          );
+          taken
+              ? await _repository.add(reminder.text, reminder.minute)
+              : await _repository.save(reminder);
+        });
+        if (mounted) await _notify(l10n);
+      });
+    }
+    await _notify(l10n);
   }
 
   @override
@@ -163,13 +192,26 @@ class _RemindersCardState extends State<RemindersCard>
                       minute: reminder.minute % 60,
                     ).format(context),
                   ),
-                  secondary: Semantics(
-                    identifier: 'home-reminder-delete-${index + 1}',
-                    child: IconButton(
-                      tooltip: l10n.reminderDelete,
-                      icon: const Icon(Icons.close_rounded, size: 20),
-                      onPressed: () => unawaited(_delete(reminder)),
-                    ),
+                  secondary: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        identifier: 'home-reminder-edit-${index + 1}',
+                        child: IconButton(
+                          tooltip: l10n.reminderEdit,
+                          icon: const Icon(Icons.edit_rounded, size: 20),
+                          onPressed: () => unawaited(_edit(reminder)),
+                        ),
+                      ),
+                      Semantics(
+                        identifier: 'home-reminder-delete-${index + 1}',
+                        child: IconButton(
+                          tooltip: l10n.reminderDelete,
+                          icon: const Icon(Icons.close_rounded, size: 20),
+                          onPressed: () => unawaited(_delete(reminder)),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -192,19 +234,24 @@ class _RemindersCardState extends State<RemindersCard>
   }
 }
 
-/// Asks what and when. Returns the two.
+/// Asks what and when, starting from [reminder]. Returns the two.
 class _ReminderDialog extends StatefulWidget {
-  const _ReminderDialog();
+  final Reminder? reminder;
+
+  const _ReminderDialog({this.reminder});
 
   @override
   State<_ReminderDialog> createState() => _ReminderDialogState();
 }
 
 class _ReminderDialogState extends State<_ReminderDialog> {
-  final _text = TextEditingController();
+  late final _text = TextEditingController(text: widget.reminder?.text);
 
-  /// Evening, when the next day gets prepared.
-  TimeOfDay _time = const TimeOfDay(hour: 21, minute: 0);
+  late TimeOfDay _time = switch (widget.reminder?.minute) {
+    final minute? => TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
+    // Evening, when the next day gets prepared.
+    null => const TimeOfDay(hour: 21, minute: 0),
+  };
 
   @override
   void dispose() {
@@ -228,7 +275,10 @@ class _ReminderDialogState extends State<_ReminderDialog> {
     final l10n = physiqueStringsOf(context);
     final material = MaterialLocalizations.of(context);
     return AlertDialog(
-      title: Text(l10n.reminderAdd),
+      title: Text(
+        widget.reminder == null ? l10n.reminderAdd : l10n.reminderEdit,
+      ),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

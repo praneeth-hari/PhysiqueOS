@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/domain/entity/custom_activity_template_entity.dart';
 import 'package:opennutritracker/core/domain/entity/physical_activity_entity.dart';
+import 'package:opennutritracker/core/domain/usecase/delete_custom_activity_template_usecase.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 import 'package:provider/provider.dart';
 
 /// Bottom sheet for the Activity Detail screen.
@@ -76,14 +81,16 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
   }
 
   Future<void> _openTemplatePicker() async {
-    final templates =
-        await widget.activityDetailBloc.loadCustomActivityTemplates();
+    final templates = [
+      ...await widget.activityDetailBloc.loadCustomActivityTemplates(),
+    ];
     if (!mounted) return;
 
     final picked = await showModalBottomSheet<CustomActivityTemplateEntity>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) {
+      // PhysiqueOS seam: S22 — a saved activity can be deleted again.
+      builder: (_) => StatefulBuilder(builder: (sheetContext, setSheetState) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -115,6 +122,19 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                         leading: const Icon(Icons.bookmark_rounded),
                         title: Text(template.name),
                         subtitle: Text('${tileValue.toInt()} $tileUnit'),
+                        trailing: Semantics(
+                          identifier: 'activity-template-delete-${index + 1}',
+                          child: IconButton(
+                            tooltip: S.of(listContext).dialogDeleteLabel,
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            onPressed: () async {
+                              if (await _deleteTemplate(template) &&
+                                  sheetContext.mounted) {
+                                setSheetState(() => templates.remove(template));
+                              }
+                            },
+                          ),
+                        ),
                         onTap: () =>
                             Navigator.of(listContext).pop(template),
                       );
@@ -122,7 +142,7 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                   ),
           ),
         );
-      },
+      }),
     );
 
     if (picked != null && mounted) {
@@ -136,6 +156,19 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
         widget.quantityTextController.text = displayValue.toInt().toString();
       });
     }
+  }
+
+  Future<bool> _deleteTemplate(CustomActivityTemplateEntity template) async {
+    final sure = await confirmDelete(
+      context,
+      physiqueStringsOf(context).activityDeleteAsk(template.name),
+    );
+    if (!sure || !mounted) return false;
+    return saveOrTell(
+      context,
+      () => locator<DeleteCustomActivityTemplateUsecase>()
+          .deleteTemplate(template.name),
+    );
   }
 
   InputDecoration _fieldDecoration(
@@ -311,17 +344,22 @@ class _ActivityDetailBottomSheetState extends State<ActivityDetailBottomSheet> {
                         // entries shouldn't accumulate template clutter.
                         Semantics(
                           identifier: 'activity-detail-save-as-template',
-                          child: CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            controlAffinity: ListTileControlAffinity.leading,
-                            value: _saveAsTemplate,
-                            onChanged: (value) {
-                              setState(() {
-                                _saveAsTemplate = value ?? false;
-                              });
-                            },
-                            title: Text(
-                              S.of(context).customActivitySaveAsTemplate,
+                          // PhysiqueOS seam: S22 — else the sheet's colour
+                          // hides that it was tapped.
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: _saveAsTemplate,
+                              onChanged: (value) {
+                                setState(() {
+                                  _saveAsTemplate = value ?? false;
+                                });
+                              },
+                              title: Text(
+                                S.of(context).customActivitySaveAsTemplate,
+                              ),
                             ),
                           ),
                         ),

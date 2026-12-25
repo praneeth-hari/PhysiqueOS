@@ -54,13 +54,25 @@ void main() {
 
     var album = await photos.getAlbum();
     expect(album.photos.map((p) => p.id), ['b', 'a', 'c']);
-    expect(album.latestOf('oats')!.path, album.fileOf(album.photos.first).path);
+    expect(album.latestOf('oats')!.id, 'b');
     expect(album.latestOf('rice'), isNull);
 
     await photos.delete(album.photos.first);
     album = await photos.getAlbum();
-    expect(album.latestOf('oats')!.readAsBytesSync(), [1, 2, 3]);
+    expect(album.fileOf(album.latestOf('oats')!).readAsBytesSync(), [1, 2, 3]);
     expect(album.photos, hasLength(2));
+  });
+
+  test('can change their name and day', () async {
+    final photos = repository();
+    await photos.add(photo('a', 14, meal: 'oats'), picked.path);
+    await photos.update(
+      MealPhoto(id: 'a', day: DateTime(2026, 10, 12), meal: 'oats'),
+    );
+    final album = await photos.getAlbum();
+    final [changed] = album.photos;
+    expect((changed.name, changed.day.day, changed.meal), (null, 12, 'oats'));
+    expect(album.fileOf(changed).readAsBytesSync(), [1, 2, 3]);
   });
 
   test('a backup brings them back', () async {
@@ -76,6 +88,6 @@ void main() {
     await (await other.backup.prepareImport(archive))!();
     final album = await other.getAlbum();
     expect(album.photos.single.name, 'Oats');
-    expect(album.latestOf('oats')!.readAsBytesSync(), [1, 2, 3]);
+    expect(album.fileOf(album.latestOf('oats')!).readAsBytesSync(), [1, 2, 3]);
   });
 }

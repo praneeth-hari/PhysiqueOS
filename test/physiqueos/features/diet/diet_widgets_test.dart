@@ -170,7 +170,7 @@ void main() {
       tester,
       Builder(
         builder: (_) =>
-            Column(children: physiqueOSGoalTiles(AppPalette.light, const [])),
+            Column(children: physiqueOSGoalTiles(AppPalette.dark, const [])),
       ),
       avoid: false,
     );

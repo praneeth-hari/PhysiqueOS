@@ -40,12 +40,16 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/meal_photo_repository.dart';
+import 'package:opennutritracker/physiqueos/features/photos/data/photo_files.dart';
+import 'package:opennutritracker/physiqueos/features/photos/domain/meal_photo.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/domain/plan_draft.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../../helpers/hive_test_setup.dart';
 import '../../../helpers/test_l10n.dart';
+import '../../fake_path_provider.dart';
 import '../../physique_app.dart';
 import '../meal_templates/log_intakes_usecase_test.dart'
     show logIntakes, templateItems;
@@ -215,6 +219,42 @@ void main() {
     );
   });
 
+  testWidgets('only a picture of the user is shown, and opens large', (
+    tester,
+  ) async {
+    await tester.runAsync(useTemporaryAppFolder);
+    await show(
+      tester,
+      plan: _plan,
+      arrange: () async {
+        final photos = MealPhotoRepository(
+          h.store,
+          PhotoFiles(encode: (path) => File(path).readAsBytes()),
+        );
+        locator.registerSingleton(photos);
+        await photos.add(
+          MealPhoto(
+            id: 'mine',
+            day: today,
+            meal: _plan[1].meal.code ?? _plan[1].meal.name,
+            name: 'Apple',
+          ),
+          'assets/physiqueos/body/front.webp',
+        );
+      },
+    );
+    // Not the chicken with rice, which had one of ours.
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-entry-3-picture'), findsNothing);
+
+    await tester.tapId('diary-entry-2-picture');
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tapId('meal-photo-delete');
+    await tester.tapId('physique-confirm-delete');
+    await settleStorage(tester);
+    expect(find.bySemanticsIdentifier('diary-entry-2-picture'), findsNothing);
+  });
+
   testWidgets('without a plan the food is listed with its meal', (
     tester,
   ) async {
@@ -296,6 +336,50 @@ void main() {
       expect(inEaten('800'), findsOneWidget);
     });
 
+    testWidgets('in another amount, with more added, and then again', (
+      tester,
+    ) async {
+      await show(tester, plan: plan);
+      await open(tester, 1);
+      await tester.tapId('diary-edit-amount-1');
+      await tester.enterId('physique-text-input', '150');
+      await tester.tapId('physique-text-ok');
+      await tester.tapId('diary-edit-add');
+      await tester.enterId('diary-extra-search', 'oats raw');
+      await tester.tap(find.text('Oats · raw'));
+      await settleStorage(tester);
+      await tester.enterId('physique-text-input', '50');
+      await tester.tapId('physique-text-ok');
+      await tester.tapId('diary-edit-save');
+      await settleStorage(tester);
+
+      final oats =
+          (jsonDecode(File(offlineCatalogAsset).readAsStringSync())['foods']
+                  as List)
+              .singleWhere((food) => food['name'] == 'Oats, raw');
+      final per100 = oats['energy_kcal_100'] as num;
+      final eaten = h.db.intakeBox.values.single;
+      expect(
+        eaten.meal.name,
+        'Bowl: 150 g oats, 1 banana, 20 g dragon dust, 50 g Oats · raw',
+      );
+      expect(eaten.meal.nutriments.energyKcal100, closeTo(800 + per100, 0.01));
+
+      // Both are there to change back.
+      await open(tester, 1);
+      expect(find.text('150 g oats'), findsOneWidget);
+      expect(find.text('50 g Oats · raw'), findsOneWidget);
+      await tester.tapId('diary-edit-extra-1');
+      await tester.tapId('diary-edit-amount-1');
+      await tester.enterId('physique-text-input', '100');
+      await tester.tapId('physique-text-ok');
+      await tester.tapId('diary-edit-save');
+      await settleStorage(tester);
+      final whole = h.db.intakeBox.values.single;
+      expect(whole.meal.name, bowl.meal.name);
+      expect(whole.meal.nutriments.energyKcal100, 800);
+    });
+
     testWidgets('and says what it cannot take off', (tester) async {
       await show(tester, plan: plan);
       await open(tester, 1);
@@ -310,6 +394,44 @@ void main() {
       await tester.tapId('diary-edit-save');
       await settleStorage(tester);
       expect(inEaten('700'), findsOneWidget);
+    });
+
+    testWidgets('and asks before that is lost', (tester) async {
+      await show(tester, plan: plan);
+      Finder title() => find.text(_l10n.diaryEditTitle);
+      Finder question() => find.text(l10nEn.discardChangesTitle);
+      Future<void> swipe() async {
+        await tester.fling(title(), const Offset(0, 300), 1500);
+        await tester.pumpAndSettle();
+      }
+
+      // Nothing to lose.
+      await open(tester, 1);
+      await swipe();
+      expect(title(), findsNothing);
+
+      await tester.tapId('diary-entry-1-edit');
+      await settleStorage(tester);
+      await tester.tapId('diary-edit-part-1');
+      for (final leave in [
+        swipe,
+        () => tester.tapId('add-close'),
+        () => tester.binding.handlePopRoute(),
+        () => tester.tapAt(const Offset(200, 5)),
+      ]) {
+        await leave();
+        await tester.pumpAndSettle();
+        expect(question(), findsOneWidget);
+        await tester.tap(find.text(l10nEn.dialogCancelLabel));
+        await tester.pumpAndSettle();
+        expect(find.text(_l10n.diaryEditTakenOff), findsOneWidget);
+      }
+
+      await swipe();
+      await tester.tapId('physique-confirm-discard');
+      await tester.pumpAndSettle();
+      expect(title(), findsNothing);
+      expect(h.db.intakeBox.values, isEmpty);
     });
 
     testWidgets('nothing eaten cannot be saved', (tester) async {
@@ -337,16 +459,33 @@ void main() {
 
       // A logged one does not come back as planned.
       await open(tester, 1);
+      final before = h.db.intakeBox.values.single;
+      final tracked = h.eatenOn(today);
       await tester.tapId('diary-edit-remove');
       await settleStorage(tester);
       await settleStorage(tester);
       expect(h.db.intakeBox.values, isEmpty);
-      expect(find.textContaining('oats'), findsNothing);
+      expect(h.eatenOn(today), 0);
+
+      // It comes back as it was, in its place in the plan.
+      await tester.tap(find.text(_l10n.undo));
+      await settleStorage(tester);
+      await settleStorage(tester);
+      final after = h.db.intakeBox.values.single;
+      expect((after.id, after.dateTime), (before.id, before.dateTime));
+      expect(h.eatenOn(today), tracked);
+      expect(find.bySemanticsIdentifier('diary-entry-1-log'), findsNothing);
+      expect(find.text(_l10n.diaryPutBack(1)), findsOneWidget);
+
+      await open(tester, 1);
+      await tester.tapId('diary-edit-remove');
+      await settleStorage(tester);
+      await settleStorage(tester);
 
       await tester.tap(find.text(_l10n.diaryPutBack(2)));
       await settleStorage(tester);
       expect(find.text('Apple'), findsOneWidget);
-      expect(find.textContaining('oats'), findsOneWidget);
+      expect(find.text(bowl.meal.name!), findsOneWidget);
     });
 
     testWidgets('another food keeps its nutrients', (tester) async {
@@ -356,6 +495,22 @@ void main() {
       await tester.tapId('diary-edit-amount');
       await settleStorage(tester);
       expect(find.byType(EditDialog), findsOneWidget);
+
+      // Nothing, or nothing eaten, is no amount.
+      final ok = find.widgetWithText(TextButton, l10nEn.dialogOKLabel);
+      for (final (typed, isAmount) in [
+        ('', false),
+        ('0', false),
+        ('5', true),
+      ]) {
+        await tester.enterText(find.byType(TextFormField), typed);
+        await tester.pump();
+        expect(tester.widget<TextButton>(ok).enabled, isAmount, reason: typed);
+      }
+      await tester.tap(ok);
+      await settleStorage(tester);
+      await settleStorage(tester);
+      expect(h.db.intakeBox.values.map((intake) => intake.amount), contains(5));
     });
 
     testWidgets('with large text', (tester) async {

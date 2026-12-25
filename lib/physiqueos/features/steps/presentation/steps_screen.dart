@@ -11,6 +11,7 @@ import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/undo.dart';
 import 'package:opennutritracker/physiqueos/features/steps/data/step_repository.dart';
 import 'package:opennutritracker/physiqueos/features/steps/domain/daily_steps.dart';
 import 'package:opennutritracker/physiqueos/features/steps/domain/step_service.dart';
@@ -38,7 +39,7 @@ class StepsScreen extends StatefulWidget {
   State<StepsScreen> createState() => _StepsScreenState();
 }
 
-class _StepsScreenState extends State<StepsScreen> {
+class _StepsScreenState extends State<StepsScreen> with OffersUndo {
   static const _daysShown = 30;
 
   final _stamp = ProfileStamp.now();
@@ -79,8 +80,16 @@ class _StepsScreenState extends State<StepsScreen> {
     await _save(key, _parse(text));
   }
 
-  Future<void> _save(String key, int? steps) =>
+  Future<bool> _save(String key, int? steps) =>
       saveOrTell(context, () => _service.enter(key, steps, startedOn: _stamp));
+
+  Future<void> _clear(String key, int entered) async {
+    if (!await _save(key, null) || !mounted) return;
+    offerUndo(
+      physiqueStringsOf(context).removed(formatSteps(context, entered)),
+      () => unawaited(_save(key, entered)),
+    );
+  }
 
   Future<void> _usePhone(bool on) async {
     if (_busy) return;
@@ -186,16 +195,17 @@ class _StepsScreenState extends State<StepsScreen> {
               : '${formatSteps(context, total)} · ${steps.source!.label(l10n)}',
         ),
         onTap: () => _enter(day, key, steps),
-        trailing: steps.manual == null
-            ? const Icon(Icons.edit_rounded)
-            : Semantics(
-                identifier: 'steps-clear-$key',
-                child: IconButton(
-                  tooltip: l10n.stepsClear,
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => _save(key, null),
-                ),
-              ),
+        trailing: switch (steps.manual) {
+          null => const Icon(Icons.edit_rounded),
+          final entered => Semantics(
+            identifier: 'steps-clear-$key',
+            child: IconButton(
+              tooltip: l10n.stepsClear,
+              icon: const Icon(Icons.close_rounded),
+              onPressed: () => unawaited(_clear(key, entered)),
+            ),
+          ),
+        },
       ),
     );
   }

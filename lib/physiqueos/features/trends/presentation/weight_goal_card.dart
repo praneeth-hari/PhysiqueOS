@@ -6,6 +6,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_format.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/trends/domain/training_history.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -29,9 +30,8 @@ class WeightGoalCard extends StatelessWidget {
     final l10n = physiqueStringsOf(context);
     final s = S.of(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final texts = theme.textTheme;
-    final quiet = isDark ? const Color(0xFFE3D6A8) : const Color(0xFF5F4A08);
+    const quiet = Color(0xFFE3D6A8);
     final journey = WeightJourney.of(weightsKg, goalKg);
     String weight(double kg) => formatBodyWeight(
       kg,
@@ -57,15 +57,7 @@ class WeightGoalCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(28),
         child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: isDark
-                  ? const [Color(0xFF1D1703), Color(0xFF3B2D04)]
-                  : const [Color(0xFFFFF6DA), Color(0xFFFFE9A6)],
-            ),
-          ),
+          decoration: glowCard(PhysiqueOSColors.walking),
           child: InkWell(
             onTap: () => Navigator.of(
               context,
@@ -100,13 +92,8 @@ class WeightGoalCard extends StatelessWidget {
                       child: CustomPaint(
                         painter: _WayPainter(
                           share: journey.share,
-                          color: isDark
-                              ? PhysiqueOSColors.walking
-                              : const Color(0xFFC98F00),
-                          track: isDark
-                              ? const Color(0x33FFFFFF)
-                              : const Color(0x265F4A08),
-                          glows: isDark,
+                          color: PhysiqueOSColors.walking,
+                          track: const Color(0x33FFFFFF),
                         ),
                       ),
                     ),
@@ -126,13 +113,11 @@ class _WayPainter extends CustomPainter {
   final double share;
   final Color color;
   final Color track;
-  final bool glows;
 
   const _WayPainter({
     required this.share,
     required this.color,
     required this.track,
-    required this.glows,
   });
 
   @override
@@ -155,8 +140,8 @@ class _WayPainter extends CustomPainter {
     final length = metric.length * share.clamp(0.0, 1.0);
     if (length > 0) {
       final done = metric.extractPath(0, length);
-      if (glows) {
-        canvas.drawPath(
+      canvas
+        ..drawPath(
           done,
           Paint()
             ..style = PaintingStyle.stroke
@@ -164,9 +149,8 @@ class _WayPainter extends CustomPainter {
             ..strokeWidth = 12
             ..color = color.withValues(alpha: 0.5)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-        );
-      }
-      canvas.drawPath(done, paint..color = color);
+        )
+        ..drawPath(done, paint..color = color);
     }
     final here = metric.getTangentForOffset(length)!.position;
     canvas

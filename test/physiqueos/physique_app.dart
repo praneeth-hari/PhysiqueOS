@@ -3,11 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/app_theme.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:provider/provider.dart';
 
-/// [home] in an app with upstream's strings and energy unit.
+/// [home] in an app with its look, and upstream's strings and energy unit.
 Widget physiqueApp(
   Widget home, {
   Locale locale = const Locale('en'),
@@ -15,6 +17,7 @@ Widget physiqueApp(
 }) => ChangeNotifierProvider(
   create: (_) => EnergyUnitProvider(usesKilojoules: false),
   child: MaterialApp(
+    theme: buildAppTheme(AppPalette.dark),
     locale: locale,
     localizationsDelegates: const [
       S.delegate,

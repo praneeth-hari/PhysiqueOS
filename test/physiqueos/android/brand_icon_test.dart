@@ -70,6 +70,27 @@ void main() {
     }
   });
 
+  test('the window behind the app is black, also on a light phone', () {
+    for (final dir in [
+      'values',
+      'values-night',
+      'values-v31',
+      'values-night-v31',
+    ]) {
+      final styles = read('$res/$dir/styles.xml');
+      for (final name in ['LaunchTheme', 'NormalTheme']) {
+        expect(
+          styles,
+          contains(
+            '<style name="$name" '
+            'parent="@android:style/Theme.Black.NoTitleBar">',
+          ),
+          reason: dir,
+        );
+      }
+    }
+  });
+
   for (final dir in ['values-v31', 'values-night-v31']) {
     test('the $dir splash shows the symbol on an ink circle', () {
       final styles = read('$res/$dir/styles.xml');

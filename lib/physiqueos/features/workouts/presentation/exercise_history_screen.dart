@@ -7,6 +7,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
@@ -17,6 +18,7 @@ import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dar
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_progress.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_chooser.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -28,7 +30,7 @@ class ExerciseHistoryScreen extends StatelessWidget {
 
   static Future<void> open(BuildContext context, Exercise exercise) =>
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        TrainingRoute<void>(
           builder: (_) => ExerciseHistoryScreen(exercise: exercise),
         ),
       );
@@ -139,6 +141,11 @@ class ExerciseHistoryScreen extends StatelessWidget {
                 ),
                 for (final session in data.sessions)
                   ListTile(
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () async {
+                      await SessionScreen.open(context, session.id);
+                      await reload();
+                    },
                     title: Text(
                       DateFormat.yMMMEd(
                         Localizations.localeOf(context).toLanguageTag(),

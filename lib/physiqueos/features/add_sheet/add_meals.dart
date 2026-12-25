@@ -12,7 +12,6 @@ import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.da
 import 'package:opennutritracker/features/add_meal/presentation/widgets/meal_item_card.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/inset_group.dart';
-import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/presentation/meal_templates_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -111,7 +110,7 @@ class _AddMealsState extends State<AddMeals> {
               InsetTile(
                 id: 'add-item-templates',
                 icon: Icons.dynamic_feed_rounded,
-                color: PhysiqueOSColors.leaf,
+                color: const Color(0xFF3F7300),
                 title: l10n.templatesTitle,
                 subtitle: l10n.templatesAddSheetHelp,
                 onTap: () {

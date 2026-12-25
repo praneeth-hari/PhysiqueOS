@@ -9,20 +9,12 @@ import 'package:opennutritracker/physiqueos/features/workouts/presentation/worko
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 extension MuscleStatusColor on MuscleStatus {
-  Color color(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? switch (this) {
-          MuscleStatus.recentlyTrained => const Color(0xFFFF8A73),
-          MuscleStatus.trainAgainSoon => const Color(0xFFF5B14C),
-          MuscleStatus.potentiallyRecovered => const Color(0xFF45C4B8),
-          MuscleStatus.insufficientData => const Color(0xFF55555A),
-        }
-      : switch (this) {
-          MuscleStatus.recentlyTrained => const Color(0xFFD4502F),
-          MuscleStatus.trainAgainSoon => const Color(0xFFD08A14),
-          MuscleStatus.potentiallyRecovered => const Color(0xFF1E8E82),
-          MuscleStatus.insufficientData => const Color(0xFF6E6E73),
-        };
+  Color get color => switch (this) {
+    MuscleStatus.recentlyTrained => const Color(0xFFFF8A73),
+    MuscleStatus.trainAgainSoon => const Color(0xFFF5B14C),
+    MuscleStatus.potentiallyRecovered => const Color(0xFF45C4B8),
+    MuscleStatus.insufficientData => const Color(0xFF55555A),
+  };
 }
 
 /// The body from the front and the back, every muscle in its status's color.
@@ -87,7 +79,7 @@ class MuscleMap extends StatelessWidget {
               // Without enough data, the muscle stays as the picture has it.
               if (statuses[muscle] case final status?
                   when status != MuscleStatus.insufficientData)
-                muscle: status.color(context),
+                muscle: status.color,
           }),
         ),
       ),
@@ -166,7 +158,7 @@ class MuscleStatusTag extends StatelessWidget {
     children: [
       DecoratedBox(
         decoration: BoxDecoration(
-          color: status.color(context),
+          color: status.color,
           borderRadius: BorderRadius.circular(4),
         ),
         child: const SizedBox.square(dimension: 14),

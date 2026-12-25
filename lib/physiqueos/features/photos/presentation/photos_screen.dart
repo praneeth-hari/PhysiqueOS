@@ -111,6 +111,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
           path: picked.path,
           today: today,
           angle: _angle,
+          pick: widget.pick,
         );
       }
       await deletePickedCopy(picked.path);
@@ -231,7 +232,12 @@ class _PhotosScreenState extends State<PhotosScreen> {
                   id: 'photos-photo-${shown.indexOf(photo) + 1}',
                   photo: photo,
                   file: album.fileOf(photo),
-                  onTap: () => PhotoScreen.open(context, album, photo),
+                  onTap: () => PhotoScreen.open(
+                    context,
+                    album,
+                    photo,
+                    pick: widget.pick,
+                  ),
                 ),
             ]),
           ],

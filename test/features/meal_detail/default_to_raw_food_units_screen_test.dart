@@ -149,7 +149,11 @@ void main() {
     await getIt.reset();
   });
 
-  Future<void> pumpMealDetail(WidgetTester tester, MealEntity meal) async {
+  Future<void> pumpMealDetail(
+    WidgetTester tester,
+    MealEntity meal, {
+    bool usesImperialUnits = false,
+  }) async {
     // 600x800 leaves the CustomScrollView with a real maxScrollExtent, so
     // the scroll-offset assertion below can actually fail if the race guard
     // regresses. A taller viewport clamps `animateTo` to 0 and the test
@@ -182,7 +186,7 @@ void main() {
                   meal,
                   IntakeTypeEntity.breakfast,
                   DateTime(2026, 9, 14),
-                  false,
+                  usesImperialUnits,
                 ),
               ),
             ),
@@ -193,6 +197,30 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('imperial: a food of unknown kind starts at 100 g/ml', (
+    tester,
+  ) async {
+    await pumpMealDetail(
+      tester,
+      MealEntity(
+        code: 'unknown-kind',
+        name: 'Paneer',
+        url: null,
+        mealQuantity: null,
+        mealUnit: null,
+        servingQuantity: null,
+        servingUnit: null,
+        servingSize: null,
+        nutriments: _nutriments,
+        source: MealSourceEntity.custom,
+      ),
+      usesImperialUnits: true,
+    );
+
+    expect(bloc!.state.selectedUnit, 'g/ml');
+    expect(bloc!.state.totalQuantityConverted, '100.0');
+  });
 
   testWidgets(
     'off (default): scalable serving still selects the serving unit',

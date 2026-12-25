@@ -31,6 +31,7 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 
 import '../../../helpers/fake_hive_db_provider.dart';
 import '../../../helpers/hive_test_setup.dart';
+import '../../fake_path_provider.dart';
 
 class _ScopedBoxHive extends FakeHiveDBProvider {
   _ScopedBoxHive({
@@ -213,9 +214,18 @@ void main() {
         _UnusedSwitch(),
         store,
       );
+      final folder = await useTemporaryAppFolder();
+      final pictures = Directory('${folder.path}/profile_images')..createSync();
+      for (final name in ['other-1.webp', 'other-1-whole.webp', 'default-1']) {
+        File('${pictures.path}/$name').writeAsStringSync('');
+      }
       await sut.deleteProfile(doomed);
 
       expect(profiles.getProfile('other'), isNull, reason: 'upstream ran');
+      expect(
+        [for (final file in pictures.listSync()) file.uri.pathSegments.last],
+        ['default-1'],
+      );
       expect(await Hive.boxExists('PhysiqueOSProfileBox_other'), isFalse);
       expect(
         await store.run<String?>((boxes) async => boxes.profile.get('k')),

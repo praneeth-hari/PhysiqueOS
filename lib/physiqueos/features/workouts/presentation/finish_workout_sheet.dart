@@ -17,6 +17,48 @@ import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dar
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
+/// What the effort starts at.
+const defaultEffort = 7;
+
+/// The minutes a workout can have, or null.
+int? parseWorkoutMinutes(String text) => switch (int.tryParse(text)) {
+  final minutes? when minutes > 0 && minutes <= 600 => minutes,
+  _ => null,
+};
+
+/// How hard a workout was, from 1 to 10.
+class EffortSlider extends StatelessWidget {
+  final String id;
+  final int effort;
+  final ValueChanged<int> onChanged;
+
+  const EffortSlider({
+    super.key,
+    required this.id,
+    required this.effort,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(physiqueStringsOf(context).gymEffort(effort)),
+      Semantics(
+        identifier: id,
+        child: Slider(
+          value: effort.toDouble(),
+          min: 1,
+          max: 10,
+          divisions: 9,
+          label: '$effort',
+          onChanged: (value) => onChanged(value.round()),
+        ),
+      ),
+    ],
+  );
+}
+
 /// Asks how long and how hard the workout was, and finishes it.
 class FinishWorkoutSheet extends StatefulWidget {
   final WorkoutSession session;
@@ -49,21 +91,14 @@ class FinishWorkoutSheet extends StatefulWidget {
 }
 
 class _FinishWorkoutSheetState extends State<FinishWorkoutSheet> {
-  static const _maxMinutes = 600;
-
   // Three hours is more likely a workout nobody finished than a long one.
   late final _minutes = TextEditingController(
     text:
         '${DateTime.now().difference(widget.session.start).inMinutes.clamp(1, 180)}',
   );
-  int _effort = 7;
+  int _effort = defaultEffort;
   bool _count = true;
   bool _saving = false;
-
-  int? get _entered => switch (int.tryParse(_minutes.text)) {
-    final minutes? when minutes > 0 && minutes <= _maxMinutes => minutes,
-    _ => null,
-  };
 
   @override
   void dispose() {
@@ -132,7 +167,7 @@ class _FinishWorkoutSheetState extends State<FinishWorkoutSheet> {
       child: LoadOrRetry(
         load: _load,
         builder: (context, energy, _) {
-          final minutes = _entered;
+          final minutes = parseWorkoutMinutes(_minutes.text);
           final perMinute = _effort >= 8 ? energy.vigorous : energy.moderate;
           final count = _count && energy.tracks;
           return Column(
@@ -152,17 +187,10 @@ class _FinishWorkoutSheetState extends State<FinishWorkoutSheet> {
                 ),
               ),
               const SizedBox(height: Dimens.spacing16),
-              Text(l10n.gymEffort(_effort)),
-              Semantics(
-                identifier: 'workout-finish-effort',
-                child: Slider(
-                  value: _effort.toDouble(),
-                  min: 1,
-                  max: 10,
-                  divisions: 9,
-                  label: '$_effort',
-                  onChanged: (value) => setState(() => _effort = value.round()),
-                ),
+              EffortSlider(
+                id: 'workout-finish-effort',
+                effort: _effort,
+                onChanged: (effort) => setState(() => _effort = effort),
               ),
               if (energy.tracks)
                 Semantics(

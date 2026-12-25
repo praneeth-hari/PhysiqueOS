@@ -301,6 +301,12 @@ abstract class PhysiqueStrings {
   /// **'Water'**
   String get todayWater;
 
+  /// No description provided for @widgetAddFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get widgetAddFood;
+
   /// No description provided for @todayMacro.
   ///
   /// In en, this message translates to:
@@ -391,10 +397,34 @@ abstract class PhysiqueStrings {
   /// **'Quiet sounds for taps and finished sets. Silent when your phone is.'**
   String get settingsAppSoundsHint;
 
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @removed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String removed(String name);
+
+  /// No description provided for @changeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change order'**
+  String get changeOrder;
+
+  /// No description provided for @activityDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}” from your saved activities? What you logged with it stays.'**
+  String activityDeleteAsk(String name);
+
   /// No description provided for @backupCsvNote.
   ///
   /// In en, this message translates to:
-  /// **'CSV also leaves out your targets, diet, templates, workouts, steps, water, fasting, weight log and own foods. Use JSON to back up or to move to another phone.'**
+  /// **'CSV also leaves out your targets, diet, templates, workouts, steps, water, weight log and own foods. Use JSON to back up or to move to another phone.'**
   String get backupCsvNote;
 
   /// No description provided for @targetsTitle.
@@ -1177,6 +1207,12 @@ abstract class PhysiqueStrings {
   /// **'Add a reminder'**
   String get reminderAdd;
 
+  /// No description provided for @reminderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get reminderEdit;
+
   /// No description provided for @reminderHint.
   ///
   /// In en, this message translates to:
@@ -1333,6 +1369,36 @@ abstract class PhysiqueStrings {
   /// **'Remove set'**
   String get gymRemoveSet;
 
+  /// No description provided for @gymSwapExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap exercise'**
+  String get gymSwapExercise;
+
+  /// No description provided for @gymSwapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of {name}'**
+  String gymSwapTitle(String name);
+
+  /// No description provided for @gymSwapAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All exercises'**
+  String get gymSwapAll;
+
+  /// No description provided for @gymSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped to {name}'**
+  String gymSwapped(String name);
+
+  /// No description provided for @gymSetRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Set removed'**
+  String get gymSetRemoved;
+
   /// No description provided for @gymWarmUp.
   ///
   /// In en, this message translates to:
@@ -1486,8 +1552,14 @@ abstract class PhysiqueStrings {
   /// No description provided for @gymDeleteAsk.
   ///
   /// In en, this message translates to:
-  /// **'Delete this workout? Its activity in your diary stays; you can remove it there.'**
+  /// **'Delete this workout? It cannot be brought back.'**
   String get gymDeleteAsk;
+
+  /// No description provided for @gymDeleteActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove it from my diary too'**
+  String get gymDeleteActivity;
 
   /// No description provided for @gymSaveRoutine.
   ///
@@ -1498,8 +1570,26 @@ abstract class PhysiqueStrings {
   /// No description provided for @gymEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit sets'**
+  /// **'Edit workout'**
   String get gymEdit;
+
+  /// No description provided for @gymName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout name'**
+  String get gymName;
+
+  /// No description provided for @gymStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get gymStarted;
+
+  /// No description provided for @gymStartFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'This is still to come.'**
+  String get gymStartFuture;
 
   /// No description provided for @gymRoutineSaved.
   ///
@@ -1584,6 +1674,18 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Exercise name'**
   String get gymExerciseName;
+
+  /// No description provided for @gymExerciseEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit exercise'**
+  String get gymExerciseEdit;
+
+  /// No description provided for @gymExerciseDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}” from your list? Workouts and routines with it stay as they are.'**
+  String gymExerciseDeleteAsk(String name);
 
   /// No description provided for @gymMuscle.
   ///
@@ -3463,6 +3565,24 @@ abstract class PhysiqueStrings {
   /// **'Add a picture'**
   String get mealPhotoAdd;
 
+  /// No description provided for @mealPhotoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit picture'**
+  String get mealPhotoEdit;
+
+  /// No description provided for @mealPhotoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the meal'**
+  String get mealPhotoName;
+
+  /// No description provided for @mealPhotoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the picture of {name}'**
+  String mealPhotoOpen(String name);
+
   /// No description provided for @mealPhotosEmpty.
   ///
   /// In en, this message translates to:
@@ -3504,6 +3624,18 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Change the photo\'s details'**
   String get photoEdit;
+
+  /// No description provided for @photoAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another photo'**
+  String get photoAnother;
+
+  /// No description provided for @photoAdjustHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the photo with one finger, zoom with two. Only the part you see is kept.'**
+  String get photoAdjustHelp;
 
   /// No description provided for @photoAngle.
   ///
@@ -3991,6 +4123,24 @@ abstract class PhysiqueStrings {
   /// **'15 seconds more rest'**
   String get liveRestMore;
 
+  /// No description provided for @restStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get restStart;
+
+  /// No description provided for @restStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get restStop;
+
+  /// No description provided for @restLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last rest: {time}'**
+  String restLast(String time);
+
   /// No description provided for @liveLast.
   ///
   /// In en, this message translates to:
@@ -4032,150 +4182,6 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Music'**
   String get music;
-
-  /// No description provided for @youtube.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube'**
-  String get youtube;
-
-  /// No description provided for @youtubeHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Search, keep and play videos for the gym'**
-  String get youtubeHelp;
-
-  /// No description provided for @youtubeSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search YouTube or paste a link'**
-  String get youtubeSearch;
-
-  /// No description provided for @youtubePaste.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the copied link'**
-  String get youtubePaste;
-
-  /// No description provided for @youtubeEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.'**
-  String get youtubeEmpty;
-
-  /// No description provided for @youtubeChoose.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a video'**
-  String get youtubeChoose;
-
-  /// No description provided for @youtubeVideo.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube video'**
-  String get youtubeVideo;
-
-  /// No description provided for @youtubeOpenOne.
-  ///
-  /// In en, this message translates to:
-  /// **'Open a video to add it'**
-  String get youtubeOpenOne;
-
-  /// No description provided for @youtubeAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to my list'**
-  String get youtubeAdd;
-
-  /// No description provided for @youtubeRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from my list'**
-  String get youtubeRemove;
-
-  /// No description provided for @youtubeAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Added: {title}'**
-  String youtubeAdded(String title);
-
-  /// No description provided for @youtubeNoLink.
-  ///
-  /// In en, this message translates to:
-  /// **'That is not a link to a YouTube video or playlist.'**
-  String get youtubeNoLink;
-
-  /// No description provided for @youtubeNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube cannot find this video, or it is private.'**
-  String get youtubeNotFound;
-
-  /// No description provided for @youtubeNotAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'The owner lets this one play on YouTube only.'**
-  String get youtubeNotAllowed;
-
-  /// No description provided for @youtubeOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube cannot be reached. Check your internet.'**
-  String get youtubeOffline;
-
-  /// No description provided for @youtubeFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'This video does not play here.'**
-  String get youtubeFailed;
-
-  /// No description provided for @youtubeOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open in YouTube'**
-  String get youtubeOpen;
-
-  /// No description provided for @musicYouTube.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube Music'**
-  String get musicYouTube;
-
-  /// No description provided for @musicYouTubeIdle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is playing. Open it and choose a song.'**
-  String get musicYouTubeIdle;
-
-  /// No description provided for @musicYouTubeMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.'**
-  String get musicYouTubeMissing;
-
-  /// No description provided for @musicYouTubeInstall.
-  ///
-  /// In en, this message translates to:
-  /// **'Install YouTube Music'**
-  String get musicYouTubeInstall;
-
-  /// No description provided for @musicYouTubeOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open YouTube Music'**
-  String get musicYouTubeOpen;
-
-  /// No description provided for @musicYouTubeAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.'**
-  String get musicYouTubeAccess;
-
-  /// No description provided for @musicYouTubeRestricted.
-  ///
-  /// In en, this message translates to:
-  /// **'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.'**
-  String get musicYouTubeRestricted;
 
   /// No description provided for @musicHelp.
   ///
@@ -4414,7 +4420,7 @@ abstract class PhysiqueStrings {
   /// No description provided for @diaryEditHelp.
   ///
   /// In en, this message translates to:
-  /// **'Untick what you did not eat. This changes only this day, not your plan.'**
+  /// **'Untick what you did not eat, or change an amount. This changes only this day, not your plan.'**
   String get diaryEditHelp;
 
   /// No description provided for @diaryEditAbout.
@@ -4444,13 +4450,25 @@ abstract class PhysiqueStrings {
   /// No description provided for @diaryEditTakenOff.
   ///
   /// In en, this message translates to:
-  /// **'What you left out is taken off with values from the food database, so this is an estimate. Tap a number to change it.'**
+  /// **'Your changes are counted with values from the food database, so this is an estimate. Tap a number to change it.'**
   String get diaryEditTakenOff;
+
+  /// No description provided for @diaryEditAddFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get diaryEditAddFood;
+
+  /// No description provided for @diaryEditSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search foods'**
+  String get diaryEditSearch;
 
   /// No description provided for @diaryEditStillCounted.
   ///
   /// In en, this message translates to:
-  /// **'Still counted, as it is not in the food database: {foods}. Tap a number to change it.'**
+  /// **'Not in the food database, so the numbers above do not follow: {foods}. Tap a number to change it.'**
   String diaryEditStillCounted(String foods);
 
   /// No description provided for @diaryEditCalories.
@@ -4705,12 +4723,6 @@ abstract class PhysiqueStrings {
   /// **'Music while training'**
   String get youMusic;
 
-  /// No description provided for @youDark.
-  ///
-  /// In en, this message translates to:
-  /// **'Always dark'**
-  String get youDark;
-
   /// No description provided for @youUnits.
   ///
   /// In en, this message translates to:
@@ -4734,6 +4746,42 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'About you'**
   String get youAbout;
+
+  /// No description provided for @pictureOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your photo'**
+  String get pictureOpen;
+
+  /// No description provided for @pictureAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and zoom'**
+  String get pictureAdjust;
+
+  /// No description provided for @pictureAdjustHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the photo with one finger, zoom with two. Your whole photo is kept, so you can change this later.'**
+  String get pictureAdjustHelp;
+
+  /// No description provided for @pictureZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get pictureZoom;
+
+  /// No description provided for @pictureTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get pictureTurn;
+
+  /// No description provided for @pictureRemoveAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your photo?'**
+  String get pictureRemoveAsk;
 
   /// No description provided for @youWeightGoal.
   ///
@@ -4800,6 +4848,426 @@ abstract class PhysiqueStrings {
   /// In en, this message translates to:
   /// **'Running, cycling, yoga and more'**
   String get addActivityHelp;
+
+  /// No description provided for @cloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google backup'**
+  String get cloudTitle;
+
+  /// No description provided for @cloudOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Sign in to keep your data safe'**
+  String get cloudOff;
+
+  /// No description provided for @cloudHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your data safe'**
+  String get cloudHero;
+
+  /// No description provided for @cloudHeroText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google and the app saves a backup to your own Google Drive, by itself.'**
+  String get cloudHeroText;
+
+  /// No description provided for @cloudPointRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'New phone or new install? Sign in and get your data back.'**
+  String get cloudPointRestore;
+
+  /// No description provided for @cloudPointFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'The app sees only the files it made, nothing else in your Drive.'**
+  String get cloudPointFolder;
+
+  /// No description provided for @cloudPointPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress photos are never uploaded.'**
+  String get cloudPointPhotos;
+
+  /// No description provided for @cloudSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get cloudSignIn;
+
+  /// No description provided for @cloudOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole app works without signing in.'**
+  String get cloudOptional;
+
+  /// No description provided for @cloudSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is saved'**
+  String get cloudSaved;
+
+  /// No description provided for @cloudSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get cloudSaving;
+
+  /// No description provided for @cloudNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet'**
+  String get cloudNotYet;
+
+  /// No description provided for @cloudFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup did not work'**
+  String get cloudFailed;
+
+  /// No description provided for @cloudLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {when}'**
+  String cloudLast(String when);
+
+  /// No description provided for @cloudToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String cloudToday(String time);
+
+  /// No description provided for @cloudYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday, {time}'**
+  String cloudYesterday(String time);
+
+  /// No description provided for @cloudNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get cloudNow;
+
+  /// No description provided for @cloudSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get cloudSignInAgain;
+
+  /// No description provided for @cloudRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get cloudRestore;
+
+  /// No description provided for @cloudMealPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal pictures too'**
+  String get cloudMealPictures;
+
+  /// No description provided for @cloudHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by itself when you leave the app. The last 7 days are kept in the folder “PhysiqueOS” in your Drive.'**
+  String get cloudHelp;
+
+  /// No description provided for @cloudHelpPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures the backup is much bigger, so it is saved once a day.'**
+  String get cloudHelpPictures;
+
+  /// No description provided for @cloudSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get cloudSignOut;
+
+  /// No description provided for @cloudSignOutAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'New data will not be saved any more. The backups you have stay in your Drive.'**
+  String get cloudSignOutAsk;
+
+  /// No description provided for @cloudChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup'**
+  String get cloudChoose;
+
+  /// No description provided for @cloudFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We found your backup'**
+  String get cloudFound;
+
+  /// No description provided for @cloudFoundText.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the one to restore, or close this to keep only what is on this phone.'**
+  String get cloudFoundText;
+
+  /// No description provided for @cloudFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'From this phone'**
+  String get cloudFromHere;
+
+  /// No description provided for @cloudFromElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'From an earlier install, another phone or another profile'**
+  String get cloudFromElsewhere;
+
+  /// No description provided for @cloudNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no backup in this Google account yet.'**
+  String get cloudNone;
+
+  /// No description provided for @cloudRestoreAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get cloudRestoreAsk;
+
+  /// No description provided for @cloudRestoreAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}\n\nIts entries are added to this phone. An entry that is in both is replaced by the one from the backup.'**
+  String cloudRestoreAskText(String when);
+
+  /// No description provided for @cloudRestoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get cloudRestoreButton;
+
+  /// No description provided for @cloudRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is back.'**
+  String get cloudRestored;
+
+  /// No description provided for @cloudRestoredNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is back. Only a few questions about you are left.'**
+  String get cloudRestoredNoProfile;
+
+  /// No description provided for @cloudSavedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved.'**
+  String get cloudSavedNow;
+
+  /// No description provided for @cloudSetupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get cloudSetupRestore;
+
+  /// No description provided for @cloudSetupRestoreHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used the app before? Get your data back.'**
+  String get cloudSetupRestoreHelp;
+
+  /// No description provided for @cloudProblemCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with Google was not finished.'**
+  String get cloudProblemCancelled;
+
+  /// No description provided for @cloudProblemOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Google could not be reached. Check your internet.'**
+  String get cloudProblemOffline;
+
+  /// No description provided for @cloudProblemNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Google does not know this app yet. Its Google setup is not finished.'**
+  String get cloudProblemNotSetUp;
+
+  /// No description provided for @cloudProblemSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Google wants you to sign in again.'**
+  String get cloudProblemSignIn;
+
+  /// No description provided for @cloudProblemFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google Drive is full. Free some space there.'**
+  String get cloudProblemFull;
+
+  /// No description provided for @cloudProblemUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup cannot be read. Try another one, or update the app.'**
+  String get cloudProblemUnreadable;
+
+  /// No description provided for @cloudProblemSample.
+  ///
+  /// In en, this message translates to:
+  /// **'This is sample data. It is not saved.'**
+  String get cloudProblemSample;
+
+  /// No description provided for @cloudProblemOther.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Please try again.'**
+  String get cloudProblemOther;
+
+  /// No description provided for @youtube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube'**
+  String get youtube;
+
+  /// No description provided for @youtubeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, keep and play videos for the gym'**
+  String get youtubeHelp;
+
+  /// No description provided for @youtubeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search YouTube or paste a link'**
+  String get youtubeSearch;
+
+  /// No description provided for @youtubePaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the copied link'**
+  String get youtubePaste;
+
+  /// No description provided for @youtubeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.'**
+  String get youtubeEmpty;
+
+  /// No description provided for @youtubeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a video'**
+  String get youtubeChoose;
+
+  /// No description provided for @youtubeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube video'**
+  String get youtubeVideo;
+
+  /// No description provided for @youtubeOpenOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a video to add it'**
+  String get youtubeOpenOne;
+
+  /// No description provided for @youtubeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my list'**
+  String get youtubeAdd;
+
+  /// No description provided for @youtubeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my list'**
+  String get youtubeRemove;
+
+  /// No description provided for @youtubeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {title}'**
+  String youtubeAdded(String title);
+
+  /// No description provided for @youtubeNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a link to a YouTube video or playlist.'**
+  String get youtubeNoLink;
+
+  /// No description provided for @youtubeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube cannot find this video, or it is private.'**
+  String get youtubeNotFound;
+
+  /// No description provided for @youtubeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner lets this one play on YouTube only.'**
+  String get youtubeNotAllowed;
+
+  /// No description provided for @youtubeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube cannot be reached. Check your internet.'**
+  String get youtubeOffline;
+
+  /// No description provided for @youtubeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This video does not play here.'**
+  String get youtubeFailed;
+
+  /// No description provided for @youtubeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in YouTube'**
+  String get youtubeOpen;
+
+  /// No description provided for @musicYouTube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Music'**
+  String get musicYouTube;
+
+  /// No description provided for @musicYouTubeIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is playing. Open it and choose a song.'**
+  String get musicYouTubeIdle;
+
+  /// No description provided for @musicYouTubeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.'**
+  String get musicYouTubeMissing;
+
+  /// No description provided for @musicYouTubeInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install YouTube Music'**
+  String get musicYouTubeInstall;
+
+  /// No description provided for @musicYouTubeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open YouTube Music'**
+  String get musicYouTubeOpen;
+
+  /// No description provided for @musicYouTubeAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.'**
+  String get musicYouTubeAccess;
+
+  /// No description provided for @musicYouTubeRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.'**
+  String get musicYouTubeRestricted;
 }
 
 class _PhysiqueStringsDelegate extends LocalizationsDelegate<PhysiqueStrings> {

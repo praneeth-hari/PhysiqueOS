@@ -12,6 +12,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/presentation/meal_labels.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/data/pdf_text.dart';
@@ -77,6 +78,9 @@ class _PlanImportScreenState extends State<PlanImportScreen> {
 
   Future<void> _choose() async {
     final l10n = physiqueStringsOf(context);
+    // What was checked so far would go with the plan on the page.
+    if (_plan != null && !await confirmDiscard(context)) return;
+    if (!mounted) return;
     setState(() {
       _busy = true;
       _problem = null;

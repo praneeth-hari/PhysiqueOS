@@ -6,12 +6,17 @@ import 'dart:math' as math;
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/number_wheel.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/slide_action.dart';
 import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
+import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_bar.dart';
@@ -31,6 +36,8 @@ typedef _Place = ({int exercise, int set});
 
 /// A running workout, one set at a time, with all of its sets to edit below.
 class LiveWorkout extends StatefulWidget {
+  /// When the workout began: a rest goes on when the user comes back to it.
+  final DateTime? start;
   final List<SessionExercise> initial;
   final LiftUnit unit;
 
@@ -41,6 +48,7 @@ class LiveWorkout extends StatefulWidget {
 
   const LiveWorkout({
     super.key,
+    this.start,
     required this.initial,
     required this.unit,
     required this.last,
@@ -53,8 +61,13 @@ class LiveWorkout extends StatefulWidget {
 }
 
 class _LiveWorkoutState extends State<LiveWorkout> {
-  /// Kept from one workout to the next while the app is open.
+  static const _restKey = 'restSeconds';
+
+  /// Kept from one workout to the next, for this phone.
   static var _restSeconds = 90;
+
+  /// The rest that runs, to go on with after the page was closed.
+  static ({DateTime start, DateTime since})? _running;
 
   late var _exercises = widget.initial;
 
@@ -73,10 +86,48 @@ class _LiveWorkoutState extends State<LiveWorkout> {
   Timer? _restTimer;
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(_loadRest());
+    if (_running case final running? when running.start == widget.start) {
+      _restSince = running.since;
+      if (_restLeft > 0) {
+        _tick();
+      } else {
+        _stopRest();
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _restTimer?.cancel();
     super.dispose();
   }
+
+  static Future<void> _withStore(
+    Future<void> Function(Box<String> settings) action,
+  ) async {
+    if (!locator.isRegistered<PhysiqueStore>()) return;
+    try {
+      await locator<PhysiqueStore>().run((boxes) => action(boxes.global));
+    } on Object catch (e, stack) {
+      Logger('LiveWorkout').warning('Could not keep the rest', e, stack);
+    }
+  }
+
+  Future<void> _loadRest() {
+    final before = _restSeconds;
+    return _withStore((settings) async {
+      final stored = int.tryParse(settings.get(_restKey) ?? '');
+      // Not over a change the user just made.
+      if (stored == null || !mounted || _restSeconds != before) return;
+      setState(() => _restSeconds = stored.clamp(15, 600));
+    });
+  }
+
+  static int _setsOf(List<SessionExercise> exercises) =>
+      exercises.map((exercise) => exercise.sets.length).sum;
 
   static int _doneOf(List<SessionExercise> exercises) => exercises
       .map((exercise) => exercise.sets.where((set) => set.isDone).length)
@@ -98,10 +149,24 @@ class _LiveWorkoutState extends State<LiveWorkout> {
     return null;
   }
 
+  /// [place] after the exercises got another order.
+  _Place? _follow(_Place? place, List<SessionExercise> exercises) {
+    if (place == null || exercises.length != _exercises.length) return null;
+    String idAt(List<SessionExercise> of, int index) => of[index].exercise.id;
+    final id = idAt(_exercises, place.exercise);
+    if (idAt(exercises, place.exercise) == id) return place;
+    final moved = exercises.indexWhere((entry) => entry.exercise.id == id);
+    // Gone when another exercise took its place.
+    return moved < 0 ? null : (exercise: moved, set: place.set);
+  }
+
   void _edited(List<SessionExercise> exercises) {
-    final hasOneMore = _doneOf(exercises) > _doneOf(_exercises);
+    // Not a done set that was put back.
+    final hasOneMore =
+        _doneOf(exercises) > _doneOf(_exercises) &&
+        _setsOf(exercises) == _setsOf(_exercises);
     setState(() {
-      if (exercises.length != _exercises.length) _chosen = null;
+      _chosen = _follow(_chosen, exercises);
       _exercises = exercises;
       if (hasOneMore) {
         // Ticked in the list: on to the next one here too.
@@ -141,6 +206,7 @@ class _LiveWorkoutState extends State<LiveWorkout> {
   void _stopRest() {
     _restTimer?.cancel();
     _restSince = null;
+    _running = null;
   }
 
   /// After a set, while there is another one to do.
@@ -151,12 +217,20 @@ class _LiveWorkoutState extends State<LiveWorkout> {
 
   void _countDown() {
     _stopRest();
-    _restSince = DateTime.now();
+    final since = _restSince = DateTime.now();
+    if (widget.start case final start?) {
+      _running = (start: start, since: since);
+    }
+    _tick();
+  }
+
+  void _tick() {
     _restTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_restLeft <= 0) {
-        timer.cancel();
-        _restSince = null;
+        _stopRest();
         HapticFeedback.heavyImpact();
+        AeriPlayer.instance?.duckVolume();
+        MusicPlayer.instance?.duckVolume();
         AppSounds.instance?.play(AppSound.workoutDone);
       }
       setState(() {});
@@ -168,8 +242,14 @@ class _LiveWorkoutState extends State<LiveWorkout> {
     null => 0,
   };
 
-  void _changeRest(int seconds) =>
-      setState(() => _restSeconds = (_restSeconds + seconds).clamp(15, 600));
+  void _changeRest(int seconds) => _setRest(_restSeconds + seconds);
+
+  void _setRest(int seconds) {
+    setState(() => _restSeconds = seconds.clamp(15, 600));
+    unawaited(
+      _withStore((settings) => settings.put(_restKey, '$_restSeconds')),
+    );
+  }
 
   /// Puts the wheels where the user most likely wants them.
   void _aim(_Place place) {
@@ -460,10 +540,10 @@ class _LiveWorkoutState extends State<LiveWorkout> {
               child: _restButton(
                 l10n.liveRestSeconds(seconds),
                 isChosen: seconds == _restSeconds,
-                onTap: () => setState(() {
-                  _restSeconds = seconds;
-                  _countDown();
-                }),
+                onTap: () {
+                  _setRest(seconds);
+                  setState(_countDown);
+                },
               ),
             ),
           Semantics(
@@ -542,7 +622,6 @@ class _LiveWorkoutState extends State<LiveWorkout> {
   Widget _pills(BuildContext context, PhysiqueStrings l10n, _Place place) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     return Wrap(
       spacing: Dimens.spacing8,
       runSpacing: Dimens.spacing8,
@@ -580,7 +659,7 @@ class _LiveWorkoutState extends State<LiveWorkout> {
                                 ? Icons.check_rounded
                                 : Icons.local_fire_department_rounded,
                             size: 18,
-                            color: (index == place.set) == isDark
+                            color: index == place.set
                                 ? const Color(0xFFB34700)
                                 : PhysiqueOSColors.training,
                             semanticLabel: set.isDone

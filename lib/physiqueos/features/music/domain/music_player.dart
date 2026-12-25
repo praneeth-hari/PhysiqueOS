@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/physiqueos/core/store/json_records.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/song.dart';
 
 /// Whether the app may see the phone's songs. [refused]: only the phone's
@@ -48,6 +49,8 @@ class MusicPlayer extends ChangeNotifier {
   var _playlists = const <Playlist, List<int>>{};
   Playback? _playback;
   bool _listens = false;
+  Timer? _duckTimer;
+  double? _preDuckVolume;
 
   final _showsInWorkout = ValueNotifier(true);
 
@@ -158,11 +161,43 @@ class MusicPlayer extends ChangeNotifier {
     }
   }
 
-  /// Plays [songs] from [index] on.
-  void play(List<Song> songs, [int index = 0]) =>
-      _tell(_phone.play(songs, index));
+  /// Plays [songs] from [index] on, pausing Aeri if it is playing.
+  void play(List<Song> songs, [int index = 0]) {
+    if (AeriPlayer.instance?.isPlaying == true) {
+      AeriPlayer.instance?.pause();
+    }
+    _tell(_phone.play(songs, index));
+  }
 
-  void toggle() => _tell(_phone.toggle());
+  /// Pauses or resumes local playback, pausing Aeri if resuming.
+  void toggle() {
+    if (_playback?.isPlaying != true &&
+        AeriPlayer.instance?.isPlaying == true) {
+      AeriPlayer.instance?.pause();
+    }
+    _tell(_phone.toggle());
+  }
+
+  /// Temporarily lowers local playback volume while a rest timer chimes,
+  /// preserving the user's previous volume across overlapping calls.
+  Future<void> duckVolume({
+    double factor = 0.25,
+    Duration duration = const Duration(milliseconds: 1200),
+  }) async {
+    if (_playback?.isPlaying != true) return;
+    if (_duckTimer == null || !_duckTimer!.isActive) {
+      _preDuckVolume = await _phone.getVolume();
+    }
+    final target = (_preDuckVolume ?? 1.0) * factor;
+    _tell(_phone.setVolume(target.clamp(0.0, 1.0)));
+    _duckTimer?.cancel();
+    _duckTimer = Timer(duration, () {
+      final restore = _preDuckVolume ?? 1.0;
+      _preDuckVolume = null;
+      _tell(_phone.setVolume(restore));
+    });
+  }
+
   void next() => _tell(_phone.next());
   void previous() => _tell(_phone.previous());
   void seek(Duration position) => _tell(_phone.seek(position));

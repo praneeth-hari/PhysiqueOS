@@ -67,8 +67,6 @@
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="*/*" />
         </intent>
-        <!-- PhysiqueOS seam: S15 — the player the Gym shows and controls. -->
-        <package android:name="com.google.android.apps.youtube.music" />
         <!-- Check whether Health Connect is installed or not -->
         <package android:name="com.google.android.apps.healthdata" />
         <intent>
@@ -145,19 +143,14 @@
                 <action android:name="androidx.media3.session.MediaSessionService"/>
             </intent-filter>
         </service>
-        <!-- PhysiqueOS seam: S15 — what Android asks for before it shows the
-             YouTube Music player. Android is told to send it no
-             notifications. -->
+        <!-- PhysiqueOS seam: S15 — Aeri YouTube Music playback service. -->
         <service
-            android:name=".PhysiqueMediaAccess"
-            android:exported="true"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            android:name=".AeriPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
             <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService"/>
+                <action android:name="androidx.media3.session.MediaSessionService"/>
             </intent-filter>
-            <meta-data
-                android:name="android.service.notification.disabled_filter_types"
-                android:value="conversations|alerting|silent|ongoing"/>
         </service>
         <!-- #312: Notification scheduling receivers -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
@@ -165,17 +158,56 @@
              through home_widget. `targetCellWidth/Height` (API 31+) is in
              cells; minWidth/minHeight is the pre-31 fallback, using the
              dp grid Google documents for a 2x2 launcher cell. -->
+        <!-- PhysiqueOS seam: S21 — its label and size are PhysiqueOS's (were
+             `@string/app_name` and `@xml/calorie_widget_info`), and three more
+             widgets follow. None can be reached by other apps. -->
         <receiver
             android:name=".CalorieWidgetProvider"
             android:exported="false"
-            android:label="@string/app_name">
+            android:label="@string/physique_widget_calories">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/calorie_widget_info"/>
+                android:resource="@xml/physique_widget_calories_info"/>
         </receiver>
+        <receiver
+            android:name=".PhysiqueWaterWidget"
+            android:exported="false"
+            android:label="@string/physique_widget_water">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/physique_widget_water_info"/>
+        </receiver>
+        <receiver
+            android:name=".PhysiqueWorkoutWidget"
+            android:exported="false"
+            android:label="@string/physique_widget_workout">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/physique_widget_workout_info"/>
+        </receiver>
+        <receiver
+            android:name=".PhysiqueTodayWidget"
+            android:exported="false"
+            android:label="@string/physique_widget_today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/physique_widget_today_info"/>
+        </receiver>
+        <receiver
+            android:name=".PhysiqueWidgetReceiver"
+            android:exported="false"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

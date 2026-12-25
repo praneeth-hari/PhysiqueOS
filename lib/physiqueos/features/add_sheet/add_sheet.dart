@@ -167,9 +167,7 @@ class _AddSheetState extends State<AddSheet> {
                   _RoundButton(
                     id: 'add-scan',
                     icon: Icons.qr_code_scanner_rounded,
-                    color: scheme.brightness == Brightness.dark
-                        ? const Color(0xFFE8EAEE)
-                        : const Color(0xFFD9DCE3),
+                    color: const Color(0xFFE8EAEE),
                     label: l10n.addScan,
                     onTap: _scan,
                   ),

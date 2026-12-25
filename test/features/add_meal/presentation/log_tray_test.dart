@@ -508,6 +508,18 @@ void main() {
       expect(item.amount, closeTo(28.35, 0.01));
     });
 
+    testWidgets('imperial starts at 100 g/ml when the kind is unknown', (
+      tester,
+    ) async {
+      final item = await resolve(
+        tester,
+        _meal('Paneer', mealUnit: null),
+        imperial: true,
+      );
+      expect(item!.unit, 'g/ml');
+      expect(item.amount, 100);
+    });
+
     testWidgets('a food missing a macro has no default', (tester) async {
       expect(await resolve(tester, _meal('Odd', complete: false)), isNull);
     });

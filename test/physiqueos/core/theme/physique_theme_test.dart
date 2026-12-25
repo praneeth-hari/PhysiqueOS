@@ -36,6 +36,8 @@ void _expectPaletteReadable(String name, AppPalette p) {
     'canvas': p.canvas,
     'surface': p.surface,
     'surfaceMuted': p.surfaceMuted,
+    'the light end of a card': cardLight.colors.first,
+    'the dark end of a card': cardLight.colors.last,
   };
   for (final g in grounds.entries) {
     _expectAtLeast(
@@ -86,8 +88,7 @@ void _expectPaletteReadable(String name, AppPalette p) {
 
 void main() {
   group('brand palette', () {
-    test('AppPalette defaults are the PhysiqueOS palettes', () {
-      expect(AppPalette.light, same(physiqueOSLightPalette));
+    test('the app has the PhysiqueOS palette', () {
       expect(AppPalette.dark, same(physiqueOSDarkPalette));
     });
 
@@ -99,21 +100,13 @@ void main() {
       expect(PhysiqueOSColors.coolSlate, const Color(0xFF6E7781));
       expect(PhysiqueOSColors.training, const Color(0xFFFF7A21));
       expect(PhysiqueOSColors.food, const Color(0xFFB8F03A));
-      expect(PhysiqueOSColors.leaf, const Color(0xFF3F7300));
       expect(PhysiqueOSColors.water, const Color(0xFF2F9BFF));
       expect(PhysiqueOSColors.walking, const Color(0xFFFFC81E));
       expect(PhysiqueOSColors.music, const Color(0xFF9A6BFF));
       expect(PhysiqueOSColors.progress, const Color(0xFFFF4F6E));
     });
 
-    test('light: a grey canvas and the green that reads on white', () {
-      const p = physiqueOSLightPalette;
-      expect(p.brightness, Brightness.light);
-      expect(p.canvas, const Color(0xFFF2F2F7));
-      expect(p.accent, PhysiqueOSColors.leaf);
-    });
-
-    test('dark: a black canvas and the green of food', () {
+    test('a black canvas and the green of food', () {
       const p = physiqueOSDarkPalette;
       expect(p.brightness, Brightness.dark);
       expect(p.canvas, const Color(0xFF08090B));
@@ -122,79 +115,112 @@ void main() {
   });
 
   group('WCAG AA', () {
-    test(
-      'light palette',
-      () => _expectPaletteReadable('light', AppPalette.light),
-    );
-    test('dark palette', () => _expectPaletteReadable('dark', AppPalette.dark));
+    test('palette', () => _expectPaletteReadable('dark', AppPalette.dark));
+
+    test('text and pictures read on a card in the colour of its part', () {
+      for (final (color, quiet) in [
+        (PhysiqueOSColors.food, const Color(0xFFB4BCA6)),
+        (PhysiqueOSColors.water, physiqueOSDarkPalette.textMuted),
+        (PhysiqueOSColors.walking, const Color(0xFFE3D6A8)),
+        (PhysiqueOSColors.walking, physiqueOSDarkPalette.textMuted),
+        (PhysiqueOSColors.progress, const Color(0xFFE5B5BE)),
+      ]) {
+        for (final ground in glowCard(color).gradient!.colors) {
+          _expectAtLeast('white on $color', Colors.white, ground, _aaText);
+          _expectAtLeast('quiet on $color', quiet, ground, _aaText);
+          _expectAtLeast('$color itself', color, ground, _aaText);
+        }
+      }
+    });
   });
 
   group('user accent overrides', () {
     const picked = Color(0xFF7B1FA2);
 
     test('a saved accent replaces only the accent roles', () {
-      for (final base in [AppPalette.light, AppPalette.dark]) {
-        final p = base.withAccent(picked);
-        expect(p.accent, picked);
-        expect(p.canvas, base.canvas);
-        expect(p.surface, base.surface);
-        expect(p.textStrong, base.textStrong);
-        expect(p.textMuted, base.textMuted);
-        _expectAtLeast('onAccent on picked', p.onAccent, picked, _aaText);
-      }
+      const base = AppPalette.dark;
+      final p = base.withAccent(picked);
+      expect(p.accent, picked);
+      expect(p.canvas, base.canvas);
+      expect(p.surface, base.surface);
+      expect(p.textStrong, base.textStrong);
+      expect(p.textMuted, base.textMuted);
+      _expectAtLeast('onAccent on picked', p.onAccent, picked, _aaText);
     });
 
     test('the theme follows the override and keeps the brand neutrals', () {
-      final light = buildAppTheme(AppPalette.light.withAccent(picked));
-      final dark = buildAppTheme(AppPalette.dark.withAccent(picked));
-      expect(light.colorScheme.primary, picked);
-      expect(dark.colorScheme.primary, picked);
-      expect(light.scaffoldBackgroundColor, AppPalette.light.canvas);
-      expect(dark.scaffoldBackgroundColor, AppPalette.dark.canvas);
+      final theme = buildAppTheme(AppPalette.dark.withAccent(picked));
+      expect(theme.colorScheme.primary, picked);
+      expect(theme.scaffoldBackgroundColor, AppPalette.dark.canvas);
     });
 
     test('with no override the theme uses the brand accent', () {
-      expect(
-        buildAppTheme(AppPalette.light).colorScheme.primary,
-        PhysiqueOSColors.leaf,
-      );
       expect(
         buildAppTheme(AppPalette.dark).colorScheme.primary,
         PhysiqueOSColors.food,
       );
     });
 
+    testWidgets('a part of the app has its own accent, unless one is picked', (
+      tester,
+    ) async {
+      Future<ThemeData> inside(AppPalette palette) async {
+        late ThemeData theme;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildAppTheme(palette),
+            themeAnimationDuration: Duration.zero,
+            home: SectionTheme.training(
+              child: Builder(
+                builder: (context) {
+                  theme = Theme.of(context);
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ),
+        );
+        return theme;
+      }
+
+      final own = (await inside(AppPalette.dark)).colorScheme;
+      expect(own.primary, PhysiqueOSColors.training);
+      expect(own.surface, AppPalette.dark.surface);
+      _expectAtLeast('onTraining', own.onPrimary, own.primary, _aaText);
+      expect(
+        (await inside(AppPalette.dark.withAccent(picked))).colorScheme.primary,
+        picked,
+      );
+    });
+
     test('every accent preset still has readable content on it', () {
       for (final c in accentPresetColors) {
-        for (final base in [AppPalette.light, AppPalette.dark]) {
-          final p = base.withAccent(c);
-          _expectAtLeast(
-            'onAccent on ${c.toARGB32().toRadixString(16)}',
-            p.onAccent,
-            c,
-            _aaText,
-          );
-        }
+        _expectAtLeast(
+          'onAccent on ${c.toARGB32().toRadixString(16)}',
+          AppPalette.dark.withAccent(c).onAccent,
+          c,
+          _aaText,
+        );
       }
     });
   });
 
   test('switches show their state and thumb on any card', () {
-    for (final palette in [AppPalette.light, AppPalette.dark]) {
-      final track = buildAppTheme(palette).switchTheme.trackColor!;
-      for (final states in [
-        {WidgetState.selected},
-        <WidgetState>{},
-      ]) {
-        final color = track.resolve(states)!;
-        _expectAtLeast('thumb', Colors.white, color, _aaGraphic);
-        _expectAtLeast('track', color, palette.surface, _aaGraphic);
+    final track = buildAppTheme(AppPalette.dark).switchTheme.trackColor!;
+    for (final states in [
+      {WidgetState.selected},
+      <WidgetState>{},
+    ]) {
+      final color = track.resolve(states)!;
+      _expectAtLeast('thumb', Colors.white, color, _aaGraphic);
+      for (final ground in cardLight.colors) {
+        _expectAtLeast('track', color, ground, _aaGraphic);
       }
     }
   });
 
   test('the theme moves like an iPhone, and still knows the phone', () {
-    final theme = buildAppTheme(AppPalette.light);
+    final theme = buildAppTheme(AppPalette.dark);
     expect(
       theme.pageTransitionsTheme.builders[TargetPlatform.android],
       isA<CupertinoPageTransitionsBuilder>(),
@@ -203,7 +229,7 @@ void main() {
   });
 
   test('text is Inter in calm weights, with Nunito for its gaps', () {
-    final texts = buildAppTheme(AppPalette.light).textTheme;
+    final texts = buildAppTheme(AppPalette.dark).textTheme;
     for (final style in [
       texts.displayLarge,
       texts.headlineLarge,
@@ -241,52 +267,48 @@ void main() {
     }
   });
 
-  for (final palette in [AppPalette.light, AppPalette.dark]) {
-    testWidgets('a chosen chip stands out, ${palette.brightness}', (
-      tester,
-    ) async {
-      final theme = buildAppTheme(palette);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: Scaffold(
-            body: Column(
-              children: [
-                for (final (name, isChosen) in [('Mon', true), ('Sun', false)])
-                  FilterChip(
-                    label: Text(name),
-                    selected: isChosen,
-                    showCheckmark: false,
-                    onSelected: (_) {},
-                  ),
-              ],
-            ),
+  testWidgets('a chosen chip stands out', (tester) async {
+    final theme = buildAppTheme(AppPalette.dark);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: Column(
+            children: [
+              for (final (name, isChosen) in [('Mon', true), ('Sun', false)])
+                FilterChip(
+                  label: Text(name),
+                  selected: isChosen,
+                  showCheckmark: false,
+                  onSelected: (_) {},
+                ),
+            ],
           ),
         ),
-      );
-      Color ground(String name) => tester
-          .widgetList<Ink>(
-            find.descendant(
-              of: find.widgetWithText(FilterChip, name),
-              matching: find.byType(Ink),
-            ),
-          )
-          .map((ink) => (ink.decoration! as ShapeDecoration).color!)
-          .first;
-      Color label(String name) =>
-          DefaultTextStyle.of(tester.element(find.text(name))).style.color!;
-      expect(_contrast(ground('Mon'), ground('Sun')), greaterThan(4.5));
-      expect(_contrast(label('Mon'), ground('Mon')), greaterThan(4.5));
-      expect(_contrast(label('Sun'), ground('Sun')), greaterThan(4.5));
-    });
-  }
+      ),
+    );
+    Color ground(String name) => tester
+        .widgetList<Ink>(
+          find.descendant(
+            of: find.widgetWithText(FilterChip, name),
+            matching: find.byType(Ink),
+          ),
+        )
+        .map((ink) => (ink.decoration! as ShapeDecoration).color!)
+        .first;
+    Color label(String name) =>
+        DefaultTextStyle.of(tester.element(find.text(name))).style.color!;
+    expect(_contrast(ground('Mon'), ground('Sun')), greaterThan(4.5));
+    expect(_contrast(label('Mon'), ground('Mon')), greaterThan(4.5));
+    expect(_contrast(label('Sun'), ground('Sun')), greaterThan(4.5));
+  });
 
   testWidgets('the page colour is behind pages that leave the bars out', (
     tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildAppTheme(AppPalette.light),
+        theme: buildAppTheme(AppPalette.dark),
         builder: (_, child) => PhysiquePageGround(child: child!),
         home: const SafeArea(child: Scaffold()),
       ),
@@ -302,7 +324,7 @@ void main() {
                 .first,
           )
           .color,
-      AppPalette.light.canvas,
+      AppPalette.dark.canvas,
     );
   });
 }
