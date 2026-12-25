@@ -336,6 +336,50 @@ void main() {
       expect(inEaten('800'), findsOneWidget);
     });
 
+    testWidgets('in another amount, with more added, and then again', (
+      tester,
+    ) async {
+      await show(tester, plan: plan);
+      await open(tester, 1);
+      await tester.tapId('diary-edit-amount-1');
+      await tester.enterId('physique-text-input', '150');
+      await tester.tapId('physique-text-ok');
+      await tester.tapId('diary-edit-add');
+      await tester.enterId('diary-extra-search', 'oats raw');
+      await tester.tap(find.text('Oats · raw'));
+      await settleStorage(tester);
+      await tester.enterId('physique-text-input', '50');
+      await tester.tapId('physique-text-ok');
+      await tester.tapId('diary-edit-save');
+      await settleStorage(tester);
+
+      final oats =
+          (jsonDecode(File(offlineCatalogAsset).readAsStringSync())['foods']
+                  as List)
+              .singleWhere((food) => food['name'] == 'Oats, raw');
+      final per100 = oats['energy_kcal_100'] as num;
+      final eaten = h.db.intakeBox.values.single;
+      expect(
+        eaten.meal.name,
+        'Bowl: 150 g oats, 1 banana, 20 g dragon dust, 50 g Oats · raw',
+      );
+      expect(eaten.meal.nutriments.energyKcal100, closeTo(800 + per100, 0.01));
+
+      // Both are there to change back.
+      await open(tester, 1);
+      expect(find.text('150 g oats'), findsOneWidget);
+      expect(find.text('50 g Oats · raw'), findsOneWidget);
+      await tester.tapId('diary-edit-extra-1');
+      await tester.tapId('diary-edit-amount-1');
+      await tester.enterId('physique-text-input', '100');
+      await tester.tapId('physique-text-ok');
+      await tester.tapId('diary-edit-save');
+      await settleStorage(tester);
+      final whole = h.db.intakeBox.values.single;
+      expect(whole.meal.name, bowl.meal.name);
+      expect(whole.meal.nutriments.energyKcal100, 800);
+    });
+
     testWidgets('and says what it cannot take off', (tester) async {
       await show(tester, plan: plan);
       await open(tester, 1);

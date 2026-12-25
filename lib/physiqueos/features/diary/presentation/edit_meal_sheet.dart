@@ -2,7 +2,8 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
@@ -14,7 +15,9 @@ import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/inset_group.dart';
 import 'package:opennutritracker/physiqueos/features/add_sheet/add_sheet_frame.dart';
 import 'package:opennutritracker/physiqueos/features/diary/domain/day_timeline.dart';
+import 'package:opennutritracker/physiqueos/features/diary/domain/extra_food.dart';
 import 'package:opennutritracker/physiqueos/features/diary/domain/ingredients.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/extra_food_picker.dart';
 import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_catalog_food_data_source.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
@@ -71,15 +74,32 @@ class _EditMealSheetState extends State<EditMealSheet> {
     _isOfPlan ? _whole.name ?? '' : '',
   );
   late final Set<Ingredient> _eaten;
+
+  /// Ingredients eaten in another amount than the plan's.
+  final _amounts = <Ingredient, double>{};
+
+  /// What was eaten on top of the plan's meal.
+  final _extras = <ExtraFood>[];
   late Nutrition _numbers;
   IngredientValues? _values;
 
   /// What the sheet opened with.
   late final Set<Ingredient> _eatenBefore;
   late final Nutrition _numbersBefore;
+  late final Map<Ingredient, double> _amountsBefore;
+  List<String> _extrasBefore = const [];
 
   bool get _hasChanges =>
-      _numbers != _numbersBefore || !setEquals(_eaten, _eatenBefore);
+      _numbers != _numbersBefore ||
+      !setEquals(_eaten, _eatenBefore) ||
+      !mapEquals(_amounts, _amountsBefore) ||
+      !listEquals(_extraTexts, _extrasBefore);
+
+  List<String> get _extraTexts => [for (final extra in _extras) extra.text];
+
+  /// [part] as it was eaten.
+  Ingredient _as(Ingredient part) =>
+      part.withAmount(_amounts[part] ?? part.amount);
 
   List<Ingredient> get _leftOut => [
     for (final part in _ingredients.all)
@@ -98,10 +118,8 @@ class _EditMealSheetState extends State<EditMealSheet> {
     super.initState();
     final intake = widget.entry.intake;
     final name = intake?.meal.name ?? _whole.name;
-    _eaten = {
-      for (final part in _ingredients.all)
-        if (name == _whole.name || _ingredients.isIn(name ?? '', part)) part,
-    };
+    _eaten = {if (name == _whole.name) ..._ingredients.all};
+    if (name != _whole.name) _readLogged(name ?? '');
     double? logged(double? of100) =>
         of100 == null ? null : of100 * intake!.amount / 100;
     _numbers = intake == null
@@ -114,20 +132,102 @@ class _EditMealSheetState extends State<EditMealSheet> {
           );
     _eatenBefore = {..._eaten};
     _numbersBefore = _numbers;
+    _amountsBefore = {..._amounts};
     if (_ingredients.all.isNotEmpty) unawaited(_readValues());
+  }
+
+  /// What an earlier edit kept, out of the [name] it gave the meal.
+  void _readLogged(String name) {
+    for (final logged in MealIngredients.partsOf(name)) {
+      final part = _ingredients.all.firstWhereOrNull(
+        (part) => !_eaten.contains(part) && part.isSameFood(logged),
+      );
+      if (part != null) {
+        _eaten.add(part);
+        if (logged.amount != part.amount) _amounts[part] = logged.amount;
+      }
+    }
   }
 
   Future<void> _readValues() async {
     final catalog = await OfflineCatalogFoodDataSource.bundled();
-    if (mounted) setState(() => _values = IngredientValues(catalog));
+    if (!mounted) return;
+    final name = widget.entry.intake?.meal.name;
+    setState(() {
+      _values = IngredientValues(catalog);
+      if (name != null) _extras.addAll(ExtraFood.listIn(name, catalog));
+      _extrasBefore = _extraTexts;
+    });
+  }
+
+  /// The plan's numbers, less what was left of it and with what came on top.
+  void _count() {
+    final changed = [
+      for (final part in _amounts.keys)
+        if (_eaten.contains(part) && _values?.of(part) != null) part,
+    ];
+    _numbers = _all
+        .less([
+          for (final part in [..._leftOut, ...changed])
+            ?_values?.of(part)?.values,
+        ])
+        .plus([
+          for (final part in changed) ?_values?.of(_as(part))?.values,
+          for (final extra in _extras) extra.values,
+        ]);
   }
 
   void _toggle(Ingredient part) => setState(() {
     if (!_eaten.remove(part)) _eaten.add(part);
-    _numbers = _all.less([
-      for (final part in _leftOut) ?_values?.of(part)?.values,
-    ]);
+    _count();
   });
+
+  Future<double?> _askAmount(String title, double amount, String unit) async {
+    final text = await askForText(
+      context,
+      title: title,
+      initial: amount == amount.roundToDouble()
+          ? '${amount.round()}'
+          : '$amount',
+      suffix: unit,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      isValid: (text) => switch (parseNumber(text)) {
+        final number? => number > 0 && number < 10000,
+        null => false,
+      },
+    );
+    return text == null || !mounted ? null : parseNumber(text);
+  }
+
+  Future<void> _changeAmount(Ingredient part) async {
+    final amount = await _askAmount(part.text, _as(part).amount, part.unit);
+    if (amount == null) return;
+    setState(() {
+      amount == part.amount ? _amounts.remove(part) : _amounts[part] = amount;
+      _count();
+    });
+  }
+
+  Future<void> _changeExtra(int index) async {
+    final extra = _extras[index];
+    final grams = await _askAmount(extra.name, extra.grams, 'g');
+    if (grams == null) return;
+    setState(() {
+      _extras[index] = extra.withGrams(grams);
+      _count();
+    });
+  }
+
+  Future<void> _addExtra(OfflineCatalog catalog) async {
+    final extra = await pickExtraFood(context, catalog);
+    if (extra == null || !mounted) return;
+    final grams = await _askAmount(extra.name, extra.grams, 'g');
+    if (grams == null) return;
+    setState(() {
+      _extras.add(extra.withGrams(grams));
+      _count();
+    });
+  }
 
   Future<void> _change(
     String title,
@@ -158,7 +258,7 @@ class _EditMealSheetState extends State<EditMealSheet> {
 
   void _save() {
     final entry = widget.entry;
-    final isWhole = _leftOut.isEmpty;
+    final isWhole = _leftOut.isEmpty && _amounts.isEmpty && _extras.isEmpty;
     final item = isWhole && _numbers == _all && entry.planned != null
         ? entry.planned!
         : PlanImporter.itemOf(
@@ -167,10 +267,14 @@ class _EditMealSheetState extends State<EditMealSheet> {
               type: entry.type,
               food: isWhole
                   ? _whole.name ?? ''
-                  : _ingredients.nameOf([
-                      for (final part in _ingredients.all)
-                        if (_eaten.contains(part)) part,
-                    ]),
+                  : [
+                      if (_eaten.isNotEmpty)
+                        _ingredients.nameOf([
+                          for (final part in _ingredients.all)
+                            if (_eaten.contains(part)) _as(part),
+                        ]),
+                      ..._extraTexts,
+                    ].join(', '),
               kcal: _numbers.kcal,
               protein: _numbers.protein,
               carbs: _numbers.carbs,
@@ -224,7 +328,9 @@ class _EditMealSheetState extends State<EditMealSheet> {
               child: Semantics(
                 identifier: 'diary-edit-save',
                 child: FilledButton(
-                  onPressed: hasParts && _eaten.isEmpty ? null : _save,
+                  onPressed: hasParts && _eaten.isEmpty && _extras.isEmpty
+                      ? null
+                      : _save,
                   child: Text(
                     isLogged ? l10n.diaryEditSave : l10n.diaryEditLog,
                   ),
@@ -248,6 +354,19 @@ class _EditMealSheetState extends State<EditMealSheet> {
               children: [
                 for (final (index, part) in _ingredients.all.indexed)
                   _partTile(context, l10n, index, part),
+                for (final (index, extra) in _extras.indexed)
+                  _extraTile(context, l10n, index, extra),
+                Semantics(
+                  identifier: 'diary-edit-add',
+                  child: ListTile(
+                    leading: const Icon(Icons.add_rounded),
+                    title: Text(l10n.diaryEditAddFood),
+                    onTap: switch (_values) {
+                      final values? => () => _addExtra(values.catalog),
+                      null => null,
+                    },
+                  ),
+                ),
               ],
             ),
           if (_isOfPlan) _numbersOf(context, l10n),
@@ -300,8 +419,18 @@ class _EditMealSheetState extends State<EditMealSheet> {
         value: isEaten,
         // Not before the values are read, or nothing would be taken off.
         onChanged: values == null ? null : (_) => _toggle(part),
+        secondary: Semantics(
+          identifier: 'diary-edit-amount-${index + 1}',
+          child: IconButton(
+            tooltip: l10n.diaryEditAmount,
+            icon: const Icon(Icons.edit_rounded),
+            onPressed: values == null || !isEaten
+                ? null
+                : () => _changeAmount(part),
+          ),
+        ),
         title: Text(
-          part.text,
+          _as(part).text,
           style: isEaten
               ? null
               : TextStyle(
@@ -311,7 +440,7 @@ class _EditMealSheetState extends State<EditMealSheet> {
         ),
         subtitle: values == null
             ? null
-            : Text(switch (values.of(part)?.values.kcal) {
+            : Text(switch (values.of(_as(part))?.values.kcal) {
                 final kcal? => l10n.diaryEditAbout(
                   EnergyDisplay.formatWithUnit(context, kcal),
                 ),
@@ -321,10 +450,43 @@ class _EditMealSheetState extends State<EditMealSheet> {
     );
   }
 
+  Widget _extraTile(
+    BuildContext context,
+    PhysiqueStrings l10n,
+    int index,
+    ExtraFood extra,
+  ) => Semantics(
+    identifier: 'diary-edit-extra-${index + 1}',
+    child: CheckboxListTile(
+      controlAffinity: ListTileControlAffinity.leading,
+      value: true,
+      // Unticked, it was not eaten after all.
+      onChanged: (_) => setState(() {
+        _extras.removeAt(index);
+        _count();
+      }),
+      secondary: Semantics(
+        identifier: 'diary-edit-extra-amount-${index + 1}',
+        child: IconButton(
+          tooltip: l10n.diaryEditAmount,
+          icon: const Icon(Icons.edit_rounded),
+          onPressed: () => _changeExtra(index),
+        ),
+      ),
+      title: Text(extra.text),
+      subtitle: switch (extra.values.kcal) {
+        final kcal? => Text(
+          l10n.diaryEditAbout(EnergyDisplay.formatWithUnit(context, kcal)),
+        ),
+        null => null,
+      },
+    ),
+  );
+
   Widget _numbersOf(BuildContext context, PhysiqueStrings l10n) {
     final theme = Theme.of(context);
     final unknown = [
-      for (final part in _leftOut)
+      for (final part in {..._leftOut, ..._amounts.keys})
         if (_values != null && _values!.of(part) == null) part.text,
     ];
     final energy = _numbers.kcal;
@@ -462,7 +624,9 @@ class _EditMealSheetState extends State<EditMealSheet> {
           child: Text(
             unknown.isNotEmpty
                 ? l10n.diaryEditStillCounted(unknown.join(', '))
-                : _leftOut.isNotEmpty
+                : _leftOut.isNotEmpty ||
+                      _amounts.isNotEmpty ||
+                      _extras.isNotEmpty
                 ? l10n.diaryEditTakenOff
                 : l10n.diaryEditNumbers,
             style: theme.textTheme.bodySmall?.copyWith(
