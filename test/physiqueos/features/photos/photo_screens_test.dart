@@ -1,5 +1,6 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -92,8 +93,7 @@ void main() {
     await settleStorage(tester);
   }
 
-  /// Writing a file takes more turns than the store alone. Reading while the
-  /// app still holds the store would wait forever.
+  /// Writing a file takes more turns than the store alone.
   Future<void> settleFiles(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
       await settleStorage(tester);
@@ -102,7 +102,14 @@ void main() {
 
   Future<List<ProgressPhoto>> stored(WidgetTester tester) async {
     await settleFiles(tester);
-    return (await tester.runAsync(photos.getAlbum))!.photos;
+    // Inside runAsync it would wait forever for an app that still holds the
+    // store, as on a busy computer: the app only goes on when it is pumped.
+    PhotoAlbum? album;
+    unawaited(photos.getAlbum().then((read) => album = read));
+    for (var i = 0; i < 200 && album == null; i++) {
+      await settleStorage(tester);
+    }
+    return album!.photos;
   }
 
   final september = DateTime(2026, 9, 14);
@@ -156,8 +163,109 @@ void main() {
     await settleFiles(tester);
     await tester.pageBack();
     await settleStorage(tester);
+    // It could not be taken again.
+    await tester.tapId('physique-confirm-discard');
     expect(await stored(tester), isEmpty);
     expect(picked.existsSync(), isFalse);
+  });
+
+  /// How large the picture of [photo] is.
+  Future<Size> sizeOf(WidgetTester tester, ProgressPhoto photo) async =>
+      (await tester.runAsync(() async {
+        final album = await photos.getAlbum();
+        final image = (await (await ui.instantiateImageCodec(
+          await album.fileOf(photo).readAsBytes(),
+        )).getNextFrame()).image;
+        return Size(image.width.toDouble(), image.height.toDouble());
+      }))!;
+
+  testWidgets('a photo is cut to the part in the window, turned, or kept as it '
+      'was', (tester) async {
+    await show(
+      tester,
+      (album) => PhotoScreen(album: album, photo: album.photos.single),
+      taken: [(october, PhotoAngle.side)],
+    );
+    final before = (await stored(tester)).single;
+    expect(await sizeOf(tester, before), const Size(30, 40));
+
+    Future<void> adjust() async {
+      await tester.tapId('photo-adjust');
+      await settleFiles(tester);
+      expect(find.text(_l10n.photoAdjustHelp), findsOneWidget);
+    }
+
+    await tester.tapId('photo-edit');
+    await adjust();
+    final slider = tester.getRect(find.byType(Slider));
+    await tester.tapAt(slider.centerRight - const Offset(24, 0));
+    await tester.pump();
+    await tester.tapId('adjust-save');
+    await settleFiles(tester);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tapId('physique-confirm-discard');
+    expect((await stored(tester)).single.id, before.id);
+    expect(await sizeOf(tester, before), const Size(30, 40));
+
+    await tester.tapId('photo-edit');
+    await adjust();
+    await tester.tapId('adjust-turn');
+    await settleFiles(tester);
+    await tester.tapId('adjust-save');
+    await settleFiles(tester);
+    await tester.tapId('photo-save');
+    final [turned] = await stored(tester);
+    expect(await sizeOf(tester, turned), const Size(40, 30));
+    expect((turned.day, turned.angle), (before.day, before.angle));
+    // The one there was is gone, and so is what was made on the way.
+    expect(
+      folder
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => !file.path.endsWith('any.png')),
+      hasLength(1),
+    );
+
+    await tester.tapId('photo-edit');
+    await adjust();
+    await tester.tapAt(slider.centerRight - const Offset(24, 0));
+    await tester.pump();
+    await tester.tapId('adjust-save');
+    await settleFiles(tester);
+    await tester.tapId('photo-save');
+    final cut = await sizeOf(tester, (await stored(tester)).single);
+    expect(cut.width, lessThan(20));
+    expect(cut.width, greaterThan(cut.height));
+  });
+
+  testWidgets('a photo gives way to another one, with its day and angle', (
+    tester,
+  ) async {
+    late File picked;
+    await show(
+      tester,
+      (album) => PhotoScreen(
+        album: album,
+        photo: album.photos.single,
+        pick: (_) async => XFile(picked.path),
+      ),
+      taken: [(september, PhotoAngle.back)],
+    );
+    await tester.runAsync(
+      () async => picked = await _picture(folder, 'picked', Colors.red),
+    );
+    final [before] = await stored(tester);
+    await tester.tapId('photo-edit');
+    await tester.tapId('photo-another');
+    await tester.tapId('photos-gallery');
+    await settleFiles(tester);
+    await tester.tapId('photo-save');
+    final [photo] = await stored(tester);
+    expect(photo.id, isNot(before.id));
+    expect((photo.day, photo.angle), (september, PhotoAngle.back));
+    expect(picked.existsSync(), isFalse);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a photo that cannot be opened says so', (tester) async {

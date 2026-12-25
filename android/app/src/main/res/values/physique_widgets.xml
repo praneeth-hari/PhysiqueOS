@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker. -->
+<!-- The names in the phone's list of widgets. What the widgets themselves say
+     comes from the app, in its language. -->
+<resources>
+    <string name="physique_widget_calories">Calories</string>
+    <string name="physique_widget_calories_description">Calories left today, and a button to add food.</string>
+    <string name="physique_widget_water">Water</string>
+    <string name="physique_widget_water_description">Water you drank today. Tap to add a glass.</string>
+    <string name="physique_widget_workout">Workout</string>
+    <string name="physique_widget_workout_description">Today’s workout, and a button to start it.</string>
+    <string name="physique_widget_today">Today</string>
+    <string name="physique_widget_today_description">Calories, protein, water and your workout.</string>
+</resources>

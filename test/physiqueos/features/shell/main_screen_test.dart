@@ -146,7 +146,7 @@ Future<void> _pumpMainScreen(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
-      theme: buildAppTheme(AppPalette.light),
+      theme: buildAppTheme(AppPalette.dark),
       localizationsDelegates: const [
         S.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -185,8 +185,8 @@ void _expectSelected(WidgetTester tester, _Tab selected) {
 
     final item = find.bySemanticsIdentifier(tab.id);
     final color = isSelected
-        ? AppPalette.light.accent
-        : AppPalette.light.textMuted;
+        ? AppPalette.dark.accent
+        : AppPalette.dark.textMuted;
     final icon = tester.widget<Icon>(
       find.descendant(of: item, matching: find.byType(Icon)),
     );

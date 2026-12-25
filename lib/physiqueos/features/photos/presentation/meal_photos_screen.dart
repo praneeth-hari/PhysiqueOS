@@ -5,6 +5,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
+import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
@@ -142,43 +143,76 @@ class _MealPhotosScreenState extends State<MealPhotosScreen> {
   }
 }
 
-/// One picture, to look at or delete.
-class _MealPhotoPage extends StatelessWidget {
+/// One picture, to look at, change or delete.
+class _MealPhotoPage extends StatefulWidget {
   final MealAlbum album;
   final MealPhoto photo;
   final ProfileStamp stamp;
 
   const _MealPhotoPage(this.album, this.photo, this.stamp);
 
-  Future<void> _delete(BuildContext context) async {
+  @override
+  State<_MealPhotoPage> createState() => _MealPhotoPageState();
+}
+
+class _MealPhotoPageState extends State<_MealPhotoPage> {
+  late MealPhoto _photo = widget.photo;
+
+  Future<void> _edit() async {
+    final today = await loadToday();
+    if (!mounted) return;
+    final changed = await showDialog<MealPhoto>(
+      context: context,
+      builder: (_) => _MealPhotoDialog(photo: _photo, today: today),
+    );
+    if (changed == null || !mounted) return;
+    final saved = await saveOrTell(
+      context,
+      () => locator<MealPhotoRepository>().update(
+        changed,
+        startedOn: widget.stamp,
+      ),
+    );
+    if (saved && mounted) setState(() => _photo = changed);
+  }
+
+  Future<void> _delete() async {
     final sure = await confirmDelete(
       context,
       physiqueStringsOf(context).photoDeleteAsk,
     );
-    if (!sure || !context.mounted) return;
+    if (!sure || !mounted) return;
     final deleted = await saveOrTell(
       context,
-      () => locator<MealPhotoRepository>().delete(photo, startedOn: stamp),
+      () => locator<MealPhotoRepository>().delete(
+        _photo,
+        startedOn: widget.stamp,
+      ),
     );
     if (!deleted) return;
-    // Else the picture would stay in memory.
-    imageCache
-      ..clear()
-      ..clearLiveImages();
-    if (context.mounted) Navigator.pop(context);
+    forgetPictures();
+    if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(photoDay(context, photo.day)),
+      title: Text(photoDay(context, _photo.day)),
       actions: [
+        Semantics(
+          identifier: 'meal-photo-edit',
+          child: IconButton(
+            tooltip: physiqueStringsOf(context).mealPhotoEdit,
+            icon: const Icon(Icons.edit_rounded),
+            onPressed: _edit,
+          ),
+        ),
         Semantics(
           identifier: 'meal-photo-delete',
           child: IconButton(
             tooltip: physiqueStringsOf(context).photoDelete,
             icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: () => _delete(context),
+            onPressed: _delete,
           ),
         ),
       ],
@@ -191,14 +225,14 @@ class _MealPhotoPage extends StatelessWidget {
               maxScale: 5,
               child: SizedBox.expand(
                 child: PhotoView(
-                  album.fileOf(photo),
-                  label: _labelOf(context, photo),
+                  widget.album.fileOf(_photo),
+                  label: _labelOf(context, _photo),
                   fit: BoxFit.contain,
                 ),
               ),
             ),
           ),
-          if (photo.name case final name?)
+          if (_photo.name case final name?)
             Padding(
               padding: const EdgeInsets.all(Dimens.spacing16),
               child: Text(name, textAlign: TextAlign.center),
@@ -207,4 +241,98 @@ class _MealPhotoPage extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The name and the day of [photo]. Returns it as changed.
+class _MealPhotoDialog extends StatefulWidget {
+  final MealPhoto photo;
+  final DateTime today;
+
+  const _MealPhotoDialog({required this.photo, required this.today});
+
+  @override
+  State<_MealPhotoDialog> createState() => _MealPhotoDialogState();
+}
+
+class _MealPhotoDialogState extends State<_MealPhotoDialog> {
+  late final _name = TextEditingController(text: widget.photo.name);
+  late DateTime _day = widget.photo.day;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDay() async {
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _day,
+      firstDate: DateTime(2000),
+      lastDate: _day.isAfter(widget.today) ? _day : widget.today,
+    );
+    if (day != null && mounted) setState(() => _day = day);
+  }
+
+  void _save() {
+    final name = _name.text.trim();
+    Navigator.pop(
+      context,
+      MealPhoto(
+        id: widget.photo.id,
+        day: _day,
+        meal: widget.photo.meal,
+        name: name.isEmpty ? null : name,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = physiqueStringsOf(context);
+    return AlertDialog(
+      title: Text(l10n.mealPhotoEdit),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Dimens.spacing12,
+        children: [
+          Semantics(
+            identifier: 'meal-photo-name',
+            child: TextField(
+              controller: _name,
+              maxLength: 80,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.mealPhotoName,
+                counterText: '',
+              ),
+            ),
+          ),
+          Semantics(
+            identifier: 'meal-photo-day',
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.calendar_today_rounded),
+              label: Text(photoDay(context, _day)),
+              onPressed: _pickDay,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(S.of(context).dialogCancelLabel),
+        ),
+        Semantics(
+          identifier: 'meal-photo-save',
+          child: TextButton(
+            onPressed: _save,
+            child: Text(S.of(context).buttonSaveLabel),
+          ),
+        ),
+      ],
+    );
+  }
 }

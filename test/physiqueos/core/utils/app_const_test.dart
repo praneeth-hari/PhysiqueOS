@@ -245,7 +245,6 @@ void main() {
         'Micronutrients',
         'Activities',
         'Water tracker',
-        'Fasting timer',
         'Weight history',
         'Profile / goals',
         'Settings / theme / units',

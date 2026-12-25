@@ -65,7 +65,7 @@ class InsetTile extends StatelessWidget {
 
   /// An arrow by default.
   final Widget? trailing;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const InsetTile({
     super.key,

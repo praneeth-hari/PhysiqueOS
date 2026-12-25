@@ -56,6 +56,6 @@ Templates belong to the profile and are in the backup
 
 Edit on a meal of the Diary can keep a picture of it, from the camera or the
 gallery. The newest one shows on that meal, on every day it is listed, and all
-of them under "Meal pictures". They are stored like the progress photos (a
+of them under "Meal pictures", where its name and day can be changed. They are stored like the progress photos (a
 smaller copy without the place, in the app's private storage), and are in the
 backup.

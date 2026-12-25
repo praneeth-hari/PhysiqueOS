@@ -230,9 +230,7 @@ class _LeftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
     final theme = Theme.of(context);
-    final palette = theme.brightness == Brightness.dark
-        ? AppPalette.dark
-        : AppPalette.light;
+    const palette = AppPalette.dark;
     String energy(double kcal) => EnergyDisplay.formatWithUnit(context, kcal);
     String grams(double value) => l10n.ideasGrams('${value.round()}');
     final (goal, eaten) = (nutrition.goal, nutrition.eaten);

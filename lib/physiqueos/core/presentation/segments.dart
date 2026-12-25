@@ -30,9 +30,7 @@ class PhysiqueSegments<T extends Object> extends StatelessWidget {
         groupValue: selected,
         proportionalWidth: isProportional,
         backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.09),
-        thumbColor: theme.brightness == Brightness.dark
-            ? const Color(0xFF6A6D76)
-            : Colors.white,
+        thumbColor: const Color(0xFF6E717B),
         onValueChanged: (value) {
           if (value != null) onSelect(value);
         },

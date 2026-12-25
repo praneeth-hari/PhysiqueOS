@@ -65,6 +65,9 @@ class MealPhotoRepository {
         }
       }, startedOn: startedOn);
 
+  Future<void> update(MealPhoto photo, {ProfileStamp? startedOn}) =>
+      _photos.put(photo.id, photo, startedOn: startedOn).orThrow;
+
   Future<void> delete(MealPhoto photo, {ProfileStamp? startedOn}) =>
       _run<void>((profile) async {
         await _files.delete(profile, photo.id);
@@ -89,6 +92,9 @@ class MealPhotoRepository {
 class MealPhotoBackupContributor implements BackupContributor {
   static const fileName = 'physiqueos/meal_photos.json';
   static const _folder = 'physiqueos/meal_photos';
+
+  /// What the names of its files start with.
+  static const prefix = _folder;
 
   final MealPhotoRepository _repository;
 

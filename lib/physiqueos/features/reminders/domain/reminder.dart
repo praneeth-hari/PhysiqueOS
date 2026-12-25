@@ -29,6 +29,14 @@ class Reminder {
   Reminder done(DateTime? day) =>
       Reminder(id: id, text: text, minute: minute, slot: slot, doneDay: day);
 
+  Reminder changed(String text, int minute) => Reminder(
+    id: id,
+    text: text,
+    minute: minute,
+    slot: slot,
+    doneDay: doneDay,
+  );
+
   factory Reminder.fromJson(String id, Map<String, dynamic> json) {
     final minute = json['minute'] as int;
     final slot = json['slot'] as int;

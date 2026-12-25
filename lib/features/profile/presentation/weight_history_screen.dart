@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/domain/usecase/delete_weight_log_usecase.d
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_weight_log_usecase.dart';
 import 'package:opennutritracker/core/utils/calc/calendar_day_calc.dart';
+import 'package:opennutritracker/core/utils/extensions.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/reload_diary_and_trends.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
@@ -15,6 +16,7 @@ import 'package:opennutritracker/features/profile/presentation/utils/profile_dis
 import 'package:opennutritracker/features/profile/presentation/widgets/body_weight_input.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/weight_trend_chart.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/undo.dart';
 
 /// Screen for browsing and adding weight log entries.
 ///
@@ -47,7 +49,8 @@ class WeightHistoryScreen extends StatefulWidget {
   State<WeightHistoryScreen> createState() => _WeightHistoryScreenState();
 }
 
-class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
+class _WeightHistoryScreenState extends State<WeightHistoryScreen>
+    with OffersUndo {
   late final GetWeightLogUsecase _getUsecase =
       widget.getUsecase ?? locator<GetWeightLogUsecase>();
   late final AddWeightLogUsecase _addUsecase =
@@ -242,16 +245,37 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
       Localizations.localeOf(context).toLanguageTag(),
     ).format(entry.date);
 
+    // PhysiqueOS seam: S12 — a reading can be corrected, and a deleted one
+    // brought back.
+    final day = entry.filedDay ?? entry.date;
     return ListTile(
+      onTap: () => _onEdit(entry),
       title: Text(displayStr),
       subtitle: Text(
         entry.note?.isNotEmpty == true
             ? '$dateLabel  •  ${entry.note}'
             : dateLabel,
       ),
-      trailing: IconButton(
-        icon: const Icon(Icons.delete_outline),
-        onPressed: () => _onDelete(entry),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            identifier: 'weight-history-edit-${day.toParsedDay()}',
+            child: IconButton(
+              tooltip: S.of(context).editItemDialogTitle,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _onEdit(entry),
+            ),
+          ),
+          Semantics(
+            identifier: 'weight-history-delete-${day.toParsedDay()}',
+            child: IconButton(
+              tooltip: S.of(context).dialogDeleteLabel,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _onDelete(entry),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -272,7 +296,42 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
       ),
     );
     if (result == null) return;
+    await _store(result);
+  }
 
+  Future<void> _onEdit(WeightLogEntity entry) async {
+    final day = entry.filedDay ?? entry.date;
+    final result = await showDialog<_NewWeightEntry>(
+      context: context,
+      builder: (context) => _AddWeightEntryDialog(
+        isEdit: true,
+        initialDate: day,
+        initialWeightKg: entry.weightKg,
+        initialNote: entry.note,
+        bodyWeightUnit: _bodyWeightUnit,
+      ),
+    );
+    if (result == null) return;
+    if (DateUtils.isSameDay(result.date, day)) return _store(result);
+    // A day has one reading: the one that is there gives way.
+    final replaced = _entries
+        .where(
+          (other) =>
+              DateUtils.isSameDay(other.filedDay ?? other.date, result.date),
+        )
+        .firstOrNull;
+    await _store(result, movedFrom: entry);
+    if (replaced == null || !mounted) return;
+    offerUndo(S.of(context).itemDeletedSnackbar, () async {
+      await _store(_NewWeightEntry.of(replaced));
+      await _store(_NewWeightEntry.of(entry));
+    });
+  }
+
+  Future<void> _store(
+    _NewWeightEntry result, {
+    WeightLogEntity? movedFrom,
+  }) async {
     await _addUsecase.addEntry(
       WeightLogEntity(
         date: DateTime(result.date.year, result.date.month, result.date.day),
@@ -280,7 +339,9 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
         note: result.note,
       ),
     );
+    if (movedFrom != null) await _deleteUsecase.deleteEntry(movedFrom);
     await _load();
+    if (movedFrom != null) await _goBackFrom(movedFrom);
     // PhysiqueOS seam: S12 — a reading for today also changed the profile's
     // weight, and with it the goal. Home, the profile and the day's goal
     // follow, as after the app's other weight dialogs.
@@ -289,10 +350,35 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
     reloadDiaryAndTrends();
   }
 
+  /// PhysiqueOS seam: S12 — when today's reading is taken away, the profile's
+  /// weight, and with it the goal, goes back to the reading before it. A
+  /// weight set since then stays.
+  Future<void> _goBackFrom(WeightLogEntity removed) async {
+    final today = DateTime.now().toParsedDay();
+    if ((removed.filedDay ?? removed.date).toParsedDay() != today) return;
+    // Newest first.
+    final before = _entries
+        .where((e) => (e.filedDay ?? e.date).toParsedDay().compareTo(today) < 0)
+        .firstOrNull;
+    final user = await _getUserUsecase?.getUserData();
+    if (before == null || user == null || user.weightKG != removed.weightKg) {
+      return;
+    }
+    user.weightKG = before.weightKg;
+    await locator<ProfileBloc>().updateUser(user);
+    if (mounted) setState(() => _profileWeightKg = before.weightKg);
+  }
+
   Future<void> _onDelete(WeightLogEntity entry) async {
     await _deleteUsecase.deleteEntry(entry);
     await _load();
+    await _goBackFrom(entry);
     reloadDiaryAndTrends();
+    if (!mounted) return;
+    offerUndo(
+      S.of(context).itemDeletedSnackbar,
+      () => _store(_NewWeightEntry.of(entry)),
+    );
   }
 }
 
@@ -302,16 +388,27 @@ class _NewWeightEntry {
   final String? note;
 
   _NewWeightEntry({required this.date, required this.weightKg, this.note});
+
+  _NewWeightEntry.of(WeightLogEntity entry)
+    : this(
+        date: entry.filedDay ?? entry.date,
+        weightKg: entry.weightKg,
+        note: entry.note,
+      );
 }
 
 class _AddWeightEntryDialog extends StatefulWidget {
+  final bool isEdit;
   final DateTime initialDate;
   final double initialWeightKg;
+  final String? initialNote;
   final BodyWeightUnit bodyWeightUnit;
 
   const _AddWeightEntryDialog({
+    this.isEdit = false,
     required this.initialDate,
     required this.initialWeightKg,
+    this.initialNote,
     required this.bodyWeightUnit,
   });
 
@@ -331,7 +428,7 @@ class _AddWeightEntryDialogState extends State<_AddWeightEntryDialog> {
     super.initState();
     _date = widget.initialDate;
     _weightKg = widget.initialWeightKg;
-    _noteController = TextEditingController();
+    _noteController = TextEditingController(text: widget.initialNote);
   }
 
   @override
@@ -354,10 +451,7 @@ class _AddWeightEntryDialogState extends State<_AddWeightEntryDialog> {
 
   void _submit() {
     final kg = _weightKg;
-    if (kg == null || kg <= 0) {
-      Navigator.of(context).pop();
-      return;
-    }
+    if (kg == null || kg <= 0) return;
     final note = _noteController.text.trim();
     Navigator.of(context).pop(
       _NewWeightEntry(
@@ -375,7 +469,11 @@ class _AddWeightEntryDialogState extends State<_AddWeightEntryDialog> {
     ).format(_date);
 
     return AlertDialog(
-      title: Text(S.of(context).weightHistoryAddEntry),
+      title: Text(
+        widget.isEdit
+            ? S.of(context).editItemDialogTitle
+            : S.of(context).weightHistoryAddEntry,
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -411,7 +509,7 @@ class _AddWeightEntryDialogState extends State<_AddWeightEntryDialog> {
           child: Text(S.of(context).dialogCancelLabel),
         ),
         TextButton(
-          onPressed: _submit,
+          onPressed: (_weightKg ?? 0) > 0 ? _submit : null,
           child: Text(S.of(context).dialogOKLabel),
         ),
       ],

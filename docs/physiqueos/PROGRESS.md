@@ -42,3 +42,6 @@ by side.
   one, and when a photo is deleted.
 - Deleting a photo, a profile or all data deletes the files too.
 - Lining up a comparison moves the view, never the photo.
+- "Move and zoom", before a photo is stored or later, cuts and turns it: only
+  the part in the window is kept. "Another photo" puts a new one in its place,
+  with the same day and angle. Both count with Save only.

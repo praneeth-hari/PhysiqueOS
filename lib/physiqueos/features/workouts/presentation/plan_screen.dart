@@ -6,6 +6,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
@@ -161,7 +162,7 @@ class PlanScreen extends StatefulWidget {
   static Future<void> open(BuildContext context, WorkoutPlan plan) =>
       Navigator.of(
         context,
-      ).push(MaterialPageRoute<void>(builder: (_) => PlanScreen(plan: plan)));
+      ).push(TrainingRoute<void>(builder: (_) => PlanScreen(plan: plan)));
 
   @override
   State<PlanScreen> createState() => _PlanScreenState();

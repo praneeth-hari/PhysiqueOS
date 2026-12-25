@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/physique_widget_empty"
+    android:previewImage="@drawable/physique_widget_preview_workout"
+    android:previewLayout="@layout/physique_widget_preview_workout"
+    android:updatePeriodMillis="1800000"
+    android:description="@string/physique_widget_workout_description" />

@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
-import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
+import 'package:opennutritracker/physiqueos/features/home_widgets/presentation/widget_taps.dart';
 import 'package:opennutritracker/physiqueos/features/shell/shell_tab.dart';
 
 /// The main screen's pages with a large title each, over a bar of glass with
@@ -28,76 +28,97 @@ class PhysiqueShell extends StatelessWidget {
 
   /// Shows the tab with [id]. Does nothing outside the main screen.
   static void open(BuildContext context, String id) {
-    final shell = context.findAncestorWidgetOfExactType<PhysiqueShell>();
-    final index = shell?.tabs.indexWhere((tab) => tab.id == id) ?? -1;
-    if (index >= 0) shell!.onSelect(index);
+    context.findAncestorWidgetOfExactType<PhysiqueShell>()?._open(id);
+  }
+
+  void _open(String id) {
+    final index = tabs.indexWhere((tab) => tab.id == id);
+    if (index >= 0) onSelect(index);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      WidgetTaps(onOpen: _open, onAdd: onAdd, child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final theme = Theme.of(context);
     final canvas = theme.scaffoldBackgroundColor;
     final tab = tabs[selected];
+    final color = _colorOf(context, tab);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: theme.brightness == Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Today greets instead.
-              if (tab.id != 'nav-home')
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Dimens.spacing20,
-                    Dimens.spacing16,
-                    Dimens.spacing20,
-                    Dimens.spacing8,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            tab.label(context),
-                            style: theme.textTheme.headlineLarge,
+        // A quiet light from above, in the colour of the page.
+        body: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 350),
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0, -1.2),
+              radius: 1.2,
+              colors: [
+                color.withValues(alpha: 0.13),
+                color.withValues(alpha: 0),
+              ],
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Today greets instead.
+                if (tab.id != 'nav-home')
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Dimens.spacing20,
+                      Dimens.spacing16,
+                      Dimens.spacing20,
+                      Dimens.spacing8,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              tab.label(context),
+                              style: theme.textTheme.headlineLarge,
+                            ),
                           ),
                         ),
-                      ),
-                      ?tab.action?.call(context),
-                    ],
+                        ?tab.action?.call(context),
+                      ],
+                    ),
                   ),
-                ),
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: body),
-                    // The page fades out over the bar instead of being cut.
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: 24,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [canvas.withValues(alpha: 0), canvas],
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: body),
+                      // The page fades out over the bar instead of being cut.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 24,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [canvas.withValues(alpha: 0), canvas],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: SafeArea(
@@ -127,8 +148,14 @@ class PhysiqueShell extends StatelessWidget {
     );
   }
 
+  static Color _colorOf(BuildContext context, ShellTab tab) =>
+      switch (tab.color) {
+        final color? => SectionTheme.colorOf(context, color),
+        null => Theme.of(context).colorScheme.primary,
+      };
+
   Widget _tabs(BuildContext context) => Container(
-    decoration: glass(context),
+    decoration: glass(),
     padding: const EdgeInsets.all(5),
     child: Row(
       children: [
@@ -136,6 +163,7 @@ class PhysiqueShell extends StatelessWidget {
           Expanded(
             child: _TabItem(
               tab: tab,
+              color: _colorOf(context, tab),
               isSelected: index == selected,
               onTap: () => onSelect(index),
             ),
@@ -146,23 +174,30 @@ class PhysiqueShell extends StatelessWidget {
 
   Widget _add(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // The brand's green for white pages is for text; a button can be brighter.
-    final (color, onColor) = scheme.primary == PhysiqueOSColors.leaf
-        ? (PhysiqueOSColors.food, physiqueOSDarkPalette.onAccent)
-        : (scheme.primary, scheme.onPrimary);
     return Semantics(
       identifier: 'fab-add-item',
       button: true,
       label: S.of(context).addLabel,
-      child: Material(
-        color: color,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onAdd,
-          child: SizedBox.square(
-            dimension: 64,
-            child: Icon(Icons.add_rounded, size: 30, color: onColor),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: scheme.primary.withValues(alpha: 0.3),
+              blurRadius: 20,
+            ),
+          ],
+        ),
+        child: Material(
+          color: scheme.primary,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onAdd,
+            child: SizedBox.square(
+              dimension: 64,
+              child: Icon(Icons.add_rounded, size: 30, color: scheme.onPrimary),
+            ),
           ),
         ),
       ),
@@ -172,11 +207,15 @@ class PhysiqueShell extends StatelessWidget {
 
 class _TabItem extends StatelessWidget {
   final ShellTab tab;
+
+  /// While it is selected.
+  final Color color;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _TabItem({
     required this.tab,
+    required this.color,
     required this.isSelected,
     required this.onTap,
   });
@@ -184,16 +223,13 @@ class _TabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final color = isSelected ? scheme.primary : scheme.onSurfaceVariant;
+    final color = isSelected ? this.color : theme.colorScheme.onSurfaceVariant;
     return Semantics(
       identifier: tab.id,
       button: true,
       selected: isSelected,
       child: Material(
-        color: isSelected
-            ? scheme.onSurface.withValues(alpha: 0.08)
-            : Colors.transparent,
+        color: isSelected ? color.withValues(alpha: 0.16) : Colors.transparent,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),

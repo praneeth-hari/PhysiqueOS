@@ -71,11 +71,11 @@ class AddSheetFrame extends StatelessWidget {
                         Semantics(
                           identifier: 'add-close',
                           child: DecoratedBox(
-                            decoration: glass(context, shape: .circle),
+                            decoration: glass(shape: .circle),
                             child: IconButton(
                               tooltip: physiqueStringsOf(context).addClose,
                               icon: const Icon(Icons.close_rounded, size: 20),
-                              onPressed: () => Navigator.of(context).pop(),
+                              onPressed: () => Navigator.of(context).maybePop(),
                             ),
                           ),
                         ),

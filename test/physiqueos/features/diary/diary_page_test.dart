@@ -352,6 +352,44 @@ void main() {
       expect(inEaten('700'), findsOneWidget);
     });
 
+    testWidgets('and asks before that is lost', (tester) async {
+      await show(tester, plan: plan);
+      Finder title() => find.text(_l10n.diaryEditTitle);
+      Finder question() => find.text(l10nEn.discardChangesTitle);
+      Future<void> swipe() async {
+        await tester.fling(title(), const Offset(0, 300), 1500);
+        await tester.pumpAndSettle();
+      }
+
+      // Nothing to lose.
+      await open(tester, 1);
+      await swipe();
+      expect(title(), findsNothing);
+
+      await tester.tapId('diary-entry-1-edit');
+      await settleStorage(tester);
+      await tester.tapId('diary-edit-part-1');
+      for (final leave in [
+        swipe,
+        () => tester.tapId('add-close'),
+        () => tester.binding.handlePopRoute(),
+        () => tester.tapAt(const Offset(200, 5)),
+      ]) {
+        await leave();
+        await tester.pumpAndSettle();
+        expect(question(), findsOneWidget);
+        await tester.tap(find.text(l10nEn.dialogCancelLabel));
+        await tester.pumpAndSettle();
+        expect(find.text(_l10n.diaryEditTakenOff), findsOneWidget);
+      }
+
+      await swipe();
+      await tester.tapId('physique-confirm-discard');
+      await tester.pumpAndSettle();
+      expect(title(), findsNothing);
+      expect(h.db.intakeBox.values, isEmpty);
+    });
+
     testWidgets('nothing eaten cannot be saved', (tester) async {
       await show(tester, plan: plan);
       await open(tester, 1);
@@ -377,16 +415,33 @@ void main() {
 
       // A logged one does not come back as planned.
       await open(tester, 1);
+      final before = h.db.intakeBox.values.single;
+      final tracked = h.eatenOn(today);
       await tester.tapId('diary-edit-remove');
       await settleStorage(tester);
       await settleStorage(tester);
       expect(h.db.intakeBox.values, isEmpty);
-      expect(find.textContaining('oats'), findsNothing);
+      expect(h.eatenOn(today), 0);
+
+      // It comes back as it was, in its place in the plan.
+      await tester.tap(find.text(_l10n.undo));
+      await settleStorage(tester);
+      await settleStorage(tester);
+      final after = h.db.intakeBox.values.single;
+      expect((after.id, after.dateTime), (before.id, before.dateTime));
+      expect(h.eatenOn(today), tracked);
+      expect(find.bySemanticsIdentifier('diary-entry-1-log'), findsNothing);
+      expect(find.text(_l10n.diaryPutBack(1)), findsOneWidget);
+
+      await open(tester, 1);
+      await tester.tapId('diary-edit-remove');
+      await settleStorage(tester);
+      await settleStorage(tester);
 
       await tester.tap(find.text(_l10n.diaryPutBack(2)));
       await settleStorage(tester);
       expect(find.text('Apple'), findsOneWidget);
-      expect(find.textContaining('oats'), findsOneWidget);
+      expect(find.text(bowl.meal.name!), findsOneWidget);
     });
 
     testWidgets('another food keeps its nutrients', (tester) async {
@@ -396,6 +451,22 @@ void main() {
       await tester.tapId('diary-edit-amount');
       await settleStorage(tester);
       expect(find.byType(EditDialog), findsOneWidget);
+
+      // Nothing, or nothing eaten, is no amount.
+      final ok = find.widgetWithText(TextButton, l10nEn.dialogOKLabel);
+      for (final (typed, isAmount) in [
+        ('', false),
+        ('0', false),
+        ('5', true),
+      ]) {
+        await tester.enterText(find.byType(TextFormField), typed);
+        await tester.pump();
+        expect(tester.widget<TextButton>(ok).enabled, isAmount, reason: typed);
+      }
+      await tester.tap(ok);
+      await settleStorage(tester);
+      await settleStorage(tester);
+      expect(h.db.intakeBox.values.map((intake) => intake.amount), contains(5));
     });
 
     testWidgets('with large text', (tester) async {

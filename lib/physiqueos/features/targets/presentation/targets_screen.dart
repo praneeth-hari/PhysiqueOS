@@ -451,9 +451,7 @@ class _TargetsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final palette = theme.brightness == Brightness.dark
-        ? AppPalette.dark
-        : AppPalette.light;
+    const palette = AppPalette.dark;
     return AppCard(
       padding: const EdgeInsets.all(Dimens.spacing16),
       child: Column(

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.6,17.9c-0.35,0 -0.7,-0.13 -0.97,-0.4l-4,-4c-0.53,-0.53 -0.53,-1.4 0,-1.93s1.4,-0.53 1.93,0l3.04,3.03l7.94,-7.93c0.53,-0.53 1.4,-0.53 1.93,0s0.53,1.4 0,1.93l-8.9,8.9c-0.27,0.27 -0.62,0.4 -0.97,0.4z" />
+</vector>

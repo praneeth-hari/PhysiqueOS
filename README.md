@@ -2,8 +2,11 @@
 # PhysiqueOS
 
 Food, workouts and progress in one free Android app, by Hari Praneeth. No
-account, no ads, no subscription; your data stays on your phone.
+account needed, no ads, no subscription; your data stays on your phone, unless
+you turn on the backup to your own Google Drive.
 
+- **Home screen widgets:** calories, water with a button that logs a glass, today's
+  workout, and all of them in one.
 - **Food:** a diary with barcode scanning, built-in Indian foods, targets for training
   and rest days, and ideas for what is left of the day.
 - **Gym:** workout splits for each level, records, a planned week and a map of

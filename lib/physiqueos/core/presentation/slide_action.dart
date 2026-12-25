@@ -71,7 +71,7 @@ class _SlideActionState extends State<SlideAction>
             onHorizontalDragCancel: _release,
             child: Container(
               constraints: const BoxConstraints(minHeight: _height),
-              decoration: glass(context),
+              decoration: glass(),
               child: AnimatedBuilder(
                 animation: _place,
                 builder: (context, _) => Stack(

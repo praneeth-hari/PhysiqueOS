@@ -98,12 +98,23 @@ class _TextDialogState extends State<_TextDialog> {
   );
 }
 
-/// Asks before something is deleted.
-Future<bool> confirmDelete(BuildContext context, String question) async =>
+/// Asks before something is deleted, with [extra] below the question.
+Future<bool> confirmDelete(
+  BuildContext context,
+  String question, {
+  Widget? extra,
+}) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        content: Text(question),
+        scrollable: true,
+        content: extra == null
+            ? Text(question)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(question), extra],
+              ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -120,6 +131,54 @@ Future<bool> confirmDelete(BuildContext context, String question) async =>
       ),
     ) ??
     false;
+
+/// Asks before what the user changed on a page is lost.
+Future<bool> confirmDiscard(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(S.of(context).discardChangesTitle),
+        content: Text(S.of(context).discardChangesContent),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(S.of(context).dialogCancelLabel),
+          ),
+          Semantics(
+            identifier: 'physique-confirm-discard',
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(S.of(context).discardChangesConfirmLabel),
+            ),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// A page that is not left without a question while it [hasChanges].
+class AskBeforeLeaving extends StatelessWidget {
+  final bool hasChanges;
+  final Widget child;
+
+  const AskBeforeLeaving({
+    super.key,
+    required this.hasChanges,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !hasChanges,
+    onPopInvokedWithResult: (didPop, _) async {
+      if (didPop) return;
+      if (await confirmDiscard(context) && context.mounted) {
+        Navigator.pop(context);
+      }
+    },
+    child: child,
+  );
+}
 
 /// A number as people type it, or null: "72,5" and "72.5" both work.
 double? parseNumber(String text) {

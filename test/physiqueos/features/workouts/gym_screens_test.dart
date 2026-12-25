@@ -15,6 +15,9 @@ import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repos
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/edit_session_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picker.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/gym_page.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/muscle_map.dart';
@@ -295,6 +298,55 @@ void main() {
     expect(all, hasLength(builtInExercises.length + 1));
   });
 
+  testWidgets('an own exercise can be renamed and deleted, a built-in one '
+      'not', (tester) async {
+    const sled = Exercise('sled', 'Sled psuh', MuscleGroup.legs);
+    await show(
+      tester,
+      home: const ExercisePicker(browse: true),
+      arrange: () async {
+        await workouts.saveExercise(sled);
+        await workouts.saveSession(
+          session('a', {
+            sled: [done(60, 8)],
+          }),
+        );
+        await workouts.saveRoutine(
+          const Routine(
+            id: 'r',
+            name: 'Legs',
+            exercises: [
+              SessionExercise(sled, [WorkoutSet()], goal: (from: 8, to: 12)),
+            ],
+          ),
+        );
+      },
+    );
+    expect(find.bySemanticsIdentifier('exercise-edit-dip'), findsNothing);
+    await tester.enterId('exercise-search', 'sled');
+    await tester.tapId('exercise-edit-sled');
+    await tester.enterId('exercise-new-name', 'Sled push');
+    await tester.tapId('exercise-new-save');
+    expect(find.text('Sled push'), findsOneWidget);
+    expect(
+      (await sessions(tester)).single.exercises.single.exercise.name,
+      'Sled push',
+    );
+    final [routine] = (await tester.runAsync(workouts.getRoutines))!;
+    expect(routine.exercises.single.exercise.name, 'Sled push');
+    expect(routine.exercises.single.goal, (from: 8, to: 12));
+
+    await tester.tapId('exercise-edit-sled');
+    await tester.tapId('exercise-delete');
+    await tester.tapId('physique-confirm-delete');
+    expect(find.text('Sled push'), findsNothing);
+    expect(await sessions(tester), hasLength(1));
+    expect(
+      await tester.runAsync(workouts.getExercises),
+      hasLength(builtInExercises.length),
+    );
+  });
+
   group('a finished workout', () {
     Future<void> save({
       Map<Exercise, List<WorkoutSet>>? exercises,
@@ -382,25 +434,101 @@ void main() {
       expect(h.stored(GoalHarness.day).kcal, 2980);
     });
 
-    testWidgets('can be corrected, saved as a routine and deleted; its '
-        'activity stays', (tester) async {
+    testWidgets('can be corrected and saved as a routine', (tester) async {
       await show(tester, home: screen, arrange: save);
       await tester.tapId('session-edit');
       await tester.enterId('workout-count-1-1', '9');
+      await tester.enterId('session-edit-name', 'Chest');
+      await tester.enterId('session-edit-minutes', '30');
       await settleStorage(tester);
-      await tester.tapId('workout-finish');
+      // Nothing before Save.
+      expect((await sessions(tester)).single.name, 'Push');
+      await tester.tapId('session-edit-save');
+      expect(find.text('Chest'), findsOneWidget);
+      expect(find.text(_l10n.gymMinutes(30)), findsOneWidget);
       expect(find.text('60 kg × 9'), findsOneWidget);
       expect((await sessions(tester)).single.link, ActivityLink.linked);
+      // Half as long, half as much burned.
+      expect(h.onlyActivity.duration, 30);
+      expect(h.onlyActivity.burnedKcal, 240);
 
       await tester.tapId('session-save-routine');
       await tester.tapId('physique-text-ok');
       final [routine] = (await tester.runAsync(workouts.getRoutines))!;
       expect(routine.exercises.single.sets.single.isDone, isFalse);
+    });
 
-      await tester.tapId('session-delete');
-      await tester.tapId('physique-confirm-delete');
-      expect(await sessions(tester), isEmpty);
-      expect(h.db.userActivityBox, hasLength(1));
+    testWidgets('leaving a correction asks, and keeps the workout as it was', (
+      tester,
+    ) async {
+      await show(tester, home: screen, arrange: save);
+      final before = (await sessions(tester)).single.toJson();
+      await tester.tapId('session-edit');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+
+      await tester.tapId('session-edit');
+      await tester.tapId('workout-remove-exercise-1');
+      // A workout with nothing in it is none.
+      expect(
+        tester
+            .widget<TextButton>(
+              find.descendant(
+                of: find.bySemanticsIdentifier('session-edit-save'),
+                matching: find.byType(TextButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tapId('physique-confirm-discard');
+      expect(find.byType(EditSessionScreen), findsNothing);
+      expect((await sessions(tester)).single.toJson(), before);
+    });
+
+    testWidgets('gets an added set without a tick, and none that is empty', (
+      tester,
+    ) async {
+      await show(tester, home: screen, arrange: save);
+      await tester.tapId('session-edit');
+      expect(find.byType(Checkbox), findsNothing);
+      await tester.tapId('workout-add-set-1');
+      await tester.enterId('workout-count-1-2', '6');
+      await tester.tapId('workout-add-set-1');
+      await tester.enterId('workout-weight-1-3', '');
+      await tester.enterId('workout-count-1-3', '');
+      await tester.tapId('session-edit-save');
+      final [session] = await sessions(tester);
+      expect(session.exercises.single.sets.map((set) => set.count), [8, 6]);
+      expect(session.countingSets, 2);
+    });
+
+    testWidgets('is deleted with its activity, or without', (tester) async {
+      for (final both in [true, false]) {
+        await show(tester, home: screen, arrange: save);
+        await tester.tapId('session-delete');
+        if (!both) await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+        await tester.tapId('physique-confirm-delete');
+        expect(await sessions(tester), isEmpty);
+        expect(h.db.userActivityBox, hasLength(both ? 0 : 1));
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(h.dispose);
+      }
+    });
+
+    testWidgets('opens from the history of an exercise', (tester) async {
+      await show(
+        tester,
+        home: const ExerciseHistoryScreen(exercise: bench),
+        arrange: save,
+      );
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded).last);
+      await settleStorage(tester);
+      expect(find.byType(SessionScreen), findsOneWidget);
     });
   });
 

@@ -34,11 +34,8 @@ bool keepsTrendsWhileLoading(TrendsState previous, TrendsState state) =>
     !isPhysiqueOSTrends || state is! TrendsLoading;
 
 /// Water is blue everywhere in PhysiqueOS (seam S17).
-Color trendsWaterColor(AppPalette palette) => !isPhysiqueOSTrends
-    ? palette.proteinColor
-    : palette.brightness == Brightness.dark
-    ? PhysiqueOSColors.water
-    : const Color(0xFF0F5CAB);
+Color trendsWaterColor(AppPalette palette) =>
+    isPhysiqueOSTrends ? PhysiqueOSColors.water : palette.proteinColor;
 
 /// What Trends shows above upstream's cards (seam S17).
 List<Widget> physiqueOSTrends(BuildContext context, TrendsLoaded state) =>

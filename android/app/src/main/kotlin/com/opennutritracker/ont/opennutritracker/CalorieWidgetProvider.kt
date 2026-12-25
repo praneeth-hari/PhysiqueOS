@@ -36,7 +36,9 @@ class CalorieWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        WidgetView.refreshAll(context, appWidgetManager, appWidgetIds)
+        // PhysiqueOS seam: S21 — drawn by PhysiqueOS; was
+        // `WidgetView.refreshAll(context, appWidgetManager, appWidgetIds)`.
+        PhysiqueWidgets.update(context, appWidgetManager, appWidgetIds, javaClass)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -45,8 +47,8 @@ class CalorieWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        val minWidth = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-        WidgetView.refreshOne(context, appWidgetManager, appWidgetId, minWidth)
+        // PhysiqueOS seam: S21 — was `WidgetView.refreshOne(…)`.
+        PhysiqueWidgets.update(context, appWidgetManager, intArrayOf(appWidgetId), javaClass)
     }
 }
 

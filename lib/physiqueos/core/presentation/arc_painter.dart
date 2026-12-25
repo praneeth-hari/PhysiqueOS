@@ -4,18 +4,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// A share of a day's goal, as an arc open at the bottom.
+/// A share of a day's goal, as a shining arc open at the bottom.
 class ArcPainter extends CustomPainter {
   final double share;
   final Color color;
   final Color track;
-  final bool glows;
 
   const ArcPainter({
     required this.share,
     required this.color,
     required this.track,
-    required this.glows,
   });
 
   static const _start = 140 * math.pi / 180;
@@ -32,8 +30,8 @@ class ArcPainter extends CustomPainter {
     canvas.drawArc(bounds, _start, _sweep, false, paint..color = track);
     final sweep = _sweep * share.clamp(0.0, 1.0);
     if (sweep == 0) return;
-    if (glows) {
-      canvas.drawArc(
+    canvas
+      ..drawArc(
         bounds,
         _start,
         sweep,
@@ -44,9 +42,8 @@ class ArcPainter extends CustomPainter {
           ..strokeWidth = width
           ..color = color.withValues(alpha: 0.5)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-      );
-    }
-    canvas.drawArc(bounds, _start, sweep, false, paint..color = color);
+      )
+      ..drawArc(bounds, _start, sweep, false, paint..color = color);
   }
 
   @override

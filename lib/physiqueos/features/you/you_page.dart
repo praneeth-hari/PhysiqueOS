@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
-import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_profiles_usecase.dart';
@@ -12,19 +11,20 @@ import 'package:opennutritracker/core/utils/energy_display.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
-import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:opennutritracker/features/profile/presentation/screens/profile_editor_screen.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_format.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_name.dart';
 import 'package:opennutritracker/features/profile/profile_page.dart';
-import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/inset_group.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
+import 'package:opennutritracker/physiqueos/features/cloud_backup/domain/cloud_backup.dart';
+import 'package:opennutritracker/physiqueos/features/cloud_backup/presentation/cloud_backup_screen.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/presentation/plan_import_screen.dart';
@@ -38,7 +38,6 @@ import 'package:opennutritracker/physiqueos/features/workouts/presentation/week_
 import 'package:opennutritracker/physiqueos/features/you/profile_picture.dart';
 import 'package:opennutritracker/physiqueos/features/you/settings_part.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
-import 'package:provider/provider.dart';
 
 /// Whether the You tab is ours (seam S18). Not in upstream's own tests.
 bool get isPhysiqueOSYou =>
@@ -100,14 +99,6 @@ class _YouPageState extends State<YouPage> {
     if (mounted) setState(() => _busy = false);
   }
 
-  void _setDark(ThemeModeProvider themes, bool on) {
-    final theme = on ? AppThemeEntity.dark : AppThemeEntity.system;
-    locator<SettingsBloc>()
-      ..setAppTheme(theme)
-      ..add(LoadSettingsEvent());
-    themes.updateTheme(theme);
-  }
-
   @override
   Widget build(BuildContext context) => LoadOrRetry<_You>(
     refreshOn: _changes,
@@ -121,6 +112,8 @@ class _YouPageState extends State<YouPage> {
         children: [
           if (you.profile case final profile?)
             _profile(context, profile, reload),
+          if (CloudBackup.instance case final cloud?)
+            InsetGroup(children: [CloudBackupTile(cloud)]),
           InsetGroup(
             children: [
               InsetTile(
@@ -167,15 +160,6 @@ class _YouPageState extends State<YouPage> {
                 onTap: () => Navigator.of(
                   context,
                 ).pushNamed(NavigationOptions.recipesRoute),
-              ),
-              InsetTile(
-                id: 'you-fasting',
-                icon: Icons.timer_rounded,
-                color: const Color(0xFF14808A),
-                title: s.profileFastingEntry,
-                onTap: () => Navigator.of(
-                  context,
-                ).pushNamed(NavigationOptions.fastingRoute),
               ),
             ],
           ),
@@ -257,15 +241,6 @@ class _YouPageState extends State<YouPage> {
           onChanged: player.setShowsInWorkout,
         ),
       ),
-    if (context.watch<ThemeModeProvider?>() case final themes?)
-      InsetSwitch(
-        id: 'you-dark',
-        icon: Icons.dark_mode_rounded,
-        color: const Color(0xFF6A6D76),
-        title: l10n.youDark,
-        value: themes.appTheme == AppThemeEntity.dark,
-        onChanged: (on) => _setDark(themes, on),
-      ),
   ];
 
   Widget _profile(
@@ -331,9 +306,32 @@ class _YouPageState extends State<YouPage> {
 class AboutYouScreen extends StatelessWidget {
   const AboutYouScreen({super.key});
 
+  static Future<void> _edit(BuildContext context) async {
+    final profile = locator<GetProfilesUsecase>().getActiveProfile();
+    if (profile == null) return;
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        builder: (_) => ProfileEditorScreen(profile: profile),
+      ),
+    );
+    if (saved == true) locator<ProfileBloc>().add(LoadProfileEvent());
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(physiqueStringsOf(context).youAbout)),
+    appBar: AppBar(
+      title: Text(physiqueStringsOf(context).youAbout),
+      actions: [
+        Semantics(
+          identifier: 'you-edit-profile',
+          child: IconButton(
+            tooltip: S.of(context).editProfileTitle,
+            icon: const Icon(Icons.edit_rounded),
+            onPressed: () => _edit(context),
+          ),
+        ),
+      ],
+    ),
     body: const SafeArea(child: ProfilePage(showsDetails: true)),
   );
 }

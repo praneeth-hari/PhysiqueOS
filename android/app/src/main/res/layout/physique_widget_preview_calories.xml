@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker. -->
+<!-- What the phone's list of widgets shows: drawn by PhysiqueWidgetArt.kt. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:contentDescription="@string/physique_widget_calories_description"
+    android:scaleType="fitCenter"
+    android:src="@drawable/physique_widget_preview_calories" />

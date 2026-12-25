@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/trends/domain/training_history.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/training_plan.dart';
@@ -30,9 +31,8 @@ class TrainingDaysCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final texts = theme.textTheme;
-    final quiet = isDark ? const Color(0xFFE5B5BE) : const Color(0xFF7D2436);
+    const quiet = Color(0xFFE5B5BE);
     final weekday = DateFormat.E(
       Localizations.localeOf(context).toLanguageTag(),
     );
@@ -47,16 +47,7 @@ class TrainingDaysCard extends StatelessWidget {
             ),
       child: Container(
         padding: const EdgeInsets.all(Dimens.spacing20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark
-                ? const [Color(0xFF240A11), Color(0xFF471020)]
-                : const [Color(0xFFFFE9ED), Color(0xFFFFD3DB)],
-          ),
-        ),
+        decoration: glowCard(PhysiqueOSColors.progress),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Dimens.spacing12,
@@ -94,20 +85,12 @@ class TrainingDaysCard extends StatelessWidget {
                         child: CustomPaint(
                           painter: _DaysPainter(
                             history,
-                            none: isDark
-                                ? const Color(0x24FF4F6E)
-                                : const Color(0x1FB3243F),
-                            colors: isDark
-                                ? const [
-                                    Color(0xFF8E2C42),
-                                    Color(0xFFC43E57),
-                                    PhysiqueOSColors.progress,
-                                  ]
-                                : const [
-                                    Color(0xFFF292A3),
-                                    Color(0xFFE4506B),
-                                    Color(0xFFB3243F),
-                                  ],
+                            none: const Color(0x24FF4F6E),
+                            colors: const [
+                              Color(0xFF8E2C42),
+                              Color(0xFFC43E57),
+                              PhysiqueOSColors.progress,
+                            ],
                             isRtl:
                                 Directionality.of(context) == TextDirection.rtl,
                           ),

@@ -1,11 +1,15 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/change_order.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
+import 'package:opennutritracker/physiqueos/core/presentation/undo.dart';
 import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
@@ -51,11 +55,48 @@ class _Entry {
     : sets = [for (final set in sets) (key: UniqueKey(), set: set)];
 }
 
-class _ExercisesEditorState extends State<ExercisesEditor> {
+class _ExercisesEditorState extends State<ExercisesEditor> with OffersUndo {
   late final List<_Entry> _entries = [
     for (final exercise in widget.initial)
       _Entry(exercise.exercise, exercise.sets, goal: exercise.goal),
   ];
+
+  void _removeExercise(_Entry entry) {
+    final index = _entries.indexOf(entry);
+    _change(() => _entries.removeAt(index));
+    offerUndo(
+      physiqueStringsOf(context).removed(entry.exercise.name),
+      () => _change(
+        () => _entries.insert(math.min(index, _entries.length), entry),
+      ),
+    );
+  }
+
+  void _removeSet(_Entry entry, Key key) {
+    final index = entry.sets.indexWhere((row) => row.key == key);
+    final row = entry.sets[index];
+    _change(() => entry.sets.removeAt(index));
+    offerUndo(
+      physiqueStringsOf(context).gymSetRemoved,
+      () => _change(
+        () => entry.sets.insert(math.min(index, entry.sets.length), row),
+      ),
+    );
+  }
+
+  Future<void> _changeOrder() async {
+    final order = await changeOrder(
+      context,
+      _entries,
+      labelOf: (entry) => entry.exercise.name,
+    );
+    if (order == null || !mounted) return;
+    _change(
+      () => _entries
+        ..clear()
+        ..addAll(order),
+    );
+  }
 
   void _change(VoidCallback change) {
     setState(change);
@@ -101,6 +142,15 @@ class _ExercisesEditorState extends State<ExercisesEditor> {
             onPressed: _addExercise,
           ),
         ),
+        if (_entries.length > 1)
+          Semantics(
+            identifier: 'workout-change-order',
+            child: TextButton.icon(
+              icon: const Icon(Icons.swap_vert_rounded),
+              label: Text(l10n.changeOrder),
+              onPressed: _changeOrder,
+            ),
+          ),
       ],
     );
   }
@@ -160,7 +210,7 @@ class _ExercisesEditorState extends State<ExercisesEditor> {
               child: IconButton(
                 tooltip: l10n.gymRemoveExercise,
                 icon: const Icon(Icons.delete_outline_rounded),
-                onPressed: () => _change(() => _entries.remove(entry)),
+                onPressed: () => _removeExercise(entry),
               ),
             ),
           ],
@@ -182,9 +232,7 @@ class _ExercisesEditorState extends State<ExercisesEditor> {
                     entry.sets[entry.sets.indexWhere((r) => r.key == row.key)] =
                         (key: row.key, set: set),
               ),
-              onRemoved: () => _change(
-                () => entry.sets.removeWhere((r) => r.key == row.key),
-              ),
+              onRemoved: () => _removeSet(entry, row.key),
             ),
           ),
         Align(

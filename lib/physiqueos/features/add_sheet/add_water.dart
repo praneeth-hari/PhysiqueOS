@@ -18,11 +18,19 @@ String formatWater(
   BuildContext context,
   int ml, {
   required bool usesImperialUnits,
+}) => waterAmount(
+  ml,
+  language: Localizations.localeOf(context).toLanguageTag(),
+  usesImperialUnits: usesImperialUnits,
+);
+
+/// [formatWater] outside of a page.
+String waterAmount(
+  int ml, {
+  required String language,
+  required bool usesImperialUnits,
 }) {
-  final number = NumberFormat(
-    '#,##0.##',
-    Localizations.localeOf(context).toLanguageTag(),
-  );
+  final number = NumberFormat('#,##0.##', language);
   if (usesImperialUnits) {
     return '${number.format(UnitCalc.mlToFlOz(ml.toDouble()).round())} fl.oz';
   }

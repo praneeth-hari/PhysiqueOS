@@ -49,7 +49,7 @@ void main() {
     ),
   );
 
-  testWidgets('from Today, a number is entered and removed again', (
+  testWidgets('from Today, a number is entered, removed and brought back', (
     tester,
   ) async {
     await show(tester, home: today);
@@ -66,6 +66,10 @@ void main() {
     await tester.tapId('home-steps');
     await tester.tapId('steps-clear-2026-10-14');
     expect(find.text('8,412 · ${_l10n.stepsManual}'), findsNothing);
+
+    await tester.tap(find.text(_l10n.undo));
+    await settleStorage(tester);
+    expect(find.text('8,412 · ${_l10n.stepsManual}'), findsOneWidget);
   });
 
   testWidgets('Today says whether anything counts', (tester) async {

@@ -7,6 +7,7 @@ import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
@@ -25,9 +26,7 @@ class RoutineScreen extends StatefulWidget {
 
   static Future<void> open(BuildContext context, Routine? routine) =>
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => RoutineScreen(routine: routine),
-        ),
+        TrainingRoute<void>(builder: (_) => RoutineScreen(routine: routine)),
       );
 
   @override
@@ -90,35 +89,11 @@ class _RoutineScreenState extends State<RoutineScreen> {
     );
   }
 
-  Future<void> _askToLeave() async {
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(S.of(context).discardChangesTitle),
-        content: Text(S.of(context).discardChangesContent),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(S.of(context).dialogCancelLabel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(S.of(context).discardChangesConfirmLabel),
-          ),
-        ],
-      ),
-    );
-    if ((leave ?? false) && mounted) Navigator.pop(context);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = physiqueStringsOf(context);
-    return PopScope(
-      canPop: _busy || !_hasChanges,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _askToLeave();
-      },
+    return AskBeforeLeaving(
+      hasChanges: !_busy && _hasChanges,
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.routine?.name ?? l10n.gymRoutineNew),

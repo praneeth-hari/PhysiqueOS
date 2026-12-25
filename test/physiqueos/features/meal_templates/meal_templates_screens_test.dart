@@ -159,6 +159,42 @@ void main() {
     final [saved] = (await tester.runAsync(templates.getAll))!;
     expect(saved.name, 'Porridge');
     expect(saved.items.map((item) => item.amount), [80.5]);
+
+    // What was changed since then stays.
+    await tester.tapId('meal-template-food-1');
+    await tester.enterId('physique-text-input', '90');
+    await tester.tapId('physique-text-ok');
+    await tester.tap(find.text(_l10n.undo));
+    await settleStorage(tester);
+    final [again] = (await tester.runAsync(templates.getAll))!;
+    expect(again.name, 'Porridge');
+    expect(
+      again.items.map((item) => item.meal.name),
+      templateItems.map((item) => item.meal.name),
+    );
+    expect(again.items.first.amount, 90);
+  });
+
+  testWidgets('foods get another order', (tester) async {
+    await show(tester, MealTemplatesScreen(day: today), arrange: save);
+    await tester.tapId('meal-template-1');
+    await tester.tapId('meal-template-order');
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byIcon(Icons.drag_handle_rounded).last),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var step = 0; step < 10; step++) {
+      await gesture.moveBy(const Offset(0, -12));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await tester.tapId('change-order-save');
+    final [saved] = (await tester.runAsync(templates.getAll))!;
+    expect(
+      saved.items.map((item) => item.meal.name),
+      templateItems.reversed.map((item) => item.meal.name),
+    );
   });
 
   testWidgets('deleting asks first', (tester) async {

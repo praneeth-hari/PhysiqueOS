@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
@@ -73,6 +74,13 @@ class _EditMealSheetState extends State<EditMealSheet> {
   late Nutrition _numbers;
   IngredientValues? _values;
 
+  /// What the sheet opened with.
+  late final Set<Ingredient> _eatenBefore;
+  late final Nutrition _numbersBefore;
+
+  bool get _hasChanges =>
+      _numbers != _numbersBefore || !setEquals(_eaten, _eatenBefore);
+
   List<Ingredient> get _leftOut => [
     for (final part in _ingredients.all)
       if (!_eaten.contains(part)) part,
@@ -104,6 +112,8 @@ class _EditMealSheetState extends State<EditMealSheet> {
             carbs: logged(intake.meal.nutriments.carbohydrates100),
             fat: logged(intake.meal.nutriments.fat100),
           );
+    _eatenBefore = {..._eaten};
+    _numbersBefore = _numbers;
     if (_ingredients.all.isNotEmpty) unawaited(_readValues());
   }
 
@@ -175,8 +185,27 @@ class _EditMealSheetState extends State<EditMealSheet> {
     Navigator.pop(context, MealEaten(item.copyWith(type: entry.type)));
   }
 
+  /// The picture is of the meal as it was: nothing changed here is stored.
+  Future<void> _addPicture() async {
+    if (_hasChanges && !await confirmDiscard(context)) return;
+    if (mounted) Navigator.pop(context, const MealPictured());
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AskBeforeLeaving(
+    hasChanges: _hasChanges,
+    // A sheet that is swiped away does not ask by itself.
+    child: GestureDetector(
+      onVerticalDragEnd: !_hasChanges
+          ? null
+          : (drag) {
+              if ((drag.primaryVelocity ?? 0) > 0) Navigator.maybePop(context);
+            },
+      child: _sheet(context),
+    ),
+  );
+
+  Widget _sheet(BuildContext context) {
     final l10n = physiqueStringsOf(context);
     final theme = Theme.of(context);
     final isLogged = widget.entry.isLogged;
@@ -238,7 +267,7 @@ class _EditMealSheetState extends State<EditMealSheet> {
                   icon: Icons.add_a_photo_rounded,
                   color: theme.colorScheme.primary,
                   title: l10n.mealPhotoAdd,
-                  onTap: () => Navigator.pop(context, const MealPictured()),
+                  onTap: () => unawaited(_addPicture()),
                 ),
               InsetTile(
                 id: 'diary-edit-remove',
