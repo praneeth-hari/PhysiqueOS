@@ -12,10 +12,12 @@ import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/undo.dart';
 import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise_swap.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picker.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_picture.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/swap_sheet.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -81,6 +83,36 @@ class _ExercisesEditorState extends State<ExercisesEditor> with OffersUndo {
       () => _change(
         () => entry.sets.insert(math.min(index, entry.sets.length), row),
       ),
+    );
+  }
+
+  Future<void> _swapExercise(_Entry entry) async {
+    final to = await SwapSheet.open(
+      context,
+      entry.exercise,
+      taken: {for (final entry in _entries) entry.exercise.id},
+    );
+    if (to == null || !mounted || to.id == entry.exercise.id) return;
+    final index = _entries.indexOf(entry);
+    if (index < 0) return;
+    final replacements = [
+      for (final part in swapExercise(
+        SessionExercise(entry.exercise, [
+          for (final row in entry.sets) row.set,
+        ], goal: entry.goal),
+        to,
+      ))
+        _Entry(part.exercise, part.sets, goal: part.goal),
+    ];
+    _change(() => _entries.replaceRange(index, index + 1, replacements));
+    offerUndo(
+      physiqueStringsOf(context).gymSwapped(to.name),
+      () => _change(() {
+        final at = _entries.indexOf(replacements.first);
+        if (at < 0) return;
+        _entries.removeWhere(replacements.contains);
+        _entries.insert(math.min(at, _entries.length), entry);
+      }),
     );
   }
 
@@ -205,6 +237,16 @@ class _ExercisesEditorState extends State<ExercisesEditor> with OffersUndo {
                 ),
               ),
             ),
+            // Nothing is left to hand over once every set is done.
+            if (entry.sets.isEmpty || entry.sets.any((row) => !row.set.isDone))
+              Semantics(
+                identifier: 'workout-swap-exercise-${index + 1}',
+                child: IconButton(
+                  tooltip: l10n.gymSwapExercise,
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                  onPressed: () => _swapExercise(entry),
+                ),
+              ),
             Semantics(
               identifier: 'workout-remove-exercise-${index + 1}',
               child: IconButton(

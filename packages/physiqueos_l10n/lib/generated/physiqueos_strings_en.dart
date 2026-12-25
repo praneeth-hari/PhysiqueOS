@@ -778,6 +778,22 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   String get gymRemoveSet => 'Remove set';
 
   @override
+  String get gymSwapExercise => 'Swap exercise';
+
+  @override
+  String gymSwapTitle(String name) {
+    return 'Instead of $name';
+  }
+
+  @override
+  String get gymSwapAll => 'All exercises';
+
+  @override
+  String gymSwapped(String name) {
+    return 'Swapped to $name';
+  }
+
+  @override
   String get gymSetRemoved => 'Set removed';
 
   @override

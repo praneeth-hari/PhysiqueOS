@@ -1369,6 +1369,30 @@ abstract class PhysiqueStrings {
   /// **'Remove set'**
   String get gymRemoveSet;
 
+  /// No description provided for @gymSwapExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap exercise'**
+  String get gymSwapExercise;
+
+  /// No description provided for @gymSwapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of {name}'**
+  String gymSwapTitle(String name);
+
+  /// No description provided for @gymSwapAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All exercises'**
+  String get gymSwapAll;
+
+  /// No description provided for @gymSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped to {name}'**
+  String gymSwapped(String name);
+
   /// No description provided for @gymSetRemoved.
   ///
   /// In en, this message translates to:

@@ -155,10 +155,9 @@ class _LiveWorkoutState extends State<LiveWorkout> {
     String idAt(List<SessionExercise> of, int index) => of[index].exercise.id;
     final id = idAt(_exercises, place.exercise);
     if (idAt(exercises, place.exercise) == id) return place;
-    return (
-      exercise: exercises.indexWhere((entry) => entry.exercise.id == id),
-      set: place.set,
-    );
+    final moved = exercises.indexWhere((entry) => entry.exercise.id == id);
+    // Gone when another exercise took its place.
+    return moved < 0 ? null : (exercise: moved, set: place.set);
   }
 
   void _edited(List<SessionExercise> exercises) {
