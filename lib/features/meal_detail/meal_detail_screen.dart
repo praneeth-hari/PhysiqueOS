@@ -207,7 +207,9 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
         if (preferServing) {
           _initialQuantity = "1";
           quantityTextController.text = "1";
-        } else if (_usesImperialUnits) {
+          // PhysiqueOS seam: S23 — 1 is for oz and fl oz, not for g/ml.
+        } else if (_usesImperialUnits &&
+            _initialUnit != UnitDropdownItem.gml.toString()) {
           _initialQuantity = _initialQuantityImperial;
           quantityTextController.text = _initialQuantityImperial;
         } else {
