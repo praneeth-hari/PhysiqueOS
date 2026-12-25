@@ -3057,4 +3057,87 @@ class PhysiqueStringsEn extends PhysiqueStrings {
 
   @override
   String get cloudProblemOther => 'That did not work. Please try again.';
+
+  @override
+  String get youtube => 'YouTube';
+
+  @override
+  String get youtubeHelp => 'Search, keep and play videos for the gym';
+
+  @override
+  String get youtubeSearch => 'Search YouTube or paste a link';
+
+  @override
+  String get youtubePaste => 'Add the copied link';
+
+  @override
+  String get youtubeEmpty =>
+      'Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.';
+
+  @override
+  String get youtubeChoose => 'Choose a video';
+
+  @override
+  String get youtubeVideo => 'YouTube video';
+
+  @override
+  String get youtubeOpenOne => 'Open a video to add it';
+
+  @override
+  String get youtubeAdd => 'Add to my list';
+
+  @override
+  String get youtubeRemove => 'Remove from my list';
+
+  @override
+  String youtubeAdded(String title) {
+    return 'Added: $title';
+  }
+
+  @override
+  String get youtubeNoLink =>
+      'That is not a link to a YouTube video or playlist.';
+
+  @override
+  String get youtubeNotFound =>
+      'YouTube cannot find this video, or it is private.';
+
+  @override
+  String get youtubeNotAllowed =>
+      'The owner lets this one play on YouTube only.';
+
+  @override
+  String get youtubeOffline =>
+      'YouTube cannot be reached. Check your internet.';
+
+  @override
+  String get youtubeFailed => 'This video does not play here.';
+
+  @override
+  String get youtubeOpen => 'Open in YouTube';
+
+  @override
+  String get musicYouTube => 'YouTube Music';
+
+  @override
+  String get musicYouTubeIdle =>
+      'Nothing is playing. Open it and choose a song.';
+
+  @override
+  String get musicYouTubeMissing =>
+      'YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.';
+
+  @override
+  String get musicYouTubeInstall => 'Install YouTube Music';
+
+  @override
+  String get musicYouTubeOpen => 'Open YouTube Music';
+
+  @override
+  String get musicYouTubeAccess =>
+      'To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.';
+
+  @override
+  String get musicYouTubeRestricted =>
+      'Greyed out? In the phone\'s Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings.';
 }

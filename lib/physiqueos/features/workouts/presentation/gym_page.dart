@@ -205,6 +205,15 @@ class _GymPageState extends State<GymPage> {
                   subtitle: l10n.musicHelp,
                   onTap: () => MusicScreen.open(context, player),
                 ),
+              if (YouTubeStation.instance case final station?)
+                InsetTile(
+                  id: 'gym-youtube',
+                  icon: Icons.smart_display_rounded,
+                  color: PhysiqueOSColors.music,
+                  title: l10n.youtube,
+                  subtitle: l10n.youtubeHelp,
+                  onTap: () => YouTubeScreen.open(context, station),
+                ),
               InsetTile(
                 id: 'gym-import-plan',
                 icon: Icons.picture_as_pdf_rounded,

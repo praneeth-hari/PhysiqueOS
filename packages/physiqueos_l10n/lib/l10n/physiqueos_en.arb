@@ -1313,7 +1313,13 @@
   "mealPhotoEdit": "Edit picture",
   "mealPhotoName": "Name of the meal",
   "mealPhotoOpen": "Open the picture of {name}",
-  "@mealPhotoOpen": {"placeholders": {"name": {"type": "String"}}},
+  "@mealPhotoOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "mealPhotosEmpty": "No pictures yet. Take one of your next meal.",
   "mealPhotosPrivate": "Your meals, to look back at. They stay on this phone and are in your backup.",
   "photosGalleryHelp": "The app makes its own copy. The one in your gallery stays there.",
@@ -1507,7 +1513,13 @@
   "restStart": "Start",
   "restStop": "Stop",
   "restLast": "Last rest: {time}",
-  "@restLast": {"placeholders": {"time": {"type": "String"}}},
+  "@restLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "liveLast": "Last time: {set}",
   "@liveLast": {
     "placeholders": {
@@ -1900,5 +1912,36 @@
   "cloudProblemFull": "Your Google Drive is full. Free some space there.",
   "cloudProblemUnreadable": "This backup cannot be read. Try another one, or update the app.",
   "cloudProblemSample": "This is sample data. It is not saved.",
-  "cloudProblemOther": "That did not work. Please try again."
+  "cloudProblemOther": "That did not work. Please try again.",
+  "youtube": "YouTube",
+  "youtubeHelp": "Search, keep and play videos for the gym",
+  "youtubeSearch": "Search YouTube or paste a link",
+  "youtubePaste": "Add the copied link",
+  "youtubeEmpty": "Nothing here yet. Search above, or in YouTube tap Share and choose PhysiqueOS. The video plays while it is on the screen.",
+  "youtubeChoose": "Choose a video",
+  "youtubeVideo": "YouTube video",
+  "youtubeOpenOne": "Open a video to add it",
+  "youtubeAdd": "Add to my list",
+  "youtubeRemove": "Remove from my list",
+  "youtubeAdded": "Added: {title}",
+  "@youtubeAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "youtubeNoLink": "That is not a link to a YouTube video or playlist.",
+  "youtubeNotFound": "YouTube cannot find this video, or it is private.",
+  "youtubeNotAllowed": "The owner lets this one play on YouTube only.",
+  "youtubeOffline": "YouTube cannot be reached. Check your internet.",
+  "youtubeFailed": "This video does not play here.",
+  "youtubeOpen": "Open in YouTube",
+  "musicYouTube": "YouTube Music",
+  "musicYouTubeIdle": "Nothing is playing. Open it and choose a song.",
+  "musicYouTubeMissing": "YouTube Music is not on this phone, or it is turned off. Install it to control your songs from the Gym.",
+  "musicYouTubeInstall": "Install YouTube Music",
+  "musicYouTubeOpen": "Open YouTube Music",
+  "musicYouTubeAccess": "To show the song here, turn on notification access for PhysiqueOS. It reads no notifications.",
+  "musicYouTubeRestricted": "Greyed out? In the phone's Settings open Apps, PhysiqueOS, the three dots, then Allow restricted settings."
 }
