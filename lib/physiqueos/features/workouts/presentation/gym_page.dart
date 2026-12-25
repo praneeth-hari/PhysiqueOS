@@ -13,11 +13,11 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/aeri_card.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
-import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_card.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_screen.dart';
 import 'package:opennutritracker/physiqueos/features/photos/presentation/photos_screen.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/presentation/plan_import_screen.dart';
@@ -192,7 +192,7 @@ class _GymPageState extends State<GymPage> {
           ),
           if (running != null) ...top,
           _routines(context, gym, week, day, isRunning: running != null),
-          if (YouTubeRemote.instance case final youtube?) YouTubeCard(youtube),
+          if (AeriPlayer.instance case final aeri?) AeriCard(aeri),
           InsetGroup(
             title: l10n.gymTools,
             children: [

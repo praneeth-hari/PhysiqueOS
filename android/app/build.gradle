@@ -152,6 +152,7 @@ dependencies {
 
     // PhysiqueOS seam: S15 — plays the phone's songs (Apache-2.0).
     implementation 'androidx.media3:media3-exoplayer:1.11.2'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.2'
     implementation 'androidx.media3:media3-session:1.11.2'
 
     // Read finished workouts without the health plugin's distance and steps
@@ -162,4 +163,6 @@ dependencies {
     // readRecords is a suspend function, and MainActivity answers the method
     // channel from the main dispatcher.
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+
+    testImplementation 'junit:junit:4.13.2'
 }

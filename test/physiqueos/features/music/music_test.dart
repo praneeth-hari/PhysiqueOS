@@ -6,15 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_library_repository.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_music.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
-import 'package:opennutritracker/physiqueos/features/music/data/youtube_music.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/song.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/aeri_card.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_bar.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_labels.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
-import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_card.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 import '../../memory_store.dart';
@@ -108,25 +109,120 @@ class FakePhoneMusic implements PhoneMusic {
 
   @override
   Future<void> repeat(RepeatSongs repeat) async => tell(repeat: repeat);
+
+  double volume = 1.0;
+
+  @override
+  Future<double> getVolume() async => volume;
+
+  @override
+  Future<void> setVolume(double value) async {
+    volume = value;
+    done.add('volume:$value');
+  }
 }
 
-/// A YouTube Music app that only says what the test tells it to.
-class FakeYouTubeMusic implements YouTubeMusic {
-  YouTubePlayback? playback;
+/// A fake Aeri YouTube Music client for testing.
+class FakeAeriMusic implements AeriMusic {
+  AeriPlayback? playback;
   final done = <String>[];
-  void Function(YouTubePlayback?)? _onChange;
+  AeriEventSink? _sink;
+  String? cookie;
 
-  FakeYouTubeMusic([this.playback]);
+  FakeAeriMusic([this.playback]);
 
-  void tell(YouTubePlayback? now) {
+  void tell(AeriPlayback now) {
     playback = now;
-    _onChange?.call(now);
+    _sink?.onMetadata(now.track);
+    _sink?.onQueue(
+      now.queue,
+      now.originalQueue,
+      now.currentQueueId,
+      now.queueIndex,
+    );
+    _sink?.onPlayback(now);
   }
 
   @override
-  Future<void> listen(void Function(YouTubePlayback?) onChange) async {
-    _onChange = onChange;
-    onChange(playback);
+  Future<AeriPlayback?> connect(AeriEventSink sink) async {
+    _sink = sink;
+    return playback;
+  }
+
+  @override
+  Future<AeriHomeData> home({String params = ''}) async => const AeriHomeData(
+    chips: [AeriChip(title: 'Workout', params: 'workout')],
+    shelves: [
+      AeriShelf(
+        title: 'Quick picks',
+        tracks: [AeriTrack(id: 'v1', title: 'Leg day mix', artist: 'Somebody')],
+      ),
+    ],
+  );
+
+  @override
+  Future<List<AeriShelf>> search(String query, {String filter = ''}) async =>
+      const [];
+
+  @override
+  Future<AeriBrowseData> browse(String browseId) async =>
+      const AeriBrowseData(title: 'Playlist');
+
+  @override
+  Future<AeriLyricsData> lyrics(AeriTrack track) async =>
+      const AeriLyricsData();
+
+  @override
+  Future<void> playTrack(AeriTrack track, {List<AeriTrack>? queue}) async =>
+      done.add('playTrack:${track.id}');
+
+  @override
+  Future<void> playNext(AeriTrack track) async =>
+      done.add('playNext:${track.id}');
+
+  @override
+  Future<void> addToQueue(AeriTrack track) async =>
+      done.add('addToQueue:${track.id}');
+
+  @override
+  Future<void> removeAt(int index) async => done.add('removeAt:$index');
+
+  @override
+  Future<void> moveItem(int fromIndex, int toIndex) async =>
+      done.add('move:$fromIndex->$toIndex');
+
+  @override
+  Future<void> jumpTo(int index) async => done.add('jumpTo:$index');
+
+  @override
+  Future<void> clearUpcoming() async => done.add('clearUpcoming');
+
+  @override
+  Future<void> restoreQueue(
+    List<AeriQueueItem> entries, {
+    List<AeriQueueItem> originalEntries = const [],
+    String? currentQueueId,
+    required int index,
+    required bool shuffle,
+    required AeriRepeatMode repeat,
+  }) async => done.add('restore:${entries.length}');
+
+  @override
+  Future<void> setShuffle(bool enabled) async => done.add('shuffle:$enabled');
+
+  @override
+  Future<void> setRepeat(AeriRepeatMode mode) async =>
+      done.add('repeat:${mode.name}');
+
+  double volume = 1.0;
+
+  @override
+  Future<double> getVolume() async => volume;
+
+  @override
+  Future<void> setVolume(double value) async {
+    volume = value;
+    done.add('volume:$value');
   }
 
   @override
@@ -136,25 +232,43 @@ class FakeYouTubeMusic implements YouTubeMusic {
   Future<void> pause() async => done.add('pause');
 
   @override
+  Future<void> toggle() async => done.add('toggle');
+
+  @override
   Future<void> next() async => done.add('next');
 
   @override
   Future<void> previous() async => done.add('previous');
 
   @override
-  Future<void> open() async => done.add('open');
+  Future<void> seekTo(int positionMs) async => done.add('seek:$positionMs');
 
   @override
-  Future<void> install() async => done.add('install');
+  Future<String?> getCookie() async => cookie;
 
   @override
-  Future<void> openAccessSettings() async => done.add('settings');
+  Future<void> setCookie(String value) async {
+    cookie = value;
+    done.add('cookie:$value');
+  }
+
+  @override
+  Future<bool> signIn() async {
+    cookie = 'SAPISID=test';
+    done.add('signIn');
+    return true;
+  }
+
+  @override
+  Future<void> signOut() async {
+    cookie = null;
+    done.add('signOut');
+  }
 }
 
-const _playing = YouTubePlayback(
-  hasAccess: true,
-  title: 'Leg day mix',
-  artist: 'Somebody',
+const _playing = AeriPlayback(
+  available: true,
+  track: AeriTrack(id: 'v1', title: 'Leg day mix', artist: 'Somebody'),
   isPlaying: true,
 );
 
@@ -175,82 +289,213 @@ void main() {
     use(FakePhoneMusic());
   });
 
-  group('YouTube Music', () {
+  group('Aeri YouTube Music', () {
     Future<void> show(WidgetTester tester, Widget body) async {
       await tester.pumpWidget(physiqueApp(Scaffold(body: body)));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('offers the app on a phone without it', (tester) async {
-      final app = FakeYouTubeMusic(
-        const YouTubePlayback(isInstalled: false, hasAccess: false),
-      );
-      await show(tester, YouTubeCard(YouTubeRemote(app)));
-      expect(find.text(_l10n.musicYouTubeMissing), findsOneWidget);
-      expect(find.bySemanticsIdentifier('youtube-open'), findsNothing);
-      expect(find.bySemanticsIdentifier('youtube-allow'), findsNothing);
-      await tester.tapId('youtube-install');
-      expect(app.done, ['install']);
-
-      app.tell(const YouTubePlayback(hasAccess: false));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsIdentifier('youtube-install'), findsNothing);
-      expect(find.bySemanticsIdentifier('youtube-allow'), findsOneWidget);
+    testWidgets('hides the card when native library is unavailable', (
+      tester,
+    ) async {
+      final app = FakeAeriMusic(const AeriPlayback(available: false));
+      await show(tester, AeriCard(AeriPlayer(app)));
+      expect(find.bySemanticsIdentifier('aeri-browse'), findsNothing);
+      expect(find.bySemanticsIdentifier('aeri-play'), findsNothing);
     });
 
-    test('understands what Android says of the app', () async {
+    test('understands what Android says of Aeri state', () async {
       TestWidgetsFlutterBinding.ensureInitialized();
-      const channel = MethodChannel('physiqueos/youtube-music');
+      const channel = MethodChannel('physiqueos/aeri-music');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       Object? answer;
-      messenger.setMockMethodCallHandler(channel, (_) async => answer);
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'getCookie') return null;
+        return answer;
+      });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      final heard = <YouTubePlayback?>[];
-      answer = {'installed': false};
-      await const ChannelYouTubeMusic().listen(heard.add);
-      answer = {'access': false};
-      await const ChannelYouTubeMusic().listen(heard.add);
-      expect(heard.map((p) => p!.isInstalled), [false, true]);
+      final sink = AeriEventSink(
+        onMetadata: (_) {},
+        onQueue: (_, _, _, _) {},
+        onPlayback: (_) {},
+        onPosition: (_, _) {},
+        onError: (_) {},
+      );
+      answer = {'available': false};
+      final off = await const ChannelAeriMusic().connect(sink);
+      answer = {
+        'available': true,
+        'metadata': {
+          'track': {'id': 'abc', 'title': 'Pump It', 'artist': 'BEP'},
+        },
+        'queue': {'queue': const <Object>[], 'queueIndex': -1},
+        'playback': {'available': true, 'isPlaying': true, 'repeat': 'all'},
+      };
+      final on = await const ChannelAeriMusic().connect(sink);
+      expect(off!.available, false);
+      expect(on!.available, true);
+      expect(on.track?.title, 'Pump It');
+      expect(on.repeat, AeriRepeatMode.all);
     });
 
-    testWidgets('asks for access, then shows and controls', (tester) async {
-      final app = FakeYouTubeMusic(const YouTubePlayback(hasAccess: false));
-      await show(tester, YouTubeCard(YouTubeRemote(app)));
-      expect(find.text(_l10n.musicYouTubeAccess), findsOneWidget);
-      await tester.tapId('youtube-allow');
+    test(
+      'persists liked songs, playlists, history, and search terms',
+      () async {
+        final repo = AeriLibraryRepository(store);
+        final aeri = AeriPlayer(FakeAeriMusic(), library: repo);
+        await aeri.load();
 
-      app.tell(const YouTubePlayback(hasAccess: true));
-      await tester.pumpAndSettle();
-      expect(find.text(_l10n.musicYouTubeIdle), findsOneWidget);
+        const t1 = AeriTrack(id: 's1', title: 'Warmup Beat', artist: 'DJ');
+        const t2 = AeriTrack(id: 's2', title: 'PR Anthem', artist: 'Rock');
+        await aeri.toggleLike(t1);
+        expect(aeri.isLiked('s1'), true);
+        await aeri.toggleLike(t1);
+        expect(aeri.isLiked('s1'), false);
+
+        final pl = await aeri.createPlaylist('Push Day', initialTracks: [t1]);
+        expect(pl, isNotNull);
+        await aeri.addTrackToPlaylist(pl!.id, t2);
+        expect(aeri.playlists.single.tracks.length, 2);
+        await aeri.reorderPlaylist(pl.id, 0, 1);
+        expect(aeri.playlists.single.tracks.first.id, 's2');
+        await aeri.removeTrackFromPlaylist(pl.id, 0);
+        expect(aeri.playlists.single.tracks.length, 1);
+
+        await aeri.setWorkoutPreset(
+          WorkoutMusicPreset(
+            targetId: 'Push Day',
+            sourceType: 'playlist',
+            playlistId: pl.id,
+            label: 'Push Day',
+          ),
+        );
+        expect(
+          aeri.presetForWorkout(null, 'Push Day + Triceps')?.playlistId,
+          pl.id,
+        );
+      },
+    );
+
+    test('forwards queue, shuffle, repeat, and source coordination', () async {
+      var pausedLocal = false;
+      final fake = FakeAeriMusic(_playing);
+      final aeri = AeriPlayer(fake, onStartPlaying: () => pausedLocal = true);
+      await aeri.load();
+
+      const t2 = AeriTrack(id: 'v2', title: 'Second', artist: 'A');
+      await aeri.playNext(t2);
+      await aeri.addToQueue(t2);
+      await aeri.moveQueueItem(1, 2);
+      await aeri.removeFromQueue(1);
+      await aeri.clearUpcomingQueue();
+      await aeri.toggleShuffle();
+      await aeri.cycleRepeat();
+      aeri.play();
+
+      expect(pausedLocal, true);
+      expect(fake.done, [
+        'playNext:v2',
+        'addToQueue:v2',
+        'move:1->2',
+        'removeAt:1',
+        'clearUpcoming',
+        'shuffle:true',
+        'repeat:all',
+        'play',
+      ]);
+    });
+
+    test(
+      'supports backward-compatible queue snapshots & original shuffle order',
+      () {
+        final legacy = AeriQueueSnapshot.fromJson({
+          'entries': [
+            {'queueId': 'q1', 'id': 't1', 'title': 'One'},
+            {'queueId': 'q2', 'id': 't2', 'title': 'Two'},
+          ],
+          'index': 1,
+          'shuffle': true,
+          'repeat': 'all',
+        });
+        expect(legacy.entries.length, 2);
+        expect(legacy.originalEntries.length, 2);
+        expect(legacy.currentQueueId, isNull);
+
+        final modern = AeriQueueSnapshot.fromJson({
+          'entries': [
+            {'queueId': 'q2', 'id': 't2', 'title': 'Two'},
+            {'queueId': 'q1', 'id': 't1', 'title': 'One'},
+          ],
+          'originalEntries': [
+            {'queueId': 'q1', 'id': 't1', 'title': 'One'},
+            {'queueId': 'q2', 'id': 't2', 'title': 'Two'},
+          ],
+          'currentQueueId': 'q2',
+          'index': 0,
+          'shuffle': true,
+          'repeat': 'off',
+        });
+        expect(modern.originalEntries.first.queueId, 'q1');
+        expect(modern.currentQueueId, 'q2');
+      },
+    );
+
+    test('preserves user volume across overlapping rest-timer ducks', () async {
+      final fake = FakeAeriMusic(_playing)..volume = 0.8;
+      final aeri = AeriPlayer(fake);
+      await aeri.load();
+
+      await aeri.duckVolume(
+        factor: 0.25,
+        duration: const Duration(milliseconds: 40),
+      );
+      expect(fake.volume, closeTo(0.2, 0.001));
+      await aeri.duckVolume(
+        factor: 0.25,
+        duration: const Duration(milliseconds: 40),
+      );
+      expect(fake.volume, closeTo(0.2, 0.001));
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(fake.volume, closeTo(0.8, 0.001));
+    });
+
+    testWidgets('shows browse button when idle, then playback controls', (
+      tester,
+    ) async {
+      final app = FakeAeriMusic(const AeriPlayback(available: true));
+      await show(tester, AeriCard(AeriPlayer(app)));
+      expect(find.bySemanticsIdentifier('aeri-browse'), findsOneWidget);
 
       app.tell(_playing);
       await tester.pumpAndSettle();
       expect(find.text('Leg day mix'), findsOneWidget);
-      for (final id in ['youtube-previous', 'youtube-play', 'youtube-next']) {
+      for (final id in ['aeri-previous', 'aeri-play', 'aeri-next']) {
         await tester.tapId(id);
       }
-      expect(app.done, ['settings', 'previous', 'pause', 'next']);
+      expect(app.done, ['previous', 'toggle', 'next']);
     });
 
     testWidgets('takes the workout bar while it plays', (tester) async {
-      final app = FakeYouTubeMusic(_playing);
-      await show(tester, MusicBar(player, youtube: YouTubeRemote(app)));
+      final app = FakeAeriMusic(_playing);
+      await show(tester, MusicBar(player, aeri: AeriPlayer(app)));
       expect(find.text('Leg day mix'), findsOneWidget);
       await tester.tapId('music-bar-play');
       await tester.tapId('music-bar-next');
-      await tester.tapId('music-bar');
-      expect(app.done, ['pause', 'next', 'open']);
+      expect(app.done, ['toggle', 'next']);
       expect(phone.playback, isNull);
     });
 
     testWidgets('gives the bar back to a song of ours', (tester) async {
       await player.load();
       player.play(testSongs);
-      final app = FakeYouTubeMusic(
-        const YouTubePlayback(hasAccess: true, title: 'Paused there'),
+      final app = FakeAeriMusic(
+        const AeriPlayback(
+          available: true,
+          track: AeriTrack(id: 'v2', title: 'Paused there'),
+        ),
       );
-      await show(tester, MusicBar(player, youtube: YouTubeRemote(app)));
+      await show(tester, MusicBar(player, aeri: AeriPlayer(app)));
       expect(find.text('First set'), findsOneWidget);
     });
   });
@@ -389,7 +634,7 @@ void main() {
       final methods = RegExp(
         r"_channel\s*\.?\s*\.?invoke\w*(?:<.*>)?\(\s*'(\w+)'",
       ).allMatches(dart).map((m) => m[1]!).toSet();
-      expect(methods, hasLength(9));
+      expect(methods, hasLength(11));
       for (final method in methods) {
         expect(kotlin, contains('"$method"'));
       }

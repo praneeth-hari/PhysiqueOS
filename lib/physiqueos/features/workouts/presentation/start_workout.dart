@@ -5,6 +5,8 @@ import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_library_repository.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_screen.dart';
@@ -35,6 +37,37 @@ class WorkoutStarter {
       () => locator<WorkoutRepository>().saveSession(session, startedOn: stamp),
     );
     _starting = false;
-    if (saved && context.mounted) await WorkoutScreen.open(context, session);
+    if (saved && context.mounted) {
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      final aeri = AeriPlayer.instance;
+      WorkoutMusicPreset? promptPreset;
+      if (aeri != null && !aeri.isPlaying) {
+        final preset = aeri.presetForWorkout(routineId, name);
+        if (preset != null) {
+          if (preset.autoplay) {
+            await aeri.playPreset(preset);
+          } else {
+            promptPreset = preset;
+          }
+        }
+      }
+      if (!context.mounted) return;
+      final openFuture = WorkoutScreen.open(context, session);
+      if (promptPreset != null && messenger != null) {
+        final chosen = promptPreset;
+        Future<void>.delayed(const Duration(milliseconds: 300), () {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text('Workout playlist: ${chosen.label}'),
+              action: SnackBarAction(
+                label: 'Play',
+                onPressed: () => aeri?.playPreset(chosen),
+              ),
+            ),
+          );
+        });
+      }
+      await openFuture;
+    }
   }
 }
