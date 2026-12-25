@@ -2,8 +2,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/song.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/aeri_screen.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/aeri_sheets.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_labels.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_screen.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -13,7 +16,11 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 class MusicBar extends StatefulWidget {
   final MusicPlayer player;
 
-  const MusicBar(this.player, {super.key});
+  /// Shown in place of the phone's songs while Aeri is playing.
+  final AeriPlayer? aeri;
+
+  MusicBar(this.player, {super.key, AeriPlayer? aeri})
+    : aeri = aeri ?? AeriPlayer.instance;
 
   @override
   State<MusicBar> createState() => _MusicBarState();
@@ -24,20 +31,28 @@ class _MusicBarState extends State<MusicBar> {
   void initState() {
     super.initState();
     widget.player.load();
+    widget.aeri?.load();
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.player,
+    listenable: Listenable.merge([widget.player, widget.aeri]),
     builder: (context, _) {
       final player = widget.player;
       final l10n = physiqueStringsOf(context);
       final texts = Theme.of(
         context,
       ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
-      final song = player.current;
+      final aeri = widget.aeri;
+      final aeriTrack = aeri?.currentTrack;
+      // Aeri's song, unless phone music is the one that was started.
+      final showsAeri =
+          aeriTrack != null && (aeri!.isPlaying || player.current == null);
+      final song = showsAeri ? null : player.current;
       final gym = player.songsOf(Playlist.gym);
-      final isPlaying = player.playback?.isPlaying ?? false;
+      final isPlaying = showsAeri
+          ? aeri.isPlaying
+          : player.playback?.isPlaying ?? false;
       Widget button(
         String id,
         IconData icon,
@@ -72,7 +87,9 @@ class _MusicBarState extends State<MusicBar> {
                   identifier: 'music-bar',
                   button: true,
                   child: InkWell(
-                    onTap: () => MusicScreen.open(context, player),
+                    onTap: showsAeri
+                        ? () => AeriScreen.open(context, aeri)
+                        : () => MusicScreen.open(context, player),
                     child: Padding(
                       padding: const EdgeInsets.all(Dimens.spacing8),
                       child: Row(
@@ -86,13 +103,19 @@ class _MusicBarState extends State<MusicBar> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    song?.title ?? l10n.music,
+                                    showsAeri
+                                        ? aeriTrack.title
+                                        : song?.title ?? l10n.music,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: texts.titleSmall,
                                   ),
                                   Text(
-                                    song != null
+                                    showsAeri
+                                        ? (aeriTrack.artist.isNotEmpty
+                                              ? aeriTrack.artist
+                                              : l10n.musicYouTube)
+                                        : song != null
                                         ? song.artist ?? l10n.music
                                         : gym.isEmpty
                                         ? l10n.musicChoose
@@ -113,19 +136,37 @@ class _MusicBarState extends State<MusicBar> {
                   ),
                 ),
               ),
-              if (song != null || gym.isNotEmpty)
+              if (showsAeri || song != null)
+                button(
+                  'music-bar-previous',
+                  Icons.skip_previous_rounded,
+                  l10n.musicPrevious,
+                  showsAeri ? aeri.previous : player.previous,
+                ),
+              if (showsAeri || song != null || gym.isNotEmpty)
                 button(
                   'music-bar-play',
                   isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   isPlaying ? l10n.musicPause : l10n.musicPlay,
-                  () => song != null ? player.toggle() : player.play(gym),
+                  () => showsAeri
+                      ? aeri.toggle()
+                      : song != null
+                      ? player.toggle()
+                      : player.play(gym),
                 ),
-              if (song != null)
+              if (showsAeri || song != null)
                 button(
                   'music-bar-next',
                   Icons.skip_next_rounded,
                   l10n.musicNext,
-                  player.next,
+                  showsAeri ? aeri.next : player.next,
+                ),
+              if (showsAeri)
+                button(
+                  'music-bar-queue',
+                  Icons.queue_music_rounded,
+                  'Queue',
+                  () => showAeriQueueSheet(context, aeri),
                 ),
               const SizedBox(width: Dimens.spacing8),
             ],

@@ -16,6 +16,7 @@ import 'package:opennutritracker/physiqueos/core/presentation/slide_action.dart'
 import 'package:opennutritracker/physiqueos/core/sound/app_sounds.dart';
 import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_bar.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
@@ -226,6 +227,8 @@ class _LiveWorkoutState extends State<LiveWorkout> {
       if (_restLeft <= 0) {
         _stopRest();
         HapticFeedback.heavyImpact();
+        AeriPlayer.instance?.duckVolume();
+        MusicPlayer.instance?.duckVolume();
         AppSounds.instance?.play(AppSound.workoutDone);
       }
       setState(() {});
