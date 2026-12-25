@@ -18,7 +18,10 @@ import 'package:opennutritracker/physiqueos/core/store/physique_store.dart';
 import 'package:opennutritracker/physiqueos/core/theme/physique_theme.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/music/presentation/music_bar.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_panel.dart';
+import 'package:opennutritracker/physiqueos/features/music/presentation/youtube_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/barbell.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
@@ -300,6 +303,19 @@ class _LiveWorkoutState extends State<LiveWorkout> {
     final isMusicPinned = MediaQuery.sizeOf(context).height >= 700;
     return Column(
       children: [
+        // Below YouTube's smallest size it may not play at all.
+        if (YouTubeStation.instance case final station?
+            when !isTyping || isMusicPinned)
+          ListenableBuilder(
+            listenable: station,
+            builder: (context, _) => station.isInWorkout
+                ? YouTubePanel(
+                    station,
+                    onChoose: () =>
+                        YouTubeScreen.open(context, station, isChooser: true),
+                  )
+                : const SizedBox.shrink(),
+          ),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(

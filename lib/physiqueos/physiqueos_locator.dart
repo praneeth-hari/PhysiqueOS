@@ -256,6 +256,7 @@ Future<void> registerPhysiqueOS(
       locator<PhotoRepository>().backup,
       locator<MealPhotoRepository>().backup,
       locator<ReminderRepository>().backup,
+      locator<YouTubeLibrary>().backup,
     ]),
   );
 
@@ -349,6 +350,15 @@ Future<void> registerPhysiqueOS(
   }
   CatchUp(changes, () => locator<StepService>().refresh()).start();
   CatchUp(changes, () => locator<MusicPlayer>().reloadPlaylists()).start();
+  if (YouTubeStation.instance case final station?) {
+    CatchUp(changes, station.load).start();
+    unawaited(
+      YouTubeShare(
+        station,
+        () => physiqueStringsFor(PlatformDispatcher.instance.locale),
+      ).start(),
+    );
+  }
   CatchUp(
     changes,
     () => locator<RecapReminder>().refresh(

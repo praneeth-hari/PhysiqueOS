@@ -110,6 +110,19 @@
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
+        <!-- PhysiqueOS seam: S15 — a link shared from YouTube, for the Gym. -->
+        <activity
+            android:name=".PhysiqueShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
         <!-- Android 14 and above route the same rationale request here. -->
         <activity-alias
             android:name="ViewPermissionUsageActivity"

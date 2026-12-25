@@ -8,6 +8,7 @@ import 'package:opennutritracker/physiqueos/core/theme/physique_look.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/dialogs.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart';
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
@@ -127,6 +128,25 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           ),
         ),
         actions: [
+          if (YouTubeStation.instance case final station?)
+            ListenableBuilder(
+              listenable: station,
+              builder: (context, _) => Semantics(
+                identifier: 'workout-youtube',
+                toggled: station.isInWorkout,
+                child: IconButton(
+                  tooltip: l10n.youtube,
+                  isSelected: station.isInWorkout,
+                  icon: const Icon(Icons.smart_display_outlined),
+                  selectedIcon: const Icon(Icons.smart_display_rounded),
+                  onPressed: () {
+                    station
+                      ..load()
+                      ..isInWorkout = !station.isInWorkout;
+                  },
+                ),
+              ),
+            ),
           Semantics(
             identifier: 'workout-discard',
             child: IconButton(
