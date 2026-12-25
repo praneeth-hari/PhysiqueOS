@@ -145,19 +145,14 @@
                 <action android:name="androidx.media3.session.MediaSessionService"/>
             </intent-filter>
         </service>
-        <!-- PhysiqueOS seam: S15 — what Android asks for before it shows the
-             YouTube Music player. Android is told to send it no
-             notifications. -->
+        <!-- PhysiqueOS seam: S15 — Aeri YouTube Music playback service. -->
         <service
-            android:name=".PhysiqueMediaAccess"
-            android:exported="true"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            android:name=".AeriPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
             <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService"/>
+                <action android:name="androidx.media3.session.MediaSessionService"/>
             </intent-filter>
-            <meta-data
-                android:name="android.service.notification.disabled_filter_types"
-                android:value="conversations|alerting|silent|ongoing"/>
         </service>
         <!-- #312: Notification scheduling receivers -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>

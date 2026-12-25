@@ -28,6 +28,8 @@ abstract class PhoneMusic {
   Future<void> seek(Duration position);
   Future<void> shuffle(bool on);
   Future<void> repeat(RepeatSongs repeat);
+  Future<double> getVolume();
+  Future<void> setVolume(double volume);
 }
 
 /// [PhoneMusic] over `PhysiqueMusic.kt`.
@@ -121,4 +123,12 @@ class ChannelPhoneMusic implements PhoneMusic {
   @override
   Future<void> repeat(RepeatSongs repeat) =>
       _channel.invokeMethod('repeat', repeat.name);
+
+  @override
+  Future<double> getVolume() async =>
+      await _channel.invokeMethod<double>('getVolume') ?? 1.0;
+
+  @override
+  Future<void> setVolume(double volume) =>
+      _channel.invokeMethod('setVolume', volume);
 }

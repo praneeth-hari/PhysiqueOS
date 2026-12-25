@@ -7,10 +7,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:health/health.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_library_repository.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_music.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
-import 'package:opennutritracker/physiqueos/features/music/data/youtube_music.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
-import 'package:opennutritracker/physiqueos/features/music/domain/youtube_remote.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/youtube_library.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/youtube_share.dart';
@@ -191,8 +192,20 @@ Future<void> registerPhysiqueOS(
   locator.registerLazySingleton<MusicPlayer>(
     () => MusicPlayer(const ChannelPhoneMusic(), locator<PhysiqueStore>()),
   );
-  locator.registerLazySingleton<YouTubeRemote>(
-    () => YouTubeRemote(const ChannelYouTubeMusic()),
+  locator.registerLazySingleton<AeriLibraryRepository>(
+    () => AeriLibraryRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<AeriPlayer>(
+    () => AeriPlayer(
+      const ChannelAeriMusic(),
+      library: locator<AeriLibraryRepository>(),
+      onStartPlaying: () {
+        final local = MusicPlayer.instance;
+        if (local != null && (local.playback?.isPlaying ?? false)) {
+          local.toggle();
+        }
+      },
+    ),
   );
   locator.registerLazySingleton<YouTubeLibrary>(
     () => YouTubeLibrary(locator<PhysiqueStore>()),
