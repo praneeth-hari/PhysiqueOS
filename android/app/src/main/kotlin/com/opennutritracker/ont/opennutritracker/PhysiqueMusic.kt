@@ -115,6 +115,8 @@ class PhysiqueMusic(activity: FragmentActivity, messenger: BinaryMessenger) :
                 "all" -> Player.REPEAT_MODE_ALL
                 else -> Player.REPEAT_MODE_OFF
             }
+            "getVolume" -> return player.volume.toDouble()
+            "setVolume" -> player.volume = (call.arguments as Number).toFloat().coerceIn(0f, 1f)
             else -> throw IllegalArgumentException(call.method)
         }
         return null

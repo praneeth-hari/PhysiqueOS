@@ -8,8 +8,14 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:health/health.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_library_repository.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/aeri_music.dart';
 import 'package:opennutritracker/physiqueos/features/music/data/phone_music.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/aeri_player.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/music_player.dart';
+import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/youtube_library.dart';
+import 'package:opennutritracker/physiqueos/features/music/data/youtube_share.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/meal_photo_repository.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/photo_files.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/photo_repository.dart';
@@ -190,6 +196,27 @@ Future<void> registerPhysiqueOS(
   );
   locator.registerLazySingleton<MusicPlayer>(
     () => MusicPlayer(const ChannelPhoneMusic(), locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<AeriLibraryRepository>(
+    () => AeriLibraryRepository(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<AeriPlayer>(
+    () => AeriPlayer(
+      const ChannelAeriMusic(),
+      library: locator<AeriLibraryRepository>(),
+      onStartPlaying: () {
+        final local = MusicPlayer.instance;
+        if (local != null && (local.playback?.isPlaying ?? false)) {
+          local.toggle();
+        }
+      },
+    ),
+  );
+  locator.registerLazySingleton<YouTubeLibrary>(
+    () => YouTubeLibrary(locator<PhysiqueStore>()),
+  );
+  locator.registerLazySingleton<YouTubeStation>(
+    () => YouTubeStation(locator<YouTubeLibrary>()),
   );
   locator.registerLazySingleton<RecapService>(
     () => RecapService(
