@@ -1,36 +1,46 @@
 <!-- PhysiqueOS: this section is ours. Everything below the line is upstream's. -->
 # PhysiqueOS
 
-Food, workouts and progress in one free Android app, by Hari Praneeth.
-No account needed, no ads, no subscription. Your data stays on your phone,
-unless you turn on the backup to your own Google Drive.
+### Your trainer gave you a PDF. This turns it into an app.
 
-## What you can do
+Import your meal plan and workout plan, then just tick what you ate and
+what you lifted. Food, gym, music and progress stay in one place.
 
-**Food**
-- Import your meal plan from a PDF and tick off what you ate.
-- Change the amount of a food in a meal, or add another one.
-- Scan barcodes and search built-in Indian foods.
-- Set targets for training and rest days, and get ideas for what is left.
-- Keep pictures of your meals.
+**Free. No ads. No account. No subscription.**
 
-**Gym**
-- Import your workout plan, or start from a ready-made split.
-- Swap an exercise for a similar one when a machine is busy.
-- Log sets, weights and reps, with a rest timer.
-- See your records, your week and the muscles you trained.
+## Why it's different
 
-**Music**
-- Play the songs saved on your phone, with a Gym playlist and a Warm-up playlist.
-- Shuffle, repeat and lock screen controls.
-- YouTube Music inside the app: search songs, open your library and see lyrics.
-- Search, keep and watch YouTube videos while you train.
+| With many fitness apps | With PhysiqueOS |
+|---|---|
+| You type your plan in by hand | Import it from a PDF |
+| Food, gym and music need separate apps | All three are in one |
+| Indian food can be hard to find | Indian foods are built in |
+| Machine busy? Rearrange your workout | Swap to a similar exercise in a tap |
+| Ate something different? Start over | Change the amount or add a food |
+| Your data sits on their servers | It stays on your phone |
 
-**Progress**
-- Weekly recap, reports, steps and private progress photos.
+## A day with PhysiqueOS
 
-**Home screen widgets**
-- Calories, water, today's workout, or all in one.
+**Breakfast:** your plan is already there. Tick it.
+
+**Had an extra banana?** Add it, and the calories update.
+
+**At the gym:** today's workout is ready, with a rest timer.
+
+**Lat pulldown taken?** Swap it and keep going.
+
+**Music:** your phone's songs or YouTube Music, without leaving the workout.
+
+**End of the week:** see your records, muscles trained and progress photos.
+
+## Also inside
+
+- Barcode scanner
+- Targets for training days and rest days
+- Meal pictures and private progress photos
+- Step counter and reminders
+- Home screen widgets for calories, water and workout
+- Backup to your own Google Drive, if you turn it on
 
 ## Install
 
