@@ -215,13 +215,14 @@ void main() {
       // links honest; this keeps the one link *into* it honest, because a
       // page nothing references is a page nobody reads and a rename would
       // cost it its only inbound link without failing anything.
-      // The README's links resolve from the repository root, so the target
-      // is read as written — and read in every form, so that adding a title
-      // to the link does not read as the link having been removed.
-      final readme = File('README.md').readAsStringSync();
+      // PhysiqueOS seam: S25
+      // The moved README's links resolve from docs/, and are read in every
+      // form, so that adding a title to the link does not read as the link
+      // having been removed.
+      final readme = File('docs/UPSTREAM_README.md').readAsStringSync();
       expect(
         targetsIn(readme).map((target) => parts(target).path),
-        contains('docs/ai-architecture.md'),
+        contains('ai-architecture.md'),
         reason: 'the README no longer links to the architecture page, so the '
             'only route a reader has to it is gone',
       );

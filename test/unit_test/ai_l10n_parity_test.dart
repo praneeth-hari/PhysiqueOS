@@ -265,7 +265,8 @@ void main() {
     // one destination it cannot list as a company. Burying it in prose would
     // read as evasive, so it is a row — set apart from the contracted
     // parties, stating the rule rather than a host.
-    final readme = File('README.md').readAsStringSync();
+    // PhysiqueOS seam: S25
+    final readme = File('docs/UPSTREAM_README.md').readAsStringSync();
     final privacy = readme.substring(
       readme.indexOf('**What leaves your device.**'),
     );
@@ -291,7 +292,9 @@ void main() {
     // label: it reads as *on the phone*, and the data does leave — to a
     // machine the user happens to own. Descriptive prose elsewhere is fine,
     // which is why this looks only at the destination cells.
-    final readme = File('README.md').readAsStringSync().split('\n');
+    final readme = File(
+      'docs/UPSTREAM_README.md',
+    ).readAsStringSync().split('\n');
     final rows = readme.where(
       (line) => line.startsWith('| ') && line.split('|').length > 3,
     );
