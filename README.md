@@ -91,7 +91,7 @@ Needs a 64-bit phone with Android 8 or newer.
 [Report a problem](https://github.com/praneeth-hari/PhysiqueOS/issues/new/choose) ·
 [Documents](docs/physiqueos/)
 
-PhysiqueOS is a fork of
+PhysiqueOS is a modified version of
 [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker), under the
 same [GPL-3.0 licence](LICENSE). Exercise data by [RepDB](https://repdb.co)
 (repdb.co), under [its own licence](docs/physiqueos/WORKOUTS.md) and not part of
