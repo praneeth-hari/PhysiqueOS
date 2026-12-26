@@ -136,6 +136,8 @@ class RepoFiles {
       '.github/ISSUE_TEMPLATE/question.yml',
       '.github/ISSUE_TEMPLATE/feature_request.yml',
       'test/features/settings/presentation/support/support_screen_test.dart',
+      'test/unit_test/ai_architecture_doc_test.dart',
+      'test/unit_test/ai_l10n_parity_test.dart',
       'test/unit_test/app_palette_on_accent_contrast_test.dart',
       'test/unit_test/export_import_bloc_failure_test.dart',
       'test/unit_test/health_connect_permissions_test.dart',
