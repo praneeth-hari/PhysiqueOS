@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/domain/entity/user_gender_entity.dart';
 /// has no override stored yet. Numbers are derived from EFSA 2010 total
 /// water AI minus the ~20% food-moisture share — see ConfigEntity
 /// docstring for the full citation chain.
+// PhysiqueOS seam: S24 — the male water goal is 4000 ml.
 void main() {
   group('ConfigEntity.seedWaterGoalForGender', () {
     test('female users seed at 1500 ml (EFSA-derived)', () {
@@ -18,10 +19,10 @@ void main() {
       );
     });
 
-    test('male users seed at 1900 ml (EFSA-derived)', () {
+    test('male users seed at 4000 ml', () {
       expect(
         ConfigEntity.seedWaterGoalForGender(UserGenderEntity.male),
-        1900,
+        4000,
       );
     });
 
@@ -53,7 +54,7 @@ void main() {
             UserGenderEntity.nonBinary,
             caloriesProfile: CaloriesProfileEntity.testosteroneTypical,
           ),
-          1900,
+          4000,
         );
       },
     );
@@ -83,7 +84,7 @@ void main() {
       );
       expect(
         config.effectiveDailyWaterGoalMl(UserGenderEntity.male),
-        1900,
+        4000,
       );
       expect(
         config.effectiveDailyWaterGoalMl(UserGenderEntity.female),

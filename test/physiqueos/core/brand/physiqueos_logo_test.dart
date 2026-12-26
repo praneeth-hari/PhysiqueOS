@@ -92,7 +92,17 @@ void main() {
       );
       expect(find.text('Developed by Hari Praneeth'), findsOneWidget);
       expect(find.byType(SvgPicture), findsNothing);
-      expect(symbolColor(tester), PhysiqueOSBrandColors.lime);
+      expect(
+        tester
+            .widget<PhysiqueOSSymbol>(
+              find.descendant(
+                of: find.byType(PhysiqueOSSplashMark),
+                matching: find.byType(PhysiqueOSSymbol),
+              ),
+            )
+            .color,
+        PhysiqueOSBrandColors.lime,
+      );
       final circle = tester.widget<DecoratedBox>(
         find.descendant(
           of: find.byType(PhysiqueOSSplashMark),

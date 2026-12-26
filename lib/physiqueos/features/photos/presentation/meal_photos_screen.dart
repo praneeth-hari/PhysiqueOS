@@ -1,5 +1,8 @@
 // PhysiqueOS (GPL-3.0). Part of the PhysiqueOS fork of OpenNutriTracker.
 
+import 'dart:io';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
@@ -30,15 +33,16 @@ class MealPhotosScreen extends StatefulWidget {
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => const MealPhotosScreen()));
 
-  /// One picture, large.
+  /// One picture, large. A swipe goes on to the others [among] them.
   static Future<void> openPhoto(
     BuildContext context,
     MealAlbum album,
     MealPhoto photo,
-    ProfileStamp stamp,
-  ) => Navigator.of(context).push(
+    ProfileStamp stamp, {
+    List<MealPhoto>? among,
+  }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => _MealPhotoPage(album, photo, stamp),
+      builder: (_) => _MealPhotoPage(album, among ?? [photo], photo, stamp),
     ),
   );
 
@@ -104,6 +108,7 @@ class _MealPhotosScreenState extends State<MealPhotosScreen> {
                             album,
                             photo,
                             _stamp,
+                            among: album.photos,
                           );
                           if (mounted) await reload();
                         },
@@ -146,17 +151,34 @@ class _MealPhotosScreenState extends State<MealPhotosScreen> {
 /// One picture, to look at, change or delete.
 class _MealPhotoPage extends StatefulWidget {
   final MealAlbum album;
-  final MealPhoto photo;
+  final List<MealPhoto> photos;
+  final MealPhoto first;
   final ProfileStamp stamp;
 
-  const _MealPhotoPage(this.album, this.photo, this.stamp);
+  const _MealPhotoPage(this.album, this.photos, this.first, this.stamp);
 
   @override
   State<_MealPhotoPage> createState() => _MealPhotoPageState();
 }
 
 class _MealPhotoPageState extends State<_MealPhotoPage> {
-  late MealPhoto _photo = widget.photo;
+  late final _photos = [...widget.photos];
+  late int _index = max(
+    0,
+    _photos.indexWhere((photo) => photo.id == widget.first.id),
+  );
+  late final _pages = PageController(initialPage: _index);
+
+  /// While a picture is made larger, a drag moves it and does not turn over.
+  bool _isZoomed = false;
+
+  MealPhoto get _photo => _photos[_index];
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
 
   Future<void> _edit() async {
     final today = await loadToday();
@@ -173,7 +195,7 @@ class _MealPhotoPageState extends State<_MealPhotoPage> {
         startedOn: widget.stamp,
       ),
     );
-    if (saved && mounted) setState(() => _photo = changed);
+    if (saved && mounted) setState(() => _photos[_index] = changed);
   }
 
   Future<void> _delete() async {
@@ -191,7 +213,14 @@ class _MealPhotoPageState extends State<_MealPhotoPage> {
     );
     if (!deleted) return;
     forgetPictures();
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (_photos.length == 1) return Navigator.pop(context);
+    setState(() {
+      _photos.removeAt(_index);
+      _index = min(_index, _photos.length - 1);
+      _isZoomed = false;
+    });
+    _pages.jumpToPage(_index);
   }
 
   @override
@@ -221,14 +250,23 @@ class _MealPhotoPageState extends State<_MealPhotoPage> {
       child: Column(
         children: [
           Expanded(
-            child: InteractiveViewer(
-              maxScale: 5,
-              child: SizedBox.expand(
-                child: PhotoView(
-                  widget.album.fileOf(_photo),
-                  label: _labelOf(context, _photo),
-                  fit: BoxFit.contain,
-                ),
+            child: PageView.builder(
+              controller: _pages,
+              physics: _isZoomed ? const NeverScrollableScrollPhysics() : null,
+              itemCount: _photos.length,
+              onPageChanged: (index) => setState(() {
+                _index = index;
+                _isZoomed = false;
+              }),
+              itemBuilder: (context, index) => _ZoomablePhoto(
+                key: ValueKey(_photos[index].id),
+                file: widget.album.fileOf(_photos[index]),
+                label: _labelOf(context, _photos[index]),
+                onZoom: (isZoomed) {
+                  if (isZoomed != _isZoomed) {
+                    setState(() => _isZoomed = isZoomed);
+                  }
+                },
               ),
             ),
           ),
@@ -237,8 +275,54 @@ class _MealPhotoPageState extends State<_MealPhotoPage> {
               padding: const EdgeInsets.all(Dimens.spacing16),
               child: Text(name, textAlign: TextAlign.center),
             ),
+          if (_photos.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Dimens.spacing12),
+              child: Text(
+                '${_index + 1} / ${_photos.length}',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
         ],
       ),
+    ),
+  );
+}
+
+class _ZoomablePhoto extends StatefulWidget {
+  final File file;
+  final String label;
+  final ValueChanged<bool> onZoom;
+
+  const _ZoomablePhoto({
+    super.key,
+    required this.file,
+    required this.label,
+    required this.onZoom,
+  });
+
+  @override
+  State<_ZoomablePhoto> createState() => _ZoomablePhotoState();
+}
+
+class _ZoomablePhotoState extends State<_ZoomablePhoto> {
+  final _view = TransformationController();
+
+  @override
+  void dispose() {
+    _view.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => InteractiveViewer(
+    transformationController: _view,
+    maxScale: 5,
+    onInteractionEnd: (_) =>
+        widget.onZoom(_view.value.getMaxScaleOnAxis() > 1.01),
+    child: SizedBox.expand(
+      child: PhotoView(widget.file, label: widget.label, fit: BoxFit.contain),
     ),
   );
 }

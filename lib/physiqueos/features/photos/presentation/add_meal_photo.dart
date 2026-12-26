@@ -14,8 +14,8 @@ import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
 final _log = Logger('addMealPhoto');
 
-/// Asks for a picture, from the camera or the gallery, and keeps it. False
-/// when none was kept.
+/// Asks for pictures, one from the camera or any number from the gallery, and
+/// keeps them. False when none was kept.
 Future<bool> addMealPhoto(
   BuildContext context, {
   required DateTime day,
@@ -28,27 +28,35 @@ Future<bool> addMealPhoto(
   if (source == null || !context.mounted) return false;
   final messenger = ScaffoldMessenger.of(context);
   final failed = physiqueStringsOf(context).photosPickFailed;
+  var isKept = false;
   try {
-    final picked = await (pick ?? (s) => ImagePicker().pickImage(source: s))(
-      source,
-    );
-    if (picked == null) return false;
-    await locator<MealPhotoRepository>().add(
-      MealPhoto(
-        id: IdGenerator.getUniqueID(),
-        day: day,
-        meal: meal,
-        name: name,
-      ),
-      picked.path,
-      startedOn: startedOn,
-    );
-    await deletePickedCopy(picked.path);
-    return true;
+    final List<XFile> picked;
+    if (pick == null && source == ImageSource.gallery) {
+      picked = await ImagePicker().pickMultiImage();
+    } else {
+      final one = await (pick ?? (s) => ImagePicker().pickImage(source: s))(
+        source,
+      );
+      picked = [?one];
+    }
+    for (final picture in picked) {
+      await locator<MealPhotoRepository>().add(
+        MealPhoto(
+          id: IdGenerator.getUniqueID(),
+          day: day,
+          meal: meal,
+          name: name,
+        ),
+        picture.path,
+        startedOn: startedOn,
+      );
+      isKept = true;
+      await deletePickedCopy(picture.path);
+    }
   } on Object catch (e) {
     // The error can have the picture's path in it.
     _log.warning('Could not keep a meal picture: ${e.runtimeType}');
     messenger.showSnackBar(SnackBar(content: Text(failed)));
-    return false;
   }
+  return isKept;
 }

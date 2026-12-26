@@ -265,6 +265,7 @@ class _ExercisesEditorState extends State<ExercisesEditor> with OffersUndo {
               id: '${index + 1}-${setIndex + 1}',
               number: setIndex + 1,
               kind: entry.exercise.kind,
+              goal: entry.goal,
               unit: widget.unit,
               set: row.set,
               last: widget.last[entry.exercise.id]?.elementAtOrNull(setIndex),
@@ -305,6 +306,7 @@ class _SetRow extends StatefulWidget {
   final String id;
   final int number;
   final ExerciseKind kind;
+  final RepRange? goal;
   final LiftUnit unit;
   final WorkoutSet set;
   final WorkoutSet? last;
@@ -316,6 +318,7 @@ class _SetRow extends StatefulWidget {
     required this.id,
     required this.number,
     required this.kind,
+    required this.goal,
     required this.unit,
     required this.set,
     required this.last,
@@ -331,8 +334,14 @@ class _SetRow extends StatefulWidget {
 class _SetRowState extends State<_SetRow> {
   late final _weight = TextEditingController(text: _weightOf(widget.set) ?? '');
   late final _count = TextEditingController(
-    text: widget.set.count?.toString() ?? '',
+    text: _isPlanned ? '' : widget.set.count?.toString() ?? '',
   );
+
+  /// Still what the plan filled in: the field is left for what was done.
+  bool get _isPlanned =>
+      !widget.set.isDone &&
+      widget.goal != null &&
+      widget.set.count == widget.goal!.from;
 
   String? _weightOf(WorkoutSet? set) => switch (set?.weightKg) {
     final kg? => widget.unit.number(kg),
@@ -374,6 +383,10 @@ class _SetRowState extends State<_SetRow> {
         set = set.copyWith(count: () => last!.count);
         _count.text = '${last!.count}';
       }
+      // What a tick keeps is shown, also when it is the plan's number.
+      if (_count.text.isEmpty && set.count != null) {
+        _count.text = '${set.count}';
+      }
     }
     widget.onChanged(set);
   }
@@ -384,6 +397,10 @@ class _SetRowState extends State<_SetRow> {
     final colors = Theme.of(context).colorScheme;
     final timed = widget.kind == ExerciseKind.timed;
     final unit = widget.unit.label(context);
+    final planned = switch (widget.goal) {
+      (:final from, :final to) => from == to ? '$from' : '$from–$to',
+      null => null,
+    };
     return Row(
       children: [
         Semantics(
@@ -435,7 +452,14 @@ class _SetRowState extends State<_SetRow> {
               ],
               decoration: InputDecoration(
                 labelText: timed ? l10n.gymSeconds : l10n.gymReps,
-                hintText: widget.last?.count?.toString(),
+                hintText: planned ?? widget.last?.count?.toString(),
+                // A hint only shows beside a label that is up.
+                floatingLabelBehavior: planned == null
+                    ? null
+                    : FloatingLabelBehavior.always,
+                hintStyle: TextStyle(
+                  color: colors.onSurfaceVariant.withValues(alpha: 0.5),
+                ),
               ),
               onChanged: _countChanged,
             ),

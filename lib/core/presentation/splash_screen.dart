@@ -85,7 +85,7 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: SplashGreeting.ground, // PhysiqueOS seam: B4
       body: Center(
         // PhysiqueOS seam: B4 — the PhysiqueOS mark in place of the spoon,
-        // then photos and a greeting. A tap skips them.
+        // then lights and a greeting. A tap skips them.
         child: SplashGreeting(
           animation: _controller,
           markSize: _logoSize,

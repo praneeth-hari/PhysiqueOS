@@ -118,7 +118,7 @@ class _DiaryDayState extends State<DiaryDay> {
   }
 
   Future<void> _edit(TimelineEntry entry) async {
-    final pictured = await editDayMeal(
+    await editDayMeal(
       context,
       entry,
       // Both can move on while the sheet is open.
@@ -127,7 +127,7 @@ class _DiaryDayState extends State<DiaryDay> {
       onAmount: (intake) =>
           _day.onEditIntake?.call(context, intake, _day.usesImperialUnits),
     );
-    if (pictured && mounted) await _readPictures();
+    if (mounted) await _readPictures();
   }
 
   Future<void> _putBack() async {
@@ -283,6 +283,10 @@ class _DiaryDayState extends State<DiaryDay> {
                         pictures!,
                         photo,
                         _stamp,
+                        among: [
+                          for (final other in pictures.photos)
+                            if (other.meal == photo.meal) other,
+                        ],
                       );
                       if (mounted) await _readPictures();
                     },

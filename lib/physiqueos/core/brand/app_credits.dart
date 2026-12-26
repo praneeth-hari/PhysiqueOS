@@ -96,8 +96,8 @@ class AppCreditsLinks extends StatelessWidget {
   }
 }
 
-/// The developer's name at the foot of the opening screen, there when the
-/// photos in its place have gone. [animation] is that of `SplashGreeting`.
+/// The developer's name at the foot of the opening screen. [animation] is that
+/// of `SplashGreeting`.
 class SplashCredit extends StatelessWidget {
   final Animation<double> animation;
 
@@ -109,7 +109,7 @@ class SplashCredit extends StatelessWidget {
     return FadeTransition(
       opacity: MediaQuery.disableAnimationsOf(context)
           ? kAlwaysCompleteAnimation
-          : animation.drive(CurveTween(curve: const Interval(0.72, 0.85))),
+          : animation.drive(CurveTween(curve: const Interval(0.08, 0.25))),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(Dimens.spacing24),

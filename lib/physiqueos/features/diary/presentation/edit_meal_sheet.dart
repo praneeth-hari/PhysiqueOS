@@ -6,6 +6,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/core/utils/energy_display.dart';
@@ -22,7 +23,9 @@ import 'package:opennutritracker/physiqueos/features/indian_food/data/offline_ca
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/domain/plan_draft.dart';
+import 'package:opennutritracker/physiqueos/features/diary/presentation/meal_picture_strip.dart';
 import 'package:opennutritracker/physiqueos/features/photos/data/meal_photo_repository.dart';
+import 'package:opennutritracker/physiqueos/features/photos/presentation/add_meal_photo.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 import 'package:provider/provider.dart';
 
@@ -43,11 +46,6 @@ class MealAmount extends MealEdit {
   const MealAmount();
 }
 
-/// To keep a picture of it.
-class MealPictured extends MealEdit {
-  const MealPictured();
-}
-
 class MealRemoved extends MealEdit {
   const MealRemoved();
 }
@@ -57,7 +55,16 @@ class MealRemoved extends MealEdit {
 class EditMealSheet extends StatefulWidget {
   final TimelineEntry entry;
 
-  const EditMealSheet({super.key, required this.entry});
+  /// The day the meal is of, for its pictures.
+  final DateTime day;
+  final ProfileStamp stamp;
+
+  const EditMealSheet({
+    super.key,
+    required this.entry,
+    required this.day,
+    required this.stamp,
+  });
 
   @override
   State<EditMealSheet> createState() => _EditMealSheetState();
@@ -81,6 +88,7 @@ class _EditMealSheetState extends State<EditMealSheet> {
   /// What was eaten on top of the plan's meal.
   final _extras = <ExtraFood>[];
   late Nutrition _numbers;
+  int _pictureRevision = 0;
   IngredientValues? _values;
 
   /// What the sheet opened with.
@@ -289,10 +297,16 @@ class _EditMealSheetState extends State<EditMealSheet> {
     Navigator.pop(context, MealEaten(item.copyWith(type: entry.type)));
   }
 
-  /// The picture is of the meal as it was: nothing changed here is stored.
+  /// Pictures are kept at once; what else was changed here waits for Save.
   Future<void> _addPicture() async {
-    if (_hasChanges && !await confirmDiscard(context)) return;
-    if (mounted) Navigator.pop(context, const MealPictured());
+    final added = await addMealPhoto(
+      context,
+      day: widget.day,
+      meal: widget.entry.mealKey,
+      name: widget.entry.name,
+      startedOn: widget.stamp,
+    );
+    if (added && mounted) setState(() => _pictureRevision++);
   }
 
   @override
@@ -370,6 +384,13 @@ class _EditMealSheetState extends State<EditMealSheet> {
               ],
             ),
           if (_isOfPlan) _numbersOf(context, l10n),
+          if (locator.isRegistered<MealPhotoRepository>())
+            MealPictureStrip(
+              day: widget.day,
+              meal: widget.entry.mealKey,
+              stamp: widget.stamp,
+              revision: _pictureRevision,
+            ),
           InsetGroup(
             children: [
               if (isLogged && !_isOfPlan)

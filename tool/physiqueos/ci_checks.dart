@@ -142,6 +142,7 @@ class RepoFiles {
       'test/unit_test/export_import_bloc_failure_test.dart',
       'test/unit_test/health_connect_permissions_test.dart',
       'test/unit_test/privacy_policy_url_test.dart',
+      'test/unit_test/water_goal_seed_test.dart',
       'integration_test/app_boot_test.dart',
       'docs/physiqueos/SEAMS.md',
       'docs/physiqueos/HIVE_TYPE_IDS.md',

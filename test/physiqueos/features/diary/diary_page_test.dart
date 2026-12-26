@@ -5,6 +5,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+// ignore: depend_on_referenced_packages
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/intake_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
@@ -253,6 +255,59 @@ void main() {
     await tester.tapId('physique-confirm-delete');
     await settleStorage(tester);
     expect(find.bySemanticsIdentifier('diary-entry-2-picture'), findsNothing);
+  });
+
+  testWidgets('a meal takes several pictures, to look through', (tester) async {
+    await tester.runAsync(useTemporaryAppFolder);
+    final before = ImagePickerPlatform.instance;
+    ImagePickerPlatform.instance = _Gallery();
+    addTearDown(() => ImagePickerPlatform.instance = before);
+    await show(
+      tester,
+      plan: _plan,
+      arrange: () async {
+        final photos = MealPhotoRepository(
+          h.store,
+          PhotoFiles(encode: (path) => File(path).readAsBytes()),
+        );
+        locator.registerSingleton(photos);
+      },
+    );
+
+    await tester.tapId('diary-entry-2-edit');
+    await tester.tapId('diary-edit-picture');
+    await tester.tapId('photos-gallery');
+    // Each picture is several reads and writes.
+    for (var i = 0; i < 5; i++) {
+      await settleStorage(tester);
+    }
+    await settleStorage(tester);
+
+    // The sheet stays open and shows both.
+    expect(find.bySemanticsIdentifier('diary-edit-photo-1'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-edit-photo-2'), findsOneWidget);
+
+    await tester.tapId('diary-edit-photo-1');
+    expect(find.text('1 / 2'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+
+    await tester.tapId('meal-photo-delete');
+    await tester.tapId('physique-confirm-delete');
+    await settleStorage(tester);
+    expect(find.text('2 / 2'), findsNothing);
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+
+    await tester.pageBack();
+    await settleStorage(tester);
+    expect(find.bySemanticsIdentifier('diary-edit-photo-1'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('diary-edit-photo-2'), findsNothing);
+
+    // Windows does not delete a folder while a picture is still being read.
+    for (var i = 0; i < 5; i++) {
+      await settleStorage(tester);
+    }
   });
 
   testWidgets('without a plan the food is listed with its meal', (
@@ -583,4 +638,15 @@ void main() {
       expect(find.text('Porridge'), findsOneWidget);
     });
   }
+}
+
+/// A gallery where the user chooses two pictures at once.
+class _Gallery extends ImagePickerPlatform {
+  @override
+  Future<List<XFile>> getMultiImageWithOptions({
+    MultiImagePickerOptions options = const MultiImagePickerOptions(),
+  }) async => [
+    XFile('assets/physiqueos/body/front.webp'),
+    XFile('assets/physiqueos/body/front.webp'),
+  ];
 }

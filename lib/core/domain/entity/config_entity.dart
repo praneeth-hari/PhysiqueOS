@@ -227,7 +227,8 @@ class ConfigEntity extends Equatable {
   /// calculator uses so a user only states their reference body
   /// chemistry once.
   static const int waterGoalFemaleMl = 1500;
-  static const int waterGoalMaleMl = 1900;
+  // PhysiqueOS seam: S24
+  static const int waterGoalMaleMl = 4000;
   static const int waterGoalAveragedMl = 1700;
 
   const ConfigEntity(

@@ -17,7 +17,6 @@ import 'package:opennutritracker/physiqueos/features/diary/presentation/edit_mea
 import 'package:opennutritracker/physiqueos/features/meal_templates/data/meal_template_repository.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/log_intakes_usecase.dart';
 import 'package:opennutritracker/physiqueos/features/meal_templates/domain/meal_template.dart';
-import 'package:opennutritracker/physiqueos/features/photos/presentation/add_meal_photo.dart';
 import 'package:opennutritracker/physiqueos/features/plan_import/data/plan_importer.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
@@ -37,8 +36,8 @@ Future<List<TemplateItem>> loadDayPlan() async {
 }
 
 /// Opens [EditMealSheet] for a food of [day] and does what the user chose.
-/// True when a picture was added.
-Future<bool> editDayMeal(
+/// Pictures may be added or deleted there, whatever else is chosen.
+Future<void> editDayMeal(
   BuildContext context,
   TimelineEntry entry, {
   required DateTime day,
@@ -51,9 +50,9 @@ Future<bool> editDayMeal(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => EditMealSheet(entry: entry),
+    builder: (_) => EditMealSheet(entry: entry, day: day, stamp: stamp),
   );
-  if (edit == null || !context.mounted) return false;
+  if (edit == null || !context.mounted) return;
   switch (edit) {
     case MealEaten(:final item):
       await logDayMeal(
@@ -63,20 +62,11 @@ Future<bool> editDayMeal(
         stamp: stamp,
         replacing: entry.intake,
       );
-    case MealPictured():
-      return addMealPhoto(
-        context,
-        day: day,
-        meal: entry.mealKey,
-        name: entry.name,
-        startedOn: stamp,
-      );
     case MealAmount():
       onAmount(entry.intake!);
     case MealRemoved():
       await _remove(context, entry, day: day, stamp: stamp);
   }
-  return false;
 }
 
 /// Logs [item] on [day], in place of [replacing], and says how it went.
