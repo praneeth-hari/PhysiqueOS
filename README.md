@@ -1,22 +1,53 @@
 <!-- PhysiqueOS: this section is ours. Everything below the line is upstream's. -->
 # PhysiqueOS
 
-Food, workouts and progress in one free Android app, by Hari Praneeth. No
-account needed, no ads, no subscription; your data stays on your phone, unless
-you turn on the backup to your own Google Drive.
+Food, workouts and progress in one free Android app, by Hari Praneeth.
+No account needed, no ads, no subscription. Your data stays on your phone,
+unless you turn on the backup to your own Google Drive.
 
-- **Home screen widgets:** calories, water with a button that logs a glass, today's
-  workout, and all of them in one.
-- **Food:** a diary with barcode scanning, built-in Indian foods, targets for training
-  and rest days, and ideas for what is left of the day.
-- **Gym:** workout splits for each level, records, a planned week and a map of
-  the muscles you trained.
-- **Progress:** weekly recap, reports, and private progress photos.
+## What you can do
 
-**Install:** download the APK from the
-[releases page](https://github.com/praneeth-hari/PhysiqueOS/releases) and open
-it on a 64-bit phone with Android 8 or newer. Android asks you to allow installs
-from your browser.
+**Food**
+- Import your meal plan from a PDF and tick off what you ate.
+- Change the amount of a food in a meal, or add another one.
+- Scan barcodes and search built-in Indian foods.
+- Set targets for training and rest days, and get ideas for what is left.
+- Keep pictures of your meals.
+
+**Gym**
+- Import your workout plan, or start from a ready-made split.
+- Swap an exercise for a similar one when a machine is busy.
+- Log sets, weights and reps, with a rest timer.
+- See your records, your week and the muscles you trained.
+
+**Music**
+- Play the songs saved on your phone, with a Gym playlist and a Warm-up playlist.
+- Shuffle, repeat and lock screen controls.
+- YouTube Music inside the app: search songs, open your library and see lyrics.
+- Search, keep and watch YouTube videos while you train.
+
+**Progress**
+- Weekly recap, reports, steps and private progress photos.
+
+**Home screen widgets**
+- Calories, water, today's workout, or all in one.
+
+## Install
+
+1. On your phone, open the
+   [releases page](https://github.com/praneeth-hari/PhysiqueOS/releases/latest).
+2. Download the APK and open it. Android asks you to allow installs from your browser.
+
+Needs a 64-bit phone with Android 8 or newer.
+
+## Get updates
+
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium).
+2. In Obtainium, tap **Add app** and paste
+   `https://github.com/praneeth-hari/PhysiqueOS`.
+3. When a new version is out, tap **Update**. Your data stays.
+
+## More
 
 [Privacy policy](docs/physiqueos/PRIVACY_POLICY.md) ·
 [Report a problem](https://github.com/praneeth-hari/PhysiqueOS/issues/new/choose) ·
