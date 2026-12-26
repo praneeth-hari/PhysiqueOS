@@ -94,15 +94,15 @@ class _AeriCardState extends State<AeriCard> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                track != null && track.artist.isNotEmpty
-                                    ? track.artist
-                                    : l10n.youtubeHelp,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: quiet,
-                              ),
+                              if (track != null && track.artist.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  track.artist,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: quiet,
+                                ),
+                              ],
                             ],
                           ),
                         ),

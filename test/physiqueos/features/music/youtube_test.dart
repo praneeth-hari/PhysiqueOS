@@ -241,6 +241,8 @@ void main() {
   });
 
   testWidgets('a workout shows the player when asked to', (tester) async {
+    YouTubeStation.isShown = true;
+    addTearDown(() => YouTubeStation.isShown = false);
     tester.view
       ..physicalSize = const Size(720, 1600)
       ..devicePixelRatio = 2;

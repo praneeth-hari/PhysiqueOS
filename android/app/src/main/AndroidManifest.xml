@@ -113,6 +113,7 @@
         <!-- PhysiqueOS seam: S15 — a link shared from YouTube, for the Gym. -->
         <activity
             android:name=".PhysiqueShareActivity"
+            android:enabled="false"
             android:exported="true"
             android:excludeFromRecents="true"
             android:taskAffinity=""

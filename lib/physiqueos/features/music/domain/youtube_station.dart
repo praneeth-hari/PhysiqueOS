@@ -47,9 +47,15 @@ class YouTubeStation extends ChangeNotifier {
 
   YouTubeStation(this._library);
 
-  /// Null on anything but Android.
+  /// YouTube videos are taken out of the app. The code and the saved videos
+  /// stay, and so does the share target's code, switched off in the manifest.
+  @visibleForTesting
+  static bool isShown = false;
+
+  /// Null while not shown, and on anything but Android.
   static YouTubeStation? get instance =>
-      !kIsWeb &&
+      isShown &&
+          !kIsWeb &&
           defaultTargetPlatform == TargetPlatform.android &&
           locator.isRegistered<YouTubeStation>()
       ? locator<YouTubeStation>()
