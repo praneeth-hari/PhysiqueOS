@@ -10,16 +10,25 @@ import 'package:opennutritracker/physiqueos/core/presentation/load_or_retry.dart
 import 'package:opennutritracker/physiqueos/core/presentation/save_or_tell.dart';
 import 'package:opennutritracker/physiqueos/features/music/domain/youtube_station.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/exercise_library.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/exercise.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/muscle.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/warm_up.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/finish_workout_sheet.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/live_workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/routine_card.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
-typedef _Loaded = ({LiftUnit unit, Map<String, List<WorkoutSet>> last});
+typedef _Loaded = ({
+  LiftUnit unit,
+  Map<String, List<WorkoutSet>> last,
+  TrainedMuscles? Function(Exercise) musclesOf,
+});
 
 /// Records a running workout. Every change is stored at once, so nothing is
 /// lost when the app is closed.
@@ -50,6 +59,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     // For the bar and its plates.
     await ExerciseLibraryLoader.library;
     return (
+      musclesOf: await loadKnownMuscles(),
       unit: LiftUnit.of(await locator<GetConfigUsecase>().getConfig()),
       last: {
         // Newest first, so the oldest is written first and the newest stays.
@@ -171,6 +181,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
             last: loaded.last,
             onChanged: _save,
             onFinish: _finish,
+            header: (exercises) => exercises.isEmpty
+                ? null
+                : RoutineCard(
+                    sessionId: _session.id,
+                    isWarmUp: true,
+                    moves: warmUpFor(mainMuscles(exercises, loaded.musclesOf)),
+                  ),
           ),
         ),
       ),

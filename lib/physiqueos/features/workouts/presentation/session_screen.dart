@@ -18,13 +18,16 @@ import 'package:opennutritracker/physiqueos/core/refresh_logged_days.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_profile.dart';
 import 'package:opennutritracker/physiqueos/features/targets/domain/target_service.dart';
 import 'package:opennutritracker/physiqueos/features/targets/presentation/apply_day_type.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/data/training_week_loader.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/data/workout_repository.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/domain/warm_up.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/personal_records.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/domain/workout_activity_linker.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/edit_session_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/exercise_history_screen.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/record_widgets.dart';
+import 'package:opennutritracker/physiqueos/features/workouts/presentation/routine_card.dart';
 import 'package:opennutritracker/physiqueos/features/workouts/presentation/workout_labels.dart';
 import 'package:physiqueos_l10n/physiqueos_l10n.dart';
 
@@ -32,6 +35,7 @@ typedef _Loaded = ({
   WorkoutSession session,
   List<NewRecord> records,
   LiftUnit unit,
+  List<RoutineMove> stretches,
 
   /// The same workout imported from a health app, if there is one.
   UserActivityEntity? twin,
@@ -74,6 +78,9 @@ class _SessionScreenState extends State<SessionScreen> {
       session: session,
       records: newRecords(session, sessions),
       unit: LiftUnit.of(config),
+      stretches: stretchesFor(
+        mainMuscles(session.exercises, await loadKnownMuscles()),
+      ),
       twin: await locator<WorkoutActivityLinker>().importedTwin(session),
       suggestTrainingFor:
           isToday &&
@@ -255,6 +262,15 @@ class _SessionScreenState extends State<SessionScreen> {
                   ActivityLink.unlinkedByUser => l10n.gymUnlinked,
                   ActivityLink.none => l10n.gymNotLinked,
                 }, style: Theme.of(context).textTheme.bodySmall),
+                if (data.stretches.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Dimens.spacing16),
+                    child: RoutineCard(
+                      sessionId: session.id,
+                      isWarmUp: false,
+                      moves: data.stretches,
+                    ),
+                  ),
                 if (data.twin case final twin?)
                   _card([
                     Text(

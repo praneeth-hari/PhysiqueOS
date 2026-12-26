@@ -46,6 +46,9 @@ class LiveWorkout extends StatefulWidget {
   final void Function(List<SessionExercise> exercises) onChanged;
   final VoidCallback onFinish;
 
+  /// Above everything else, for the exercises as they are now.
+  final Widget? Function(List<SessionExercise> exercises)? header;
+
   const LiveWorkout({
     super.key,
     this.start,
@@ -54,6 +57,7 @@ class LiveWorkout extends StatefulWidget {
     required this.last,
     required this.onChanged,
     required this.onFinish,
+    this.header,
   });
 
   @override
@@ -327,6 +331,7 @@ class _LiveWorkoutState extends State<LiveWorkout> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Dimens.spacing16,
               children: [
+                ?widget.header?.call(_exercises),
                 if (hasSets) _hero(context, l10n, place),
                 if (place != null) ...[
                   _pills(context, l10n, place),

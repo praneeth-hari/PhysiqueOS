@@ -1411,6 +1411,30 @@ abstract class PhysiqueStrings {
   /// **'Warm-up set on or off'**
   String get gymWarmUpToggle;
 
+  /// No description provided for @routineWarmUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm up'**
+  String get routineWarmUp;
+
+  /// No description provided for @routineRelax.
+  ///
+  /// In en, this message translates to:
+  /// **'Relax: hold each 30 seconds a side'**
+  String get routineRelax;
+
+  /// No description provided for @routineDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String routineDone(int done, int total);
+
+  /// No description provided for @routineMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{move, select, cardio{5 minutes of light cardio} armCircles{Arm circles, 10 each way} bandPullAparts{Band pull-aparts, 15} bandRotations{Band shoulder rotations, 10 each side} inclinePushUps{Incline push-ups, 10} wallSlides{Wall slides, 10} catCow{Cat-cow, 10} birdDog{Bird-dog, 8 each side} shoulderShrugs{Hanging shoulder shrugs, 8} legSwings{Leg swings, 10 each leg} bodyweightSquats{Bodyweight squats, 15} gluteBridges{Glute bridges, 15} ankleCircles{Ankle circles, 10 each way} lighterSets{2 or 3 lighter sets of your first exercise} chestStretch{Doorway chest stretch} shoulderStretch{Cross-body shoulder stretch} bicepsStretch{Biceps wall stretch} tricepsStretch{Overhead triceps stretch} wristStretch{Wrist stretch} neckStretch{Side neck stretch} latStretch{Lat stretch} childsPose{Child’s pose} thighStretch{Front thigh stretch} hipStretch{Hip stretch} hamstringStretch{Hamstring stretch} calfStretch{Calf stretch} other{{move}}}'**
+  String routineMove(String move);
+
   /// No description provided for @gymSetDone.
   ///
   /// In en, this message translates to:
