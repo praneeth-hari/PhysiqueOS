@@ -12,11 +12,16 @@ class WorkoutSet {
   final bool isWarmUp;
   final bool isDone;
 
+  /// Whether the user typed a [count] that is the plan's own number: it
+  /// then shows as theirs.
+  final bool isEntered;
+
   const WorkoutSet({
     this.weightKg,
     this.count,
     this.isWarmUp = false,
     this.isDone = false,
+    this.isEntered = false,
   });
 
   factory WorkoutSet.fromJson(Map<String, dynamic> json) {
@@ -31,6 +36,7 @@ class WorkoutSet {
       count: count,
       isWarmUp: json['isWarmUp'] as bool? ?? false,
       isDone: json['isDone'] as bool? ?? false,
+      isEntered: json['isEntered'] as bool? ?? false,
     );
   }
 
@@ -39,6 +45,7 @@ class WorkoutSet {
     'count': ?count,
     if (isWarmUp) 'isWarmUp': true,
     if (isDone) 'isDone': true,
+    if (isEntered) 'isEntered': true,
   };
 
   WorkoutSet copyWith({
@@ -46,11 +53,13 @@ class WorkoutSet {
     int? Function()? count,
     bool? isWarmUp,
     bool? isDone,
+    bool? isEntered,
   }) => WorkoutSet(
     weightKg: weightKg == null ? this.weightKg : weightKg(),
     count: count == null ? this.count : count(),
     isWarmUp: isWarmUp ?? this.isWarmUp,
     isDone: isDone ?? this.isDone,
+    isEntered: isEntered ?? this.isEntered,
   );
 
   /// Counts for volume and records: done, with something in it, no warm-up.

@@ -291,6 +291,7 @@ class _ExercisesEditorState extends State<ExercisesEditor> with OffersUndo {
                   set: WorkoutSet(
                     weightKg: entry.sets.lastOrNull?.set.weightKg,
                     count: entry.sets.lastOrNull?.set.count,
+                    isEntered: entry.sets.lastOrNull?.set.isEntered ?? false,
                   ),
                 )),
               ),
@@ -340,6 +341,7 @@ class _SetRowState extends State<_SetRow> {
   /// Still what the plan filled in: the field is left for what was done.
   bool get _isPlanned =>
       !widget.set.isDone &&
+      !widget.set.isEntered &&
       widget.goal != null &&
       widget.set.count == widget.goal!.from;
 
@@ -365,8 +367,16 @@ class _SetRowState extends State<_SetRow> {
     );
   }
 
-  void _countChanged(String text) =>
-      widget.onChanged(widget.set.copyWith(count: () => int.tryParse(text)));
+  void _countChanged(String text) {
+    final count = int.tryParse(text);
+    widget.onChanged(
+      widget.set.copyWith(
+        count: () => count,
+        // Only the plan's own number needs telling apart from the plan.
+        isEntered: count != null && count == widget.goal?.from,
+      ),
+    );
+  }
 
   void _tick(bool done) {
     var set = widget.set.copyWith(isDone: done);

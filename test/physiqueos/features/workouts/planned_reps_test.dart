@@ -57,4 +57,48 @@ void main() {
     expect(reps(1).controller!.text, '8');
     expect(changed.single.sets.first.count, 8);
   });
+
+  testWidgets("reps typed equal to the plan's low end are still shown", (
+    tester,
+  ) async {
+    var changed = const <SessionExercise>[];
+    Widget editor(List<SessionExercise> initial) => MaterialApp(
+      localizationsDelegates: const [
+        ...PhysiqueStrings.localizationsDelegates,
+        S.delegate,
+      ],
+      supportedLocales: PhysiqueStrings.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: ExercisesEditor(
+            key: UniqueKey(),
+            initial: initial,
+            unit: LiftUnit.kg,
+            onChanged: (exercises) => changed = exercises,
+          ),
+        ),
+      ),
+    );
+    final reps = find.descendant(
+      of: find.bySemanticsIdentifier('workout-count-1-1'),
+      matching: find.byType(TextField),
+    );
+    await tester.pumpWidget(
+      editor([
+        SessionExercise(
+          builtInExercises.first,
+          const [WorkoutSet(count: 10)],
+          goal: (from: 10, to: 15),
+        ),
+      ]),
+    );
+
+    await tester.enterText(reps, '10');
+    // Stored, read again and opened anew, as after Save.
+    await tester.pumpWidget(
+      editor([SessionExercise.fromJson(changed.single.toJson())]),
+    );
+
+    expect(tester.widget<TextField>(reps).controller!.text, '10');
+  });
 }
