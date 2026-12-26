@@ -1,22 +1,63 @@
 <!-- PhysiqueOS: this section is ours. Everything below the line is upstream's. -->
 # PhysiqueOS
 
-Food, workouts and progress in one free Android app, by Hari Praneeth. No
-account needed, no ads, no subscription; your data stays on your phone, unless
-you turn on the backup to your own Google Drive.
+### Your trainer gave you a PDF. This turns it into an app.
 
-- **Home screen widgets:** calories, water with a button that logs a glass, today's
-  workout, and all of them in one.
-- **Food:** a diary with barcode scanning, built-in Indian foods, targets for training
-  and rest days, and ideas for what is left of the day.
-- **Gym:** workout splits for each level, records, a planned week and a map of
-  the muscles you trained.
-- **Progress:** weekly recap, reports, and private progress photos.
+Import your meal plan and workout plan, then just tick what you ate and
+what you lifted. Food, gym, music and progress stay in one place.
 
-**Install:** download the APK from the
-[releases page](https://github.com/praneeth-hari/PhysiqueOS/releases) and open
-it on a 64-bit phone with Android 8 or newer. Android asks you to allow installs
-from your browser.
+**Free. No ads. No account. No subscription.**
+
+## Why it's different
+
+| With many fitness apps | With PhysiqueOS |
+|---|---|
+| You type your plan in by hand | Import it from a PDF |
+| Food, gym and music need separate apps | All three are in one |
+| Indian food can be hard to find | Indian foods are built in |
+| Machine busy? Rearrange your workout | Swap to a similar exercise in a tap |
+| Ate something different? Start over | Change the amount or add a food |
+| Your data sits on their servers | It stays on your phone |
+
+## A day with PhysiqueOS
+
+**Breakfast:** your plan is already there. Tick it.
+
+**Had an extra banana?** Add it, and the calories update.
+
+**At the gym:** today's workout is ready, with a rest timer.
+
+**Lat pulldown taken?** Swap it and keep going.
+
+**Music:** your phone's songs or YouTube Music, without leaving the workout.
+
+**End of the week:** see your records, muscles trained and progress photos.
+
+## Also inside
+
+- Barcode scanner
+- Targets for training days and rest days
+- Meal pictures and private progress photos
+- Step counter and reminders
+- Home screen widgets for calories, water and workout
+- Backup to your own Google Drive, if you turn it on
+
+## Install
+
+1. On your phone, open the
+   [releases page](https://github.com/praneeth-hari/PhysiqueOS/releases/latest).
+2. Download the APK and open it. Android asks you to allow installs from your browser.
+
+Needs a 64-bit phone with Android 8 or newer.
+
+## Get updates
+
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium).
+2. In Obtainium, tap **Add app** and paste
+   `https://github.com/praneeth-hari/PhysiqueOS`.
+3. When a new version is out, tap **Update**. Your data stays.
+
+## More
 
 [Privacy policy](docs/physiqueos/PRIVACY_POLICY.md) ·
 [Report a problem](https://github.com/praneeth-hari/PhysiqueOS/issues/new/choose) ·
