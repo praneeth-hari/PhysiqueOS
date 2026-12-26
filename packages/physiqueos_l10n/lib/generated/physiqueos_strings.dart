@@ -1429,6 +1429,12 @@ abstract class PhysiqueStrings {
   /// **'{done} of {total} done'**
   String routineDone(int done, int total);
 
+  /// No description provided for @routineVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch how'**
+  String get routineVideo;
+
   /// No description provided for @routineMove.
   ///
   /// In en, this message translates to:

@@ -105,3 +105,33 @@ List<RoutineMove> warmUpFor(Iterable<Muscle> muscles) {
 List<RoutineMove> stretchesFor(Iterable<Muscle> muscles) => {
   for (final muscle in muscles) _stretchFor(muscle),
 }.take(_mostStretches).toList();
+
+/// The pictures that show each move, by file name: from the exercise library,
+/// or the app's own in `assets/physiqueos/moves/`.
+const movePictures = <RoutineMove, String>{
+  RoutineMove.armCircles: 'arm-circles',
+  RoutineMove.wallSlides: 'wall-slides',
+  RoutineMove.ankleCircles: 'ankle-circles',
+  RoutineMove.bicepsStretch: 'biceps-stretch',
+  RoutineMove.cardio: 'incline-treadmill-walk',
+  RoutineMove.bandPullAparts: 'band-pull-apart',
+  RoutineMove.bandRotations: 'band-shoulder-external-rotation',
+  RoutineMove.inclinePushUps: 'incline-push-ups',
+  RoutineMove.catCow: 'cat-cow',
+  RoutineMove.birdDog: 'bird-dog',
+  RoutineMove.shoulderShrugs: 'dead-hang',
+  RoutineMove.legSwings: 'leg-swing-front-to-back',
+  RoutineMove.bodyweightSquats: 'bodyweight-squat',
+  RoutineMove.gluteBridges: 'glute-bridge',
+  RoutineMove.chestStretch: 'doorway-chest-stretch',
+  RoutineMove.shoulderStretch: 'cross-body-shoulder-stretch',
+  RoutineMove.tricepsStretch: 'overhead-triceps-stretch',
+  RoutineMove.wristStretch: 'kneeling-wrist-stretch',
+  RoutineMove.neckStretch: 'neck-side-stretch',
+  RoutineMove.latStretch: 'bench-lat-stretch',
+  RoutineMove.childsPose: 'childs-pose',
+  RoutineMove.thighStretch: 'standing-quad-stretch',
+  RoutineMove.hipStretch: 'kneeling-hip-flexor-stretch',
+  RoutineMove.hamstringStretch: 'wall-hamstring-stretch',
+  RoutineMove.calfStretch: 'standing-calf-stretch',
+};

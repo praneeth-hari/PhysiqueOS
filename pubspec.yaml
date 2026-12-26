@@ -163,6 +163,7 @@ flutter:
     # PhysiqueOS seam: B7 — bundled offline food catalog (plan AD-6).
     - assets/physiqueos/catalog/indian_food_catalog.json
     - assets/physiqueos/exercises/
+    - assets/physiqueos/moves/
     - assets/physiqueos/body/
     - assets/physiqueos/photos/
     - assets/physiqueos/fonts/Inter-OFL.txt

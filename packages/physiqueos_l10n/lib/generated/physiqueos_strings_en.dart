@@ -814,6 +814,9 @@ class PhysiqueStringsEn extends PhysiqueStrings {
   }
 
   @override
+  String get routineVideo => 'Watch how';
+
+  @override
   String routineMove(String move) {
     String _temp0 = intl.Intl.selectLogic(move, {
       'cardio': '5 minutes of light cardio',
